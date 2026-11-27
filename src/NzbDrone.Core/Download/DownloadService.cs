@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Download
                 catch (Exception ex)
                 {
                     // Rethrow specific exceptions that should not trigger a fallback
-                    if (ex is ReleaseDownloadException)
+                    if (ex is ReleaseDownloadException or InvalidNzbException)
                     {
                         throw;
                     }
