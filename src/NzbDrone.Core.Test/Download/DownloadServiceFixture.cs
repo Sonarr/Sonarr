@@ -296,6 +296,24 @@ namespace NzbDrone.Core.Test.Download
         }
 
         [Test]
+        public void Download_report_should_not_report_download_client_unavailable_on_invalid_nzb()
+        {
+            var mock1 = WithUsenetClient();
+            mock1.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
+                .Throws(new InvalidNzbException("Invalid NZB"));
+
+            var mock2 = WithUsenetClient();
+            mock2.SetupGet(s => s.Definition).Returns(Builder<IndexerDefinition>.CreateNew().With(d => d.Id = 2).Build());
+
+            Assert.ThrowsAsync<InvalidNzbException>(async () => await Subject.DownloadReport(_parseResult, null));
+
+            mock2.Verify(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Never());
+
+            Mocker.GetMock<IDownloadClientStatusService>()
+                .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>()), Times.Never());
+        }
+
+        [Test]
         public void should_not_attempt_download_if_client_isnt_configured()
         {
             Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
