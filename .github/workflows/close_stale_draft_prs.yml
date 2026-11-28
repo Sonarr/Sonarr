@@ -8,7 +8,7 @@ on:
 jobs:
   close-stale-drafts:
     runs-on: ubuntu-latest
-    if: github.repository == 'Sonarr/Sonarr'
+    if: github.repository == 'darmedo/Sonarr'
     permissions:
       pull-requests: write
     steps:

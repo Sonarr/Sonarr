@@ -15,7 +15,7 @@ jobs:
   validate:
     name: Validate issue and apply/clear waiting-for-info label
     runs-on: ubuntu-latest
-    if: github.repository == 'Sonarr/Sonarr'
+    if: github.repository == 'darmedo/Sonarr'
     permissions:
       issues: write
     steps:

@@ -212,6 +212,7 @@ jobs:
           binary_path: ${{ matrix.binary_path }}
 
   deploy:
+    # Intentionally left as 'Sonarr/Sonarr' so deploy is skipped on the fork; should be 'darmedo/Sonarr' to enable it.
     if: ${{ github.repository == 'Sonarr/Sonarr' && github.ref_name == 'develop' }}
     needs:
       [
@@ -244,6 +245,7 @@ jobs:
         integration_test,
         deploy,
       ]
+    # Intentionally left as 'Sonarr/Sonarr' so the Discord notification is skipped on the fork; should be 'darmedo/Sonarr' to enable it.
     if: ${{ !cancelled() && github.repository == 'Sonarr/Sonarr' && github.ref_name == 'develop' }}
     env:
       STATUS: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
