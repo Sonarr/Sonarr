@@ -168,3 +168,8 @@ dotnet-tools.json
 .idea/
 
 frontend/src/**/*.module.css.d.ts
+
+# Local AI tooling
+/.claude/
+/.10x-cli.json
+/CLAUDE.md
