@@ -1,0 +1,73 @@
+{
+  "filesParsed": 3013,
+  "filesInFragment": 258,
+  "elapsedMs": 1924,
+  "outboundTop": [
+    {
+      "Key": "System.Collections.Generic",
+      "Value": 105
+    },
+    {
+      "Key": "System",
+      "Value": 83
+    },
+    {
+      "Key": "NLog",
+      "Value": 66
+    },
+    {
+      "Key": "NzbDrone.Common.Extensions",
+      "Value": 61
+    },
+    {
+      "Key": "System.Linq",
+      "Value": 47
+    },
+    {
+      "Key": "NzbDrone.Common.Http",
+      "Value": 46
+    },
+    {
+      "Key": "Newtonsoft.Json",
+      "Value": 45
+    },
+    {
+      "Key": "NzbDrone.Core.Parser.Model",
+      "Value": 41
+    }
+  ],
+  "inboundTop": [
+    {
+      "Key": "NzbDrone.Core.MediaFiles.EpisodeImport.Specifications",
+      "Value": 15
+    },
+    {
+      "Key": "NzbDrone.Core.HealthCheck.Checks",
+      "Value": 14
+    },
+    {
+      "Key": "NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests",
+      "Value": 13
+    },
+    {
+      "Key": "NzbDrone.Core.Test.Download",
+      "Value": 10
+    },
+    {
+      "Key": "Sonarr.Api.V3.Queue",
+      "Value": 9
+    },
+    {
+      "Key": "Sonarr.Api.V5.Queue",
+      "Value": 9
+    },
+    {
+      "Key": "NzbDrone.Core.Test.HealthCheck.Checks",
+      "Value": 9
+    },
+    {
+      "Key": "NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests",
+      "Value": 8
+    }
+  ]
+}

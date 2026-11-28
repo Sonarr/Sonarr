@@ -122,6 +122,7 @@ _dotTrace*
 _tests*
 _publish*
 _temp*
+ndepend/NDependOut*/
 *.Result.xml
 coverage*.xml
 coverage*.json
