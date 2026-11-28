@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Smart App Control blocks loading Sentry.SourceGenerators.dll (unsigned analyzer from NuGet).
+    Drop it from compilation for local builds. Sentry only uses it to emit build metadata
+    (BuildVariableInitializer); no Sonarr code depends on the generated output.
+    Used by local-build/build.ps1 (or pass it as -p:CustomAfterMicrosoftCommonTargets=<this file>).
+  -->
+  <Target Name="RemoveSacBlockedAnalyzers" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Sentry.SourceGenerators'" />
+    </ItemGroup>
+  </Target>
+</Project>
