@@ -12,25 +12,29 @@ import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
 import EpisodeFileQuality from 'EpisodeFile/EpisodeFileQuality';
+import MediaInfo from 'EpisodeFile/MediaInfo';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
 import { useSingleSeries } from 'Series/useSeries';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './CutoffUnmetRow.module.css';
 
-interface CutoffUnmetRowProps {
-  id: number;
-  seriesId: number;
-  episodeFileId?: number;
-  seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
-  sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
-  unverifiedSceneNumbering: boolean;
-  airDateUtc?: string;
-  lastSearchTime?: string;
-  title: string;
+interface CutoffUnmetRowProps
+  extends Pick<
+    Episode,
+    | 'id'
+    | 'seriesId'
+    | 'episodeFileId'
+    | 'seasonNumber'
+    | 'episodeNumber'
+    | 'absoluteEpisodeNumber'
+    | 'sceneSeasonNumber'
+    | 'sceneEpisodeNumber'
+    | 'sceneAbsoluteEpisodeNumber'
+    | 'unverifiedSceneNumbering'
+    | 'airDateUtc'
+    | 'lastSearchTime'
+    | 'title'
+  > {
   columns: Column[];
 }
 
@@ -145,6 +149,49 @@ function CutoffUnmetRow({
           return (
             <TableRowCell key={name} className={styles.languages}>
               <EpisodeFileLanguages episodeFileId={episodeFileId} />
+            </TableRowCell>
+          );
+        }
+
+        if (name === 'audioInfo') {
+          return (
+            <TableRowCell key={name} className={styles.audio}>
+              <MediaInfo type="audio" episodeFileId={episodeFileId} />
+            </TableRowCell>
+          );
+        }
+
+        if (name === 'audioLanguages') {
+          return (
+            <TableRowCell key={name} className={styles.audioLanguages}>
+              <MediaInfo type="audioLanguages" episodeFileId={episodeFileId} />
+            </TableRowCell>
+          );
+        }
+
+        if (name === 'subtitleLanguages') {
+          return (
+            <TableRowCell key={name} className={styles.subtitles}>
+              <MediaInfo type="subtitles" episodeFileId={episodeFileId} />
+            </TableRowCell>
+          );
+        }
+
+        if (name === 'videoCodec') {
+          return (
+            <TableRowCell key={name} className={styles.video}>
+              <MediaInfo type="video" episodeFileId={episodeFileId} />
+            </TableRowCell>
+          );
+        }
+
+        if (name === 'videoDynamicRangeType') {
+          return (
+            <TableRowCell key={name} className={styles.videoDynamicRangeType}>
+              <MediaInfo
+                type="videoDynamicRangeType"
+                episodeFileId={episodeFileId}
+              />
             </TableRowCell>
           );
         }
