@@ -2,7 +2,7 @@
 
 Podsumowanie sesji szerokiego skanu historii repozytorium Sonarr (fork z `upstream` = `Sonarr/Sonarr`).
 Szczegóły, tabele i metodyka są w dokumentach z [`WideScan/Terytorium/`](WideScan/Terytorium/), a skrypty
-w [`Scripts/`](Scripts/README.md).
+w [`Scripts/Terytorium/`](Scripts/Terytorium/README.md).
 
 - **Data:** 2026-11-28
 - **Okno:** 2025-11-28 → 2026-11-28 (data commita na `develop`). Historia sięga 2010-09-22 (12 245 commitów),
@@ -181,7 +181,7 @@ w [`Scripts/`](Scripts/README.md).
 
 ## Skrypty
 
-Wszystkie w [`Scripts/`](Scripts/README.md), uruchamiane z katalogu głównego repo. Wynik jest deterministyczny.
+Wszystkie w [`Scripts/Terytorium/`](Scripts/Terytorium/README.md), uruchamiane z katalogu głównego repo. Wynik jest deterministyczny.
 
 | Skrypt | Do czego |
 |---|---|
@@ -195,13 +195,13 @@ Wszystkie w [`Scripts/`](Scripts/README.md), uruchamiane z katalogu głównego r
 | `hubs.py` | Wspólne mianowniki i kto je zmienia |
 
 ```bash
-python -I context/map/Scripts/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
-python -I context/map/Scripts/report.py /tmp/hotspots.json
-python -I context/map/Scripts/quarters.py /tmp/hotspots.json
-bash context/map/Scripts/github_fetch.sh /tmp/gh Sonarr/Sonarr 2025-11-28
-python -I context/map/Scripts/fixes.py /tmp/hotspots.json --gh /tmp/gh
-python -I context/map/Scripts/coupling.py /tmp/hotspots.json --check-head
-python -I context/map/Scripts/hubs.py /tmp/hotspots.json --inspect 10
+python -I context/map/Scripts/Terytorium/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
+python -I context/map/Scripts/Terytorium/report.py /tmp/hotspots.json
+python -I context/map/Scripts/Terytorium/quarters.py /tmp/hotspots.json
+bash context/map/Scripts/Terytorium/github_fetch.sh /tmp/gh Sonarr/Sonarr 2025-11-28
+python -I context/map/Scripts/Terytorium/fixes.py /tmp/hotspots.json --gh /tmp/gh
+python -I context/map/Scripts/Terytorium/coupling.py /tmp/hotspots.json --check-head
+python -I context/map/Scripts/Terytorium/hubs.py /tmp/hotspots.json --inspect 10
 ```
 
 ## Następne kroki

@@ -5,8 +5,8 @@
   ostatni upstream z 2026-11-22, stan na ostatni `git fetch`.
 - **Data analizy:** 2026-11-28
 - **Skrypty:**
-  - [`hubs.py`](../../Scripts/hubs.py): pliki zmieniane z wieloma obszarami, kto je zmienia;
-  - [`coupling.py --check-head`](../../Scripts/coupling.py): czy pliki za parami nadal istnieją.
+  - [`hubs.py`](../../Scripts/Terytorium/hubs.py): pliki zmieniane z wieloma obszarami, kto je zmienia;
+  - [`coupling.py --check-head`](../../Scripts/Terytorium/coupling.py): czy pliki za parami nadal istnieją.
 
 ## 1. Czy jest pojedynczy plik zmieniany razem z wieloma obszarami?
 
@@ -129,7 +129,7 @@ i sprawdziłem je w `git ls-tree HEAD`.
 ## Jak odtworzyć
 
 ```bash
-python -I context/map/Scripts/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
-python -I context/map/Scripts/hubs.py /tmp/hotspots.json --inspect 10
-python -I context/map/Scripts/coupling.py /tmp/hotspots.json --check-head
+python -I context/map/Scripts/Terytorium/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
+python -I context/map/Scripts/Terytorium/hubs.py /tmp/hotspots.json --inspect 10
+python -I context/map/Scripts/Terytorium/coupling.py /tmp/hotspots.json --check-head
 ```

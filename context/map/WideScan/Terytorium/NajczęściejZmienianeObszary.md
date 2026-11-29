@@ -4,7 +4,7 @@
 - **Źródło:** historia gita (`develop` forka, zsynchronizowana z `upstream/develop`)
 - **Data analizy:** 2026-11-28
 - **Miara:** liczba commitów, które dotknęły obszaru lub pliku (nie liczba zmienionych linii)
-- **Skrypty:** [`context/map/Scripts/`](../../Scripts/README.md)
+- **Skrypty:** [`context/map/Scripts/Terytorium/`](../../Scripts/Terytorium/README.md)
 - **Zobacz też:** [NaciskPracyKwartalnie.md](NaciskPracyKwartalnie.md) — te same dane rozbite na kwartały, z etykietami trendu i kampaniami;
   [PoprawkiWNajaktywniejszychObszarach.md](PoprawkiWNajaktywniejszychObszarach.md) — udział poprawek i revertów w TOP 5, z PR-ami i zgłoszeniami z GitHuba;
   [SprzężeniaZmian.md](SprzężeniaZmian.md) — pary i trójki obszarów zmieniane w tych samych commitach;
@@ -131,10 +131,10 @@ pierwszeństwo, więc te błędne pary nie trafiły do wyników.
 Z katalogu głównego repo (Git Bash):
 
 ```bash
-bash context/map/Scripts/explore.sh 2025-11-28                     # rozpoznanie: boty, AI, kandydaci na masowe zmiany
-python -I context/map/Scripts/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
-python -I context/map/Scripts/report.py /tmp/hotspots.json          # tabele liczbowe a) i b)
-python -I context/map/Scripts/query.py /tmp/hotspots.json "Parser=src/NzbDrone.Core/Parser,src/NzbDrone.Core.Test/ParserTests"
+bash context/map/Scripts/Terytorium/explore.sh 2025-11-28                     # rozpoznanie: boty, AI, kandydaci na masowe zmiany
+python -I context/map/Scripts/Terytorium/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
+python -I context/map/Scripts/Terytorium/report.py /tmp/hotspots.json          # tabele liczbowe a) i b)
+python -I context/map/Scripts/Terytorium/query.py /tmp/hotspots.json "Parser=src/NzbDrone.Core/Parser,src/NzbDrone.Core.Test/ParserTests"
 ```
 
 Opisy funkcji produktu w tabelach dopisałem ręcznie na podstawie tematów commitów (`query.py`)

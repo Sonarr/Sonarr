@@ -4,7 +4,7 @@
 - **Dane:** te same 647 commitów i te same obszary co w [NajczęściejZmienianeObszary.md](NajczęściejZmienianeObszary.md); te same filtry szumu, botów i masowych zmian
 - **Data commita:** wejście na `develop`; dla kontroli liczone też po dacie napisania commita
 - **Data analizy:** 2026-11-28
-- **Skrypt:** [`context/map/Scripts/quarters.py`](../../Scripts/quarters.py)
+- **Skrypt:** [`context/map/Scripts/Terytorium/quarters.py`](../../Scripts/Terytorium/quarters.py)
 
 ## Jak czytać
 
@@ -114,9 +114,9 @@ Przy 15–25 commitach na plik pojedynczy commit mocno przesuwa udział, więc e
 Z katalogu głównego repo (Git Bash):
 
 ```bash
-python -I context/map/Scripts/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
-python -I context/map/Scripts/quarters.py /tmp/hotspots.json                 # data wejścia na develop
-python -I context/map/Scripts/quarters.py /tmp/hotspots.json --by author     # kontrola: data napisania
+python -I context/map/Scripts/Terytorium/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
+python -I context/map/Scripts/Terytorium/quarters.py /tmp/hotspots.json                 # data wejścia na develop
+python -I context/map/Scripts/Terytorium/quarters.py /tmp/hotspots.json --by author     # kontrola: data napisania
 ```
 
 Nazwy kampanii i uwagi w tabelach dopisałem ręcznie na podstawie przykładowych tematów, które wypisuje skrypt.

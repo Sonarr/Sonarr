@@ -5,7 +5,7 @@
   - 88 PR-ów zamkniętych bez merge'a,
   - 543 zmergowane PR-y ludzi (bez kont botów),
   - 78 otwartych zgłoszeń.
-- **Skrypty:** [`github_fetch.sh`](../../Scripts/github_fetch.sh) (pobranie), [`fixes.py`](../../Scripts/fixes.py) (analiza)
+- **Skrypty:** [`github_fetch.sh`](../../Scripts/Terytorium/github_fetch.sh) (pobranie), [`fixes.py`](../../Scripts/Terytorium/fixes.py) (analiza)
 
 **Punkt odniesienia:** w całym projekcie poprawki to **27%** commitów (176 z 647), a 14% PR-ów ludzi zamyka się bez merge'a.
 
@@ -188,7 +188,7 @@ i ponawiania pobrań.
 Z katalogu głównego repo (Git Bash):
 
 ```bash
-python -I context/map/Scripts/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
-bash context/map/Scripts/github_fetch.sh /tmp/gh Sonarr/Sonarr 2025-11-28      # tylko odczyt z GitHuba
-python -I context/map/Scripts/fixes.py /tmp/hotspots.json --gh /tmp/gh         # bez --gh: same commity
+python -I context/map/Scripts/Terytorium/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
+bash context/map/Scripts/Terytorium/github_fetch.sh /tmp/gh Sonarr/Sonarr 2025-11-28      # tylko odczyt z GitHuba
+python -I context/map/Scripts/Terytorium/fixes.py /tmp/hotspots.json --gh /tmp/gh         # bez --gh: same commity
 ```

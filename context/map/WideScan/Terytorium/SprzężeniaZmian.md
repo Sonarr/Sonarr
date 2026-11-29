@@ -2,7 +2,7 @@
 
 - **Okno:** 2025-11-28 → 2026-11-28; te same 647 commitów i te same obszary co w [NajczęściejZmienianeObszary.md](NajczęściejZmienianeObszary.md)
 - **Data analizy:** 2026-11-28
-- **Skrypt:** [`context/map/Scripts/coupling.py`](../../Scripts/coupling.py)
+- **Skrypt:** [`context/map/Scripts/Terytorium/coupling.py`](../../Scripts/Terytorium/coupling.py)
 
 ## Jak liczone
 
@@ -130,7 +130,7 @@ Przy progu 6, 10 i 15 obszarów na commit czołówka się nie zmienia: `App` + `
 Z katalogu głównego repo (Git Bash):
 
 ```bash
-python -I context/map/Scripts/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
-python -I context/map/Scripts/coupling.py /tmp/hotspots.json                       # próg 10, min. 5 wspólnych
-python -I context/map/Scripts/coupling.py /tmp/hotspots.json --max-areas 6 --min-support 3
+python -I context/map/Scripts/Terytorium/hotspots.py --since 2025-11-28 --out /tmp/hotspots.json
+python -I context/map/Scripts/Terytorium/coupling.py /tmp/hotspots.json                       # próg 10, min. 5 wspólnych
+python -I context/map/Scripts/Terytorium/coupling.py /tmp/hotspots.json --max-areas 6 --min-support 3
 ```
