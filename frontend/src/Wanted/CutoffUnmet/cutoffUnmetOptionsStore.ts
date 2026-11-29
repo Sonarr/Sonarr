@@ -35,10 +35,10 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: true,
         },
         {
-          name: 'episodes.lastSearchTime',
-          label: () => translate('LastSearched'),
+          name: 'quality',
+          label: () => translate('Quality'),
           isSortable: true,
-          isVisible: false,
+          isVisible: true,
         },
         {
           name: 'languages',
@@ -46,10 +46,35 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: false,
         },
         {
-          name: 'quality',
-          label: () => translate('Quality'),
+          name: 'audioInfo',
+          label: () => translate('AudioInfo'),
+          isVisible: false,
+        },
+        {
+          name: 'videoCodec',
+          label: () => translate('VideoCodec'),
+          isVisible: false,
+        },
+        {
+          name: 'videoDynamicRangeType',
+          label: () => translate('VideoDynamicRange'),
+          isVisible: false,
+        },
+        {
+          name: 'audioLanguages',
+          label: () => translate('AudioLanguages'),
+          isVisible: false,
+        },
+        {
+          name: 'subtitleLanguages',
+          label: () => translate('SubtitleLanguages'),
+          isVisible: false,
+        },
+        {
+          name: 'episodes.lastSearchTime',
+          label: () => translate('LastSearched'),
           isSortable: true,
-          isVisible: true,
+          isVisible: false,
         },
         {
           name: 'status',
