@@ -43,7 +43,9 @@ Bazą jest `depcruise --init oneshot`. Zmiany (każda ma komentarz `Sonarr:` w p
   Żaden import paczki npm pisanej małymi literami nie koliduje z aliasem. Na Windows wielkość liter się nie liczy, a mimo to `path` nie zmieni się w `Path`.
 - Naruszenia (348): 6 błędów, 7 ostrzeżeń, 335 info. Przed dodaniem reguły `SDP` (2026-11-29) było ich 66
   (53 info). To fakty o kodzie, nie artefakty configu:
-  - `no-circular-at-runtime` (1): cykl przez `Components/FileBrowser/FileBrowserModal.tsx`;
+  - `no-circular-at-runtime` (1): cykl przez `Components/FileBrowser/FileBrowserModal.tsx`. Ta liczba zaniża
+    problem: splot runtime ma 9 plików i 11 krawędzi, a reguła zgłasza 1 z nich (patrz
+    `cykle-w-aktywnych-obszarach.md`);
   - `no-circular-type-only` (53): cykle widoczne tylko na poziomie typów;
   - `no-orphans` (6), nigdzie nieimportowane (sprawdzone grepem, także w HTML):
     - `Utilities/String/naturalExpansion.ts`
@@ -101,6 +103,9 @@ npx depcruise frontend/src -T markdown -f <scratchpad>/violations.md
 # widok architektury zwinięty do obszarów (DOT; do renderu potrzebny Graphviz, interaktywnie: -T dot-webpage)
 npx depcruise frontend/src -T archi
 ```
+
+Granice warstw sprawdza osobny config `context/map/Scripts/layers.dependency-cruiser.cjs`. Ma te same `options`, ale
+własne reguły. Wynik jest w `granice-warstw.md`.
 
 Do rozważenia później, poza zakresem mapy: `--baseline` zapisuje obecne 348 naruszeń do
 `.dependency-cruiser-known-violations.json`, a `--ignore-known` pokazuje potem tylko nowe. Przyda się, jeśli
