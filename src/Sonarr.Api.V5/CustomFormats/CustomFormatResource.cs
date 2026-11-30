@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using Sonarr.Http.ClientSchema;
 using Sonarr.Http.REST;

@@ -99,12 +99,13 @@ function QualityProfileFormatItems({
         </div>
 
         {order.map((index) => {
-          const { format, name, score } = profileFormatItems[index];
+          const { format, name, displayName, score } = profileFormatItems[index];
           return (
             <QualityProfileFormatItem
               key={format}
               formatId={format}
               name={name}
+              displayName={displayName}
               score={score}
               onScoreChange={onQualityProfileFormatItemScoreChange}
             />
