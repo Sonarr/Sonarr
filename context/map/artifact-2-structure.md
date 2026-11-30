@@ -7,7 +7,7 @@ Aktywność plików i obszarów w obu częściach pochodzi z [`artifact-1-territ
 | Część | Zakres | Narzędzie | Podsumowanie | Dowody | Skrypty | Stan |
 |---|---|---|---|---|---|---|
 | Frontend | `frontend/src` | dependency-cruiser 18.9.0 | [`artifact-2-structure-frontend.md`](artifact-2-structure-frontend.md) | [`WideScan/Structure/Frontend/`](WideScan/Structure/Frontend/) | [`Scripts/Structure/Frontend/`](Scripts/Structure/Frontend/README.md) | gotowe (2026-11-29) |
-| Backend | `src/` (C#) | skrypt Roslyn albo NDepend (do wyboru) | `artifact-2-structure-backend.md` | [`WideScan/Structure/Backend/`](WideScan/Structure/Backend/README.md) (plan) | `Scripts/Structure/Backend/` | do zrobienia |
+| Backend | `src/` (C#) | NDepend 2027.1 + NDepend.API | `artifact-2-structure-backend.md` | [`WideScan/Structure/Backend/`](WideScan/Structure/Backend/README.md) | [`Scripts/Structure/Backend/`](Scripts/Structure/Backend/README.md) | w toku: cykle (2026-11-29), granice warstw i ryzyka testowalności (2026-11-30) gotowe |
 
 Wspólne dla obu części:
 [`WideScan/Structure/rozpoznanie-konfiguracji-i-narzedzi-grafu-zaleznosci.md`](WideScan/Structure/rozpoznanie-konfiguracji-i-narzedzi-grafu-zaleznosci.md)

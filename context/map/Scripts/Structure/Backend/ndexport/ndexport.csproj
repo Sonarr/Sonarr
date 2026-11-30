@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built by ../export-graph.sh in a temporary directory (keeps bin/ and obj/ out of the repo). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NDependLib Condition="'$(NDependLib)' == ''">/mnt/f/DevCode/10x/NDepend_2027.1.2.9818/Lib</NDependLib>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="NDepend.API">
+      <HintPath>$(NDependLib)/NDepend.API.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

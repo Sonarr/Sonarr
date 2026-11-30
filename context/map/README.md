@@ -26,13 +26,13 @@ context/map/
 │   ├── Structure/
 │   │   ├── rozpoznanie-konfiguracji-i-narzedzi-grafu-zaleznosci.md   wspólne dla obu części
 │   │   ├── Frontend/                      5 dokumentów + graf T4 (SVG)
-│   │   └── Backend/                       README.md = plan; tu trafią dokumenty backendu
+│   │   └── Backend/                       README.md = plan, 3 dokumenty + grafy T1 i T3 (SVG)
 │   └── Contributors/                      (krok 3)
 └── Scripts/                               skrypty; ścieżka taka sama jak dokumentów w WideScan/
     ├── Terytorium/                        Python + Bash, README.md z komendami
     └── Structure/
         ├── Frontend/                      Node (.cjs/.mjs), README.md z komendami
-        └── Backend/                       (do utworzenia razem z analizą)
+        └── Backend/                       NDepend.API (C#) + Python, README.md z komendami
 ```
 
 ## Konwencje
