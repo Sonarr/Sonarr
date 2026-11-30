@@ -25,7 +25,7 @@ context/map/
 │   ├── Terytorium/                        5 dokumentów historii gita
 │   ├── Structure/
 │   │   ├── rozpoznanie-konfiguracji-i-narzedzi-grafu-zaleznosci.md   wspólne dla obu części
-│   │   ├── Frontend/                      5 dokumentów + graf T4 (SVG)
+│   │   ├── Frontend/                      5 dokumentów + grafy T4 i T5 (SVG)
 │   │   └── Backend/                       README.md = plan, 3 dokumenty + grafy T1 i T3 (SVG)
 │   └── Contributors/                      (krok 3)
 └── Scripts/                               skrypty; ścieżka taka sama jak dokumentów w WideScan/

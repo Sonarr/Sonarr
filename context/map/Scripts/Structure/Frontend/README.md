@@ -87,3 +87,23 @@ npx depcruise frontend/src --config context/map/Scripts/Structure/Frontend/tdz-g
 node context/map/Scripts/Structure/Frontend/tdz-graph.cjs $env:TEMP/tdz.dot --hotspots $env:TEMP/hotspots.json --out $env:TEMP/tdz-opisany.dot
 cmd /c "npx -y @hpcc-js/wasm-graphviz-cli@1.11.4 -T svg %TEMP%\tdz-opisany.dot > context\map\WideScan\Structure\Frontend\graf-tdz-componentmap.svg"
 ```
+
+### Graf T5 (`FormInput` i klienty HTTP)
+
+Wynik: [`graf-forminput-klienci-http.svg`](../../../WideScan/Structure/Frontend/graf-forminput-klienci-http.svg).
+
+| Plik | Co robi |
+|---|---|
+| `forminput-graph.dependency-cruiser.cjs` | Config do grafu: `options` z `.dependency-cruiser.cjs` bez jego reguł i motyw `dot`: `requestAction.js`/`createAjaxRequest.js` pomarańczowe (jQuery), `useApiQuery`/`useApiMutation`/`fetchJson` niebieskie (fetch), `FormInput.tsx` jasnoczerwony, importy samych typów przerywane i szare. Zakres ustawia `--include-only` w komendzie. |
+| `forminput-graph.cjs scope <cruise.json>` | Na stdout regex do `--include-only`, liczony na pełnym grafie: `FormInput`, jego punkty mockowania (bezpośrednie importy z szwem DANE w domknięciu, jak w `testability.cjs`) i najkrótsza ścieżka każdego do szwu, a dalej do `fetchJson.ts`/`createAjaxRequest.js`. BFS nie wchodzi z powrotem w `FormInput` (splot z grafu T4). Ścieżki wypisuje na stderr. |
+| `forminput-graph.cjs annotate <forminput.dot> <cruise.json> [--hotspots hotspots.json] [--min 5] [--active "A,B"] [--note "plik=tekst"]... --out plik.dot` | Uzupełnia DOT: kolor krawędzi według szwu, do którego prowadzi cel, linia importu na krawędziach z `FormInput`, endpoint hooka (`PATH`, `path:`, `action:`), commity i poprawki. Dodaje fan-in z pełnego grafu zwinięty do obszarów (obszary z co najmniej `--min` zależnymi i `--active`, reszta w jednym węźle): ilu importuje wprost, ilu w ogóle, ilu ma jQuery/fetch tylko przez `FormInput`. Dodaje też węzeł importów bez szwów, tytuł i legendę. `--note` to adnotacja z ręcznego odczytu kodu. Liczby wypisuje na stderr. |
+
+```powershell
+$S = "context/map/Scripts/Structure/Frontend"
+$RX = node $S/forminput-graph.cjs scope $env:TEMP/cruise.json
+npx depcruise frontend/src --config $S/forminput-graph.dependency-cruiser.cjs --include-only $RX -T dot -f $env:TEMP/forminput.dot
+node $S/forminput-graph.cjs annotate $env:TEMP/forminput.dot $env:TEMP/cruise.json --hotspots $env:TEMP/hotspots.json `
+  --note "Components/Link/SpinnerErrorButton.tsx=z useApiMutation bierze tylko funkcję getValidationFailures (l. 8, :41)" `
+  --out $env:TEMP/forminput-opisany.dot
+cmd /c "npx -y @hpcc-js/wasm-graphviz-cli@1.11.4 -T svg %TEMP%\forminput-opisany.dot > context\map\WideScan\Structure\Frontend\graf-forminput-klienci-http.svg"
+```

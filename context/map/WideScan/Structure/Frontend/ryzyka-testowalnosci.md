@@ -76,7 +76,7 @@ node context/map/Scripts/Structure/Frontend/testability.cjs <tmp>/cruise.json <t
 | T2 | Store'y na poziomie modułu, utrwalane w localStorage | `Series/seriesOptionsStore.ts` (importuje go 13 plików `Series/Index`), `App/appStore.ts`, `App/messagesStore.ts`, `Episode/episodeOptionsStore.ts`, `InteractiveImport/*OptionsStore.ts` | Udział plików ze STAN w domknięciu: Index 61%, Details 50%, Page 25%. Store'y w domknięciu: `SeriesDetails.tsx` i `SeriesDetailsSeason.tsx` po 12, `Page.tsx` 10. Klucz w localStorage zawiera `window.Sonarr.instanceName`. | Sortowanie, filtr i widok z jednego testu przechodzą do następnego. Trzeba zerować store i `localStorage` po każdym teście. | Unit i integracja: **wspólny helper resetu**. |
 | T3 | `appStore` wywołuje `matchMedia` przy imporcie | `App/appStore.ts:51-52` → `getDimensions` (`:8`) | `appStore` jest w domknięciu 4 plików Page, 3 Details, `SeriesIndex.tsx` i `SignalRListener.tsx`. | jsdom nie ma `window.matchMedia` (do potwierdzenia), więc import padnie bez polyfilla. Wymiary ekranu (`isSmallScreen`, sidebar) liczą się raz, przy imporcie. Test widoku mobilnego musi więc ustawić store, a nie okno. | Setup (polyfill) i ustawienie store'a. Layout responsywny: **e2e**. |
 | T4 | TDZ w `componentMap`, gdy test importuje plik ze splotu jako pierwszy | `Components/Form/FormInput.tsx:64`. Wejścia w obszarach: `PathInput.tsx`, `Select/RootFolderSelectInput.tsx`, `SeriesDetails.tsx`, `SeriesDetailsPage.tsx`, `PageHeader.tsx`, `PageHeaderToolsMenu.tsx` | Symulacja kolejności ładowania na grafie runtime. Dla `SeriesDetails.tsx` stos to `InteractiveImportModal → …SelectFolderModalContent → PathInput → PathInputInternal → FileBrowserModal → FileBrowserModalContent → Table → TableOptionsModalWrapper → TableOptionsModal → FormInput`. W aplikacji `FormInput` ładuje się pierwszy (przez `Page.tsx`). | Test pada z powodu, który nie ma związku z testowanym kodem. W natywnym ESM to `ReferenceError`, potwierdzony przez `cycles-tdz-repro.cjs`. Runner transformujący moduły może dać inny objaw, np. `undefined` w mapie (**niesprawdzone**). | Unit/integracja. Obejście: import `FormInput` w setupie. Poprawka: budować `componentMap` leniwie. Graf: [Graf T4](#graf-t4-kolejność-ładowania-splotu). |
-| T5 | `FormInput` jako rejestr wszystkich kontrolek | `Components/Form/FormInput.tsx` | Domknięcie: 151 plików i 25 paczek npm. 12 punktów mockowania:<br>- 7 domenowych selectów: `QualityProfile…`, `DownloadClient…`, `Indexer…`, `IndexerFlags…`, `ProviderOption…`, `Language…`, `RootFolder…`;<br>- `DeviceInput`, `SeriesTagInput`, `PathInput`, `OAuthInput`, `CaptchaInput`.<br>Zasięg: importuje go 63 pliki, pośrednio zależy od niego 245. | Import ciągnie API ustawień i starą ścieżkę jQuery. Render `type="text"` nie wywoła ich hooków, ale sam import i tak wymaga T1 i T4. | Kontrolki: **unit, bezpośrednio**. Typy domenowe: **integracja** przez `FormInput` z mockiem HTTP. |
+| T5 | `FormInput` jako rejestr wszystkich kontrolek | `Components/Form/FormInput.tsx` | Domknięcie: 151 plików i 25 paczek npm. 12 punktów mockowania:<br>- 7 domenowych selectów: `QualityProfile…`, `DownloadClient…`, `Indexer…`, `IndexerFlags…`, `ProviderOption…`, `Language…`, `RootFolder…`;<br>- `DeviceInput`, `SeriesTagInput`, `PathInput`, `OAuthInput`, `CaptchaInput`.<br>Zasięg: importuje go 63 pliki, pośrednio zależy od niego 245. | Import ciągnie API ustawień i starą ścieżkę jQuery. Render `type="text"` nie wywoła ich hooków, ale sam import i tak wymaga T1 i T4. | Kontrolki: **unit, bezpośrednio**. Typy domenowe: **integracja** przez `FormInput` z mockiem HTTP. Graf: [Graf T5](#graf-t5-którędy-forminput-wnosi-klienty-http-do-zależnych). |
 | T6 | Lista seriali: dużo punktów mockowania na plik | `SeriesIndex.tsx` (16), `Table/SeriesIndexRow.tsx` (11), `Posters/SeriesIndexPoster.tsx` (9), `Select/SeriesIndexSelectFooter.tsx` (9) | Najczęstsze punkty w obszarze: `seriesOptionsStore` ×13, `useSeries` ×10, `useCommands` ×8, `FormInput` ×7. `SeriesIndex.tsx` importuje jeszcze `QueueDetailsProvider` z wnętrza `Activity/Queue` (`:3`) i `useCustomFilters`. | Test jednostkowy `SeriesIndexRow` to ok. 11 mocków modułów, które powielają strukturę importów, więc każdy refaktor je zepsuje. Przy 130 commitach w obszarze ich utrzymanie będzie drogie. | **Integracja**: `QueryClientProvider`, mock HTTP (`/series`, `/command`, `/queue/details`, `/customfilter`), `SelectProvider` i reset `seriesOptionsStore`. |
 | T7 | Logika filtrów i sortowania ukryta w hooku | `Series/useSeries.ts:87` (`SORT_PREDICATES`), `:192` (`FILTER_PREDICATES`), `:637` (`useSeriesIndex`) | `useSeries.ts` ma 1094 linie i 16 commitów, importuje go 44 pliki, a w domknięciu ma API i persist. Predykaty nie są eksportowane. Funkcja, która je stosuje (`Utilities/Filter/clientSideFilterAndSort.ts`), jest czysta: domknięcie 17 plików, 0 szwów. | Dziś filtr listy seriali da się sprawdzić tylko przez hook. Ten potrzebuje API, store'a i filtrów użytkownika. Po eksporcie predykatów wystarczą tanie testy na tablicy obiektów `Series`. | **Unit** po małym refaktorze (eksport predykatów). |
 | T8 | Szczegóły serialu: największe domknięcie w badanych obszarach | `SeriesDetails.tsx` (22 commity), `SeriesDetailsSeason.tsx` (11), `EpisodeRow.tsx` (6) | `SeriesDetails.tsx`:<br>- 50 bezpośrednich importów, domknięcie 415 plików;<br>- 17 punktów mockowania, w tym hooki i modale `Episode`, `EpisodeFile`, `InteractiveImport`, `Organize`, `Settings/Profiles`, `Commands`;<br>- 12 store'ów w domknięciu i TDZ (T4).<br>`QueueDetailsProvider` importują 3 pliki obszaru. `new ResizeObserver` bez polyfilla: `SeriesDetails.tsx:409` i `SeriesDetailsPath.tsx:43`. `useMeasure.ts:8` ma polyfill. | Test całego ekranu w jsdom wymaga mocków API kolejki, plików i profili jakości. Zmiana w szczegółach serialu zwykle tych rzeczy nie dotyczy. | Cały ekran: **e2e**. Sezon (`SeriesDetailsSeason`): **integracja**. 4 czyste pliki: **unit** (patrz niżej). |
@@ -84,7 +84,7 @@ node context/map/Scripts/Structure/Frontend/testability.cjs <tmp>/cruise.json <t
 | T10 | SignalR: logika zamknięta w komponencie | `Components/SignalRListener.tsx` (13 commitów, 450 linii) | `new HubConnectionBuilder()` w `useEffect` (`:334`), 21 gałęzi `if (name === …)` w `handleReceiveMessage` (`:89`). Zapisuje do cache react-query, do `appStore` i do komend. 11 importów samych typów: `Series`, `Episode`, `EpisodeFile`, `Command` i 5 modeli ustawień. | Test jednostkowy wymaga mocka `@microsoft/signalr` i sztucznego połączenia. Kontrakt wiadomości z backendem (`src/NzbDrone.SignalR`) istnieje tylko w typach TS, więc rozjazd wyjdzie dopiero w e2e. | Mapowanie wiadomość → cache: **unit**, po wydzieleniu handlera. Kontrakt: **e2e**. |
 | T11 | Szkielet strony | `Components/Page/Page.tsx`, `Helpers/Hooks/useAppPage.ts` (13 commitów), `Sidebar/PageSidebar.tsx` (12) | `Page.tsx`: domknięcie 309 plików, 10 store'ów, wszystkie rodzaje szwów. 10 punktów mockowania, m.in. `useAppPage` (11 hooków danych), `SignalRListener`, `appStore`, `useUiSettings`, `useSystemStatus`, modale pierwszego uruchomienia i aktualizacji. `PageSidebar`: 4 punkty (`Messages`, `QueueStatus`, `HealthStatus`, `appStore`) oraz `useLocation`. | Test `Page.tsx` to w praktyce start aplikacji bez backendu. | `Page`/`useAppPage`: **e2e** (start aplikacji, utrata połączenia). `PageSidebar`: **integracja** z `MemoryRouter` i mockiem HTTP. |
 | T12 | Wyszukiwarka w nagłówku: worker poza grafem | `Components/Page/Header/SeriesSearchInput.tsx:344` (`new Worker(new URL('./fuse.worker.ts', …))`) | dependency-cruiser nie widzi tej krawędzi, więc `fuse.worker.ts` wygląda na plik bez importerów i bez szwów. `SeriesSearchInput` ma 2 punkty mockowania (`useSeries`, `useTags`) i `useNavigate`. | jsdom nie ma Web Workerów (do potwierdzenia), więc w teście komponentu wyszukiwanie nie zadziała. Sama logika w `fuse.worker.ts` jest czysta. | `fuse.worker.ts`: **unit**. Fraza → wynik → przejście do serialu: **e2e**. |
-| T13 | Stara ścieżka HTTP (jQuery) i usługi zewnętrzne w formularzach | `CaptchaInput.tsx` → `useCaptcha.ts`; `OAuthInput.tsx` → `OAuth/useOAuth.ts:6`. Obie ścieżki → `Utilities/requestAction` → `createAjaxRequest.js:4` | Stara ścieżka jest w domknięciu 8 plików Form i 24 plików Index. Do Index prowadzi przez `FormInput`, bo oba pliki importuje tylko on. W tle `react-google-recaptcha` i popup OAuth przez `oauth.html`. | Do podmiany są dwa klienty HTTP: `fetch` i `jQuery.ajax`. reCAPTCHA i OAuth zależą od zewnętrznych serwisów i okien przeglądarki. | **Unit** z mockiem hooka. Pełny przepływ: **e2e** albo test ręczny. |
+| T13 | Stara ścieżka HTTP (jQuery) i usługi zewnętrzne w formularzach | `CaptchaInput.tsx` → `useCaptcha.ts`; `OAuthInput.tsx` → `OAuth/useOAuth.ts:6`. Obie ścieżki → `Utilities/requestAction` → `createAjaxRequest.js:4` | Stara ścieżka jest w domknięciu 8 plików Form i 24 plików Index. Do Index prowadzi przez `FormInput`, bo oba pliki importuje tylko on. W całej aplikacji ma ją 266 plików, z czego 225 tylko przez `FormInput` ([Graf T5](#graf-t5-którędy-forminput-wnosi-klienty-http-do-zależnych)). W tle `react-google-recaptcha` i popup OAuth przez `oauth.html`. | Do podmiany są dwa klienty HTTP: `fetch` i `jQuery.ajax`. reCAPTCHA i OAuth zależą od zewnętrznych serwisów i okien przeglądarki. | **Unit** z mockiem hooka. Pełny przepływ: **e2e** albo test ręczny. |
 | T14 | Router i typy (niskie ryzyko) | `Components/Link/Link.tsx:69` (`RouterLink` tylko przy `to`). Modele: `Series/Series.ts` (133 linie), `Episode`, `Command` | Router jest w domknięciu 64% plików Form i 78% Index, ale głównie przez `Link`. Importy samych typów nie wymagają mocków. | Wystarczy jeden wrapper z `MemoryRouter`. Typy wymagają fabryk danych testowych, bo inaczej każdy test sam składa duży obiekt `Series`. | Setup i **fabryki danych testowych**. |
 
 ## Najbardziej podejrzane moduły
@@ -148,7 +148,20 @@ osobno są `SeriesAlternateTitles.tsx`, `SeriesDetailsLinks.tsx`, `SeasonInfo.ts
      `appStore`);
    - krawędzie `new Worker(new URL(...))` są poza grafem.
 
-## Graf T4: kolejność ładowania splotu
+## Grafy
+
+Dwa podgrafy dla dwóch najważniejszych stref ryzyka z
+[artefaktu](../../../artifact-2-structure-frontend.md#strefy-ryzyka), które mają kształt grafu: splot z `componentMap`
+(T4) i `FormInput` jako rejestr kontrolek (T5). T1–T3 rozwiązuje jeden setup, a T6 i T8 to gwiazdy jednego pliku, które
+lepiej opisuje tabela w „Najbardziej podejrzane moduły”. Żaden graf nie obejmuje całego `frontend/src`: zakres ustawia
+`--include-only`, a liczby zależnych pochodzą z pełnego grafu.
+
+- **Graphviz:** Graphviz 16.1.0 skompilowany do WASM (`@hpcc-js/wasm-graphviz-cli@1.11.4`), bo na Windows nie ma
+  `dot.exe`. Opcje `--include-only`, `--focus` i `--collapse` sprawdzone w dokumentacji dependency-cruisera 18.9.0, a
+  etykiety HTML i klastry DOT w dokumentacji Graphviza (oba przez Context7).
+- **Kontrola wizualna:** zrzut ekranu SVG z Chrome headless.
+
+### Graf T4: kolejność ładowania splotu
 
 ![Graf T4: ścieżki testu i aplikacji do splotu Form ↔ FileBrowser ↔ Table](graf-tdz-componentmap.svg)
 
@@ -177,6 +190,63 @@ aplikacja nie?**
   - komendy w [`Scripts/Structure/Frontend/README.md`](../../../Scripts/Structure/Frontend/README.md).
 - **Ograniczenie:** ścieżki liczone są w podgrafie (DFS w kolejności importów). Dla tych 3 wejść zgadzają się
   z symulacją na pełnym grafie (`testability.cjs`).
+
+### Graf T5: którędy FormInput wnosi klienty HTTP do zależnych?
+
+![Graf T5: zależni FormInput zwinięci do obszarów → FormInput → punkty mockowania → fetch i jQuery](graf-forminput-klienci-http.svg)
+
+[`graf-forminput-klienci-http.svg`](graf-forminput-klienci-http.svg) odpowiada na jedno pytanie: **którędy `FormInput`
+wnosi klienty HTTP (fetch i starą ścieżkę jQuery) do plików, które od niego zależą, i ilu z nich ma je tylko przez
+niego?**
+
+- **Zakres:**
+  - prawa strona: 30 plików z `--include-only`. Regex wypisuje `forminput-graph.cjs scope`, liczony na pełnym grafie:
+    `FormInput`, jego 12 punktów mockowania (te same co w `testability.cjs`) i dla każdego najkrótsza ścieżka do szwu
+    DANE. Ścieżka biegnie dalej do pliku, który czyta `window.Sonarr` przy imporcie (`fetchJson.ts`,
+    `createAjaxRequest.js`). BFS nie wchodzi z powrotem w `FormInput`, bo to splot z grafu T4. Między tymi plikami jest
+    46 krawędzi, wszystkie to importy bezpośrednie (2 to importy samych typów);
+  - lewa strona: fan-in z pełnego grafu zwinięty do obszarów, czyli 245 zależnych z 61 obszarów. Osobno pokazane są
+    obszary z co najmniej 5 zależnymi i aktywne obszary z mapy terytorium (`--min 5`), a pozostałe 47 obszarów to jeden
+    węzeł. `--collapse` nie wystarczy, bo zwinąłby też `FormInput` do `Components/Form`, a `--include-only` zaniża Ca.
+    Dlatego te liczby liczy skrypt, a nie dependency-cruiser;
+  - 20 importów bez szwów DANE to jeden zielony węzeł.
+- **Jak czytać:**
+  - pomarańczowa krawędź prowadzi do starej ścieżki jQuery, niebieska tylko do fetch;
+  - `l. N` przy krawędzi z `FormInput` to linia importu. Pod nazwą hooka jest jego endpoint (stała `PATH`, `path:`
+    albo `action:` dla jQuery);
+  - „tylko przez FormInput” w węźle obszaru: plik ma dany klient w domknięciu, a po usunięciu importów `FormInput` już
+    nie;
+  - commity i poprawki są z okna mapy terytorium.
+- **Wniosek:**
+  - Starą ścieżkę jQuery wnoszą 2 z 32 importów: `CaptchaInput` (`FormInput.tsx:7` → `useCaptcha` → `requestAction`) i
+    `OAuthInput` (`:16` → `useOAuth` → `createAjaxRequest`). W domknięciu ma ją 266 plików, z czego 225 tylko przez
+    `FormInput`. Typy `captcha` i `oauth` wybiera tylko `ProviderFieldFormGroup.tsx` (`:56`, `:87`), czyli pola
+    dostawców w ustawieniach. Mimo to wszystkie 245 plików zależnych od `FormInput` ładuje przy imporcie jQuery i
+    `createAjaxRequest.js:4`.
+  - Fetch wnosi 11 importów przez 9 hooków. Ich endpointy (`/filesystem`, `/tag`, `/rootFolder`, `/language`,
+    `/indexer`, `/indexerFlag`, `/downloadclient`, `/qualityprofile`, `/{provider}/action/{action}`) to lista do mocka
+    HTTP dla testu integracyjnego typów domenowych. `OAuthInput` dochodzi do fetch przez `SpinnerErrorButton`, który z
+    `useApiMutation` bierze tylko funkcję `getValidationFailures` (`SpinnerErrorButton.tsx:8`, `:41`).
+  - 38 zależnych ma fetch w domknięciu tylko przez `FormInput`, a 30 potrzebuje `window.Sonarr` przy imporcie tylko
+    przez niego.
+  - Najwięcej płaci `Series/Index`: 24 zależnych (7 importuje wprost), 23 z jQuery i 10 z fetch tylko przez `FormInput`,
+    36 commitów w tych plikach. Ekrany `Settings` (9 obszarów, 101 zależnych) faktycznie renderują formularze, więc
+    tam koszt wynika z funkcji. `Series/Details` i `Components/Page` dochodzą do `FormInput` tylko pośrednio (4 i 3
+    pliki).
+  - 20 kontrolek (`TextInput`, `CheckInput`, `NumberInput`, `EnhancedSelectInput`…) nie ma szwów DANE. To potwierdza
+    poziom z T5: kontrolki testować bezpośrednio, a nie przez `FormInput`.
+
+  Leniwy `componentMap` z T4 tego nie zmieni, bo importy statyczne zostają. Aby usunąć jQuery z domknięcia 225 plików,
+  trzeba by ładować `CaptchaInput` i `OAuthInput` dynamicznie (np. `React.lazy`) albo rejestrować je tylko w
+  `ProviderFieldFormGroup`. To kierunek, nie sprawdzona poprawka. Do pomiaru efektu `cycleslib.loadGraph` musiałby
+  najpierw odróżniać importy dynamiczne, bo dziś liczy je jak runtime.
+- **Ograniczenia:**
+  - domknięcie mierzy koszt importu, nie renderu. Hook wywoła HTTP dopiero wtedy, gdy plik wyrenderuje kontrolkę danego
+    typu. Import i tak wykona `createAjaxRequest.js:4` i `fetchJson.ts:36` (T1);
+  - każdy punkt mockowania ma jedną najkrótszą ścieżkę na rodzaj szwu, więc ścieżki równoległe (np. `useLanguages` →
+    `useMetadataSourceSettings`) nie są narysowane;
+  - endpointy to stałe z pliku hooka, a nie pełna lista żądań przy renderze (patrz „Co sprawdzić dalej”, punkt 3);
+  - „tylko przez FormInput” liczy usunięcie wszystkich importów `FormInput` naraz, a nie pojedynczej kontrolki.
 
 ### Inne kandydatki na graf
 

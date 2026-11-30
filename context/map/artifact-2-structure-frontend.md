@@ -154,13 +154,16 @@ Zestawienie aktywności z artefaktu 1 z tym, co pokazał graf.
   `hasGrowableColumns.ts`.
 - **[Graf T4](WideScan/Structure/Frontend/graf-tdz-componentmap.svg):** 17 plików, ścieżka testu (pomarańczowa) kontra
   ścieżka aplikacji (zielona) do splotu. Render przez Graphviz w WASM, bo `dot.exe` na Windows nie ma.
+- **[Graf T5](WideScan/Structure/Frontend/graf-forminput-klienci-http.svg):** 30 plików od `FormInput` do klientów
+  HTTP i 245 zależnych zwiniętych do obszarów. Starą ścieżkę jQuery wnoszą 2 z 32 importów (`CaptchaInput`,
+  `OAuthInput`), a 225 z 266 plików ma ją w domknięciu tylko przez `FormInput`.
 
 ## Strefy ryzyka
 
 | Strefa | Dlaczego | Źródła dowodów |
 |---|---|---|
 | Splot `Components/Form` ↔ `FileBrowser` ↔ `Table` + `componentMap` (`FormInput.tsx:64`) | Jedyne cykle runtime w repo. Bezpieczny start zależy od kolejności importów w `Page.tsx`. Test pliku z innej ścieżki pada na TDZ. dependency-cruiser pokazuje tylko 1 z 11 krawędzi jako runtime. | graf, symulacja, odtworzenie w Node, Oxc |
-| `FormInput.tsx` jako rejestr wszystkich kontrolek | 245 zależnych pośrednio, 12 punktów mockowania, 26 krawędzi `SDP`. Każdy formularz w runtime zależy od API `Settings` i starej ścieżki jQuery. | metryki, `SDP`, warstwy, testowalność |
+| `FormInput.tsx` jako rejestr wszystkich kontrolek | 245 zależnych pośrednio, 12 punktów mockowania, 26 krawędzi `SDP`. Każdy formularz w runtime zależy od API `Settings` i starej ścieżki jQuery. 225 z 266 plików ma jQuery w domknięciu tylko przez `FormInput`. | metryki, `SDP`, warstwy, testowalność, [graf T5](WideScan/Structure/Frontend/graf-forminput-klienci-http.svg) |
 | Wnętrza ekranów importowane przez inne funkcje (`QueueDetailsProvider.tsx`, `QualityProfileName.tsx`, listy opcji w `UISettings.tsx` i `SecuritySettings.tsx`) | Refaktor jednego ekranu psuje inne. Pary przeważnie nigdy nie zmieniły się razem, więc zależność może zaskoczyć. | warstwy, historia gita |
 | Szkielet: `Page.tsx`, `useAppPage.ts`, `SignalRListener.tsx` | Wszystkie rodzaje szwów naraz, kod szkieletu w folderach niższych warstw, kontrakt SignalR z backendem tylko w typach TS. | warstwy, testowalność |
 | Dwie ścieżki do API (`requestAction` / jQuery obok `Utilities/Fetch`) | Dwa sposoby obsługi błędów i autoryzacji. Zmiana w `Utilities/Fetch` nie obejmuje `appStore`, `useCaptcha` i `useOAuth`. | warstwy |
@@ -227,6 +230,7 @@ Config bazowy: `.dependency-cruiser.cjs` w root. Skrypty w
 | `layers-matrix.cjs`, `layers-report.cjs` | Macierz importów folderów i raport złamań z historią gita |
 | `testability.cjs` | Domknięcie, szwy, punkty mockowania, wejścia TDZ |
 | `tdz-graph.dependency-cruiser.cjs`, `tdz-graph.cjs` | Graf T4 (DOT → SVG przez Graphviz w WASM) |
+| `forminput-graph.dependency-cruiser.cjs`, `forminput-graph.cjs` | Graf T5: zakres `--include-only` z pełnego grafu, fan-in zwinięty do obszarów |
 
 ```powershell
 npx depcruise frontend/src --metrics -T json -f $env:TEMP/cruise.json
