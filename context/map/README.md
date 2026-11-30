@@ -10,7 +10,7 @@ i skrypty leżą w osobnych folderach. Kolejne kroki czytają artefakty poprzedn
 | ↳ frontend | [`artifact-2-structure-frontend.md`](artifact-2-structure-frontend.md) | `frontend/src` | gotowe |
 | ↳ backend | [`artifact-2-structure-backend.md`](artifact-2-structure-backend.md) | `src/` (C#) | gotowe, [plan](WideScan/Structure/Backend/README.md) |
 | 3. Ludzie (kontrybutorzy) | [`artifact-3-contributors.md`](artifact-3-contributors.md) | 5 obszarów z artefaktów 1–2 | gotowe |
-| Synteza | `repo-map.md` | z artefaktów 1–3 | do zrobienia |
+| Synteza | [`repo-map.md`](repo-map.md) | z artefaktów 1–3 | gotowe (2026-11-30) |
 
 ## Układ folderów
 
