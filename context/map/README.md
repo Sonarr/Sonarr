@@ -8,8 +8,8 @@ i skrypty leżą w osobnych folderach. Kolejne kroki czytają artefakty poprzedn
 | 1. Terytorium (historia gita) | [`artifact-1-territory.md`](artifact-1-territory.md) | całe repo | gotowe |
 | 2. Struktura (graf zależności) | [`artifact-2-structure.md`](artifact-2-structure.md) (wejście) | frontend + backend | w toku |
 | ↳ frontend | [`artifact-2-structure-frontend.md`](artifact-2-structure-frontend.md) | `frontend/src` | gotowe |
-| ↳ backend | `artifact-2-structure-backend.md` | `src/` (C#) | do zrobienia, [plan](WideScan/Structure/Backend/README.md) |
-| 3. Ludzie (kontrybutorzy) | `artifact-3-contributors.md` | całe repo | do zrobienia |
+| ↳ backend | [`artifact-2-structure-backend.md`](artifact-2-structure-backend.md) | `src/` (C#) | gotowe, [plan](WideScan/Structure/Backend/README.md) |
+| 3. Ludzie (kontrybutorzy) | [`artifact-3-contributors.md`](artifact-3-contributors.md) | 5 obszarów z artefaktów 1–2 | gotowe |
 | Synteza | `repo-map.md` | z artefaktów 1–3 | do zrobienia |
 
 ## Układ folderów
@@ -20,16 +20,18 @@ context/map/
 ├── artifact-1-territory.md
 ├── artifact-2-structure.md                wejście do artefaktu 2: obie części, styk front ↔ back
 ├── artifact-2-structure-frontend.md
-├── artifact-2-structure-backend.md        (do napisania)
+├── artifact-2-structure-backend.md
+├── artifact-3-contributors.md
 ├── WideScan/                              dokumenty dowodowe: tabele, metodyka, komendy
 │   ├── Terytorium/                        5 dokumentów historii gita
 │   ├── Structure/
 │   │   ├── rozpoznanie-konfiguracji-i-narzedzi-grafu-zaleznosci.md   wspólne dla obu części
 │   │   ├── Frontend/                      5 dokumentów + grafy T4 i T5 (SVG)
 │   │   └── Backend/                       README.md = plan, 3 dokumenty + grafy T1 i T3 (SVG)
-│   └── Contributors/                      (krok 3)
+│   └── Contributors/                      2 dokumenty: obszary do kontaktu, linia wsparcia
 └── Scripts/                               skrypty; ścieżka taka sama jak dokumentów w WideScan/
     ├── Terytorium/                        Python + Bash, README.md z komendami
+    ├── Contributors/                      Python + Bash (gh tylko odczyt), README.md z komendami
     └── Structure/
         ├── Frontend/                      Node (.cjs/.mjs), README.md z komendami
         └── Backend/                       NDepend.API (C#) + Python, README.md z komendami
