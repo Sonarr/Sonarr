@@ -52,7 +52,11 @@ function QualityProfileFormatItems({
           return bScore - aScore;
         }
 
-        return a.name.localeCompare(b.name, undefined, { numeric: true });
+        return (a.displayName || a.name).localeCompare(
+          b.displayName || b.name,
+          undefined,
+          { numeric: true }
+        );
       })
       .map((x) => items[x.format]);
   }, [profileFormatItems, sortFormatItems]);
