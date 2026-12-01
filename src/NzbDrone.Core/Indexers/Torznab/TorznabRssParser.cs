@@ -84,6 +84,7 @@ namespace NzbDrone.Core.Indexers.Torznab
                 torrentInfo.TvdbId = GetTvdbId(item);
                 torrentInfo.TvRageId = GetTvRageId(item);
                 releaseInfo.ImdbId = GetImdbId(item);
+                torrentInfo.TmdbId = GetTmdbId(item);
                 torrentInfo.IndexerFlags = GetFlags(item);
             }
 
@@ -188,6 +189,18 @@ namespace NzbDrone.Core.Indexers.Torznab
             }
 
             return null;
+        }
+
+        protected virtual int GetTmdbId(XElement item)
+        {
+            var tmdbIdString = TryGetTorznabAttribute(item, "tmdbid");
+
+            if (!tmdbIdString.IsNullOrWhiteSpace() && int.TryParse(tmdbIdString, out var tmdbId))
+            {
+                return tmdbId;
+            }
+
+            return 0;
         }
 
         protected override string GetInfoHash(XElement item)
