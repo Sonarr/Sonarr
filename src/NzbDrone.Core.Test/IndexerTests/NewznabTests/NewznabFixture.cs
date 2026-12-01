@@ -67,6 +67,24 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("2012/02/27 16:09:39"));
             releaseInfo.Size.Should().Be(1183105773);
+            releaseInfo.TmdbId.Should().Be(0);
+        }
+
+        [Test]
+        public async Task should_parse_tmdbid_from_feed()
+        {
+            var recentFeed = ReadAllText(@"Files/Indexers/Newznab/newznab_nzb_su.xml")
+                .Replace(
+                    "<newznab:attr name=\"guid\" value=\"24967ef4c2e26296c65d3bbfa97aa8fe\" />",
+                    "<newznab:attr name=\"guid\" value=\"24967ef4c2e26296c65d3bbfa97aa8fe\" /><newznab:attr name=\"tmdbid\" value=\"12345\" />");
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), recentFeed));
+
+            var releases = await Subject.FetchRecent();
+
+            releases.First().TmdbId.Should().Be(12345);
         }
 
         [Test]
