@@ -16,6 +16,7 @@ import usePrevious from 'Helpers/Hooks/usePrevious';
 import { inputTypes, kinds } from 'Helpers/Props';
 import AdvancedSettingsButton from 'Settings/AdvancedSettingsButton';
 import { useShowAdvancedSettings } from 'Settings/advancedSettingsStore';
+import { useSettingsEditorClose } from 'Settings/SettingsEditorContext';
 import { SelectedSchema } from 'Settings/useProviderSchema';
 import { EnhancedSelectInputChanged, InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -41,6 +42,7 @@ function EditIndexerModalContent({
 
   const {
     item,
+    hasPendingChanges,
     updateFieldValue,
     updateValue,
     saveProvider,
@@ -52,6 +54,7 @@ function EditIndexerModalContent({
     validationWarnings,
   } = useManageIndexer(id, cloneId, selectedSchema);
 
+  const closeEditor = useSettingsEditorClose(hasPendingChanges, onModalClose);
   const wasSaving = usePrevious(isSaving);
 
   const {
@@ -105,7 +108,7 @@ function EditIndexerModalContent({
   }, [isSaving, wasSaving, saveError, onModalClose]);
 
   return (
-    <ModalContent onModalClose={onModalClose}>
+    <ModalContent onModalClose={closeEditor}>
       <ModalHeader subtitle={id ? name.previousValue ?? name.value : undefined}>
         {id
           ? translate('EditIndexerImplementation', { implementationName })
@@ -305,7 +308,7 @@ function EditIndexerModalContent({
           {translate('Test')}
         </SpinnerErrorButton>
 
-        <Button onPress={onModalClose}>{translate('Cancel')}</Button>
+        <Button onPress={closeEditor}>{translate('Cancel')}</Button>
 
         <SpinnerErrorButton
           isSpinning={isSaving}

@@ -1,7 +1,8 @@
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, useCallback, useMemo, useState } from 'react';
 import PendingChangesModal from 'Components/Modal/PendingChangesModal';
 import PageContent from 'Components/Page/PageContent';
 import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
+import { SettingsEditorContext } from './SettingsEditorContext';
 import SettingsSaveItems from './SettingsSaveItems';
 import useSettingsSave from './useSettingsSave';
 
@@ -24,10 +25,21 @@ function SettingsPage({
   toolbarChildren,
   children,
 }: SettingsPageProps) {
-  const { pendingChangesModalProps } = useSettingsSave({
+  const [discardEditorChanges, setDiscardEditorChanges] =
+    useState<() => void>();
+  const registerDirtyEditor = useCallback((discard?: () => void) => {
+    setDiscardEditorChanges(() => discard);
+  }, []);
+
+  const { onClose, pendingChangesModalProps } = useSettingsSave({
     hasPendingChanges,
     onSavePress,
+    discardEditorChanges,
   });
+  const editorContext = useMemo(
+    () => ({ registerDirtyEditor, onClose }),
+    [registerDirtyEditor, onClose]
+  );
 
   return (
     <PageContent title={title}>
@@ -41,9 +53,11 @@ function SettingsPage({
         {toolbarChildren}
       </PageToolbar>
 
-      <PendingChangesModal {...pendingChangesModalProps} />
+      <SettingsEditorContext.Provider value={editorContext}>
+        {children}
+      </SettingsEditorContext.Provider>
 
-      {children}
+      <PendingChangesModal {...pendingChangesModalProps} />
     </PageContent>
   );
 }
