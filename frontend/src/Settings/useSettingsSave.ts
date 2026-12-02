@@ -5,18 +5,25 @@ import useUnsavedChanges from 'Helpers/Hooks/useUnsavedChanges';
 interface UseSettingsSaveOptions {
   hasPendingChanges?: boolean;
   onSavePress?: () => void;
-  discardEditorChanges?: () => void;
+}
+
+interface PendingChangesModalProps {
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+interface UseSettingsSaveResult {
+  pendingChangesModalProps: PendingChangesModalProps;
 }
 
 export default function useSettingsSave({
   hasPendingChanges = false,
   onSavePress,
-  discardEditorChanges,
-}: UseSettingsSaveOptions) {
+}: UseSettingsSaveOptions): UseSettingsSaveResult {
   const { bindShortcut, unbindShortcut } = useKeyboardShortcuts();
-  const guard = useUnsavedChanges({
-    hasUnsavedChanges: hasPendingChanges || !!discardEditorChanges,
-    onDiscard: discardEditorChanges,
+  const { pendingChangesModalProps } = useUnsavedChanges({
+    hasUnsavedChanges: hasPendingChanges,
   });
 
   useEffect(() => {
@@ -37,5 +44,7 @@ export default function useSettingsSave({
     };
   }, [hasPendingChanges, bindShortcut, unbindShortcut, onSavePress]);
 
-  return guard;
+  return {
+    pendingChangesModalProps,
+  };
 }

@@ -11,12 +11,14 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
+import PendingChangesModal from 'Components/Modal/PendingChangesModal';
 import ModalSection from 'Components/ModalSection';
+import useModalCloseGuard from 'Helpers/Hooks/useModalCloseGuard';
 import usePrevious from 'Helpers/Hooks/usePrevious';
+import useUnsavedChanges from 'Helpers/Hooks/useUnsavedChanges';
 import { inputTypes, kinds } from 'Helpers/Props';
 import AdvancedSettingsButton from 'Settings/AdvancedSettingsButton';
 import { useShowAdvancedSettings } from 'Settings/advancedSettingsStore';
-import { useSettingsEditorClose } from 'Settings/SettingsEditorContext';
 import { SelectedSchema } from 'Settings/useProviderSchema';
 import { EnhancedSelectInputChanged, InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -54,7 +56,13 @@ function EditIndexerModalContent({
     validationWarnings,
   } = useManageIndexer(id, cloneId, selectedSchema);
 
-  const closeEditor = useSettingsEditorClose(hasPendingChanges, onModalClose);
+  const { onClose, pendingChangesModalProps } = useUnsavedChanges({
+    hasUnsavedChanges: hasPendingChanges,
+    onDiscard: onModalClose,
+  });
+
+  useModalCloseGuard(onClose);
+
   const wasSaving = usePrevious(isSaving);
 
   const {
@@ -108,7 +116,7 @@ function EditIndexerModalContent({
   }, [isSaving, wasSaving, saveError, onModalClose]);
 
   return (
-    <ModalContent onModalClose={closeEditor}>
+    <ModalContent onModalClose={onClose}>
       <ModalHeader subtitle={id ? name.previousValue ?? name.value : undefined}>
         {id
           ? translate('EditIndexerImplementation', { implementationName })
@@ -308,7 +316,7 @@ function EditIndexerModalContent({
           {translate('Test')}
         </SpinnerErrorButton>
 
-        <Button onPress={closeEditor}>{translate('Cancel')}</Button>
+        <Button onPress={onClose}>{translate('Cancel')}</Button>
 
         <SpinnerErrorButton
           isSpinning={isSaving}
@@ -318,6 +326,8 @@ function EditIndexerModalContent({
           {translate('Save')}
         </SpinnerErrorButton>
       </ModalFooter>
+
+      <PendingChangesModal {...pendingChangesModalProps} />
     </ModalContent>
   );
 }
