@@ -10,6 +10,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Sabnzbd;
 using NzbDrone.Core.Download.Clients.Sabnzbd.Responses;
+using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.RemotePathMappings;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
@@ -312,6 +313,23 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
 
             Mocker.GetMock<ISabnzbdProxy>()
                 .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), filename, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SabnzbdSettings>()), Times.Once());
+        }
+
+        [Test]
+        public void Download_should_throw_release_download_exception_on_invalid_nzb()
+        {
+            GivenSuccessfulDownload();
+
+            Mocker.GetMock<IValidateNzbs>()
+                .Setup(v => v.Validate(It.IsAny<string>(), It.IsAny<byte[]>()))
+                .Throws(new InvalidNzbException("Invalid NZB: Contains indexer error: 100 - Daily Grab limit reached"));
+
+            var remoteEpisode = CreateRemoteEpisode();
+
+            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteEpisode, CreateIndexer()));
+
+            Mocker.GetMock<ISabnzbdProxy>()
+                .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SabnzbdSettings>()), Times.Never());
         }
 
         [Test]

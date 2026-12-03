@@ -84,7 +84,14 @@ namespace NzbDrone.Core.Download
                 throw new ReleaseDownloadException(remoteEpisode.Release, "Downloading nzb failed", ex);
             }
 
-            _nzbValidationService.Validate(filename, nzbData);
+            try
+            {
+                _nzbValidationService.Validate(filename, nzbData);
+            }
+            catch (InvalidNzbException ex)
+            {
+                throw new ReleaseDownloadException(remoteEpisode.Release, "{0}", ex, ex.Message);
+            }
 
             _logger.Info("Adding report [{0}] to the queue.", remoteEpisode.Release.Title);
             return AddFromNzbFile(remoteEpisode, filename, nzbData);
