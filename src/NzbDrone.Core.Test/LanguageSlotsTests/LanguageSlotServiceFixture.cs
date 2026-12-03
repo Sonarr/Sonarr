@@ -18,6 +18,7 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Test.LanguageSlotsTests
 {
@@ -387,6 +388,74 @@ namespace NzbDrone.Core.Test.LanguageSlotsTests
             GivenFile(1, Quality.Bluray1080p, Language.English);
 
             EvaluateUpgradeDisk(GivenRelease(Quality.HDTV720p, Language.Danish)).Accepted.Should().BeFalse();
+        }
+
+        private void GivenSeriesFilesForTurningOff()
+        {
+            _links.Add(new AdditionalEpisodeFile { Id = 1, SeriesId = 1, EpisodeId = 10, EpisodeFileId = 2 });
+            _links.Add(new AdditionalEpisodeFile { Id = 2, SeriesId = 1, EpisodeId = 11, EpisodeFileId = 3 });
+
+            _files.Add(new EpisodeFile { Id = 2, SeriesId = 1, RelativePath = "Season 1/a [DA].mkv" });
+            _files.Add(new EpisodeFile { Id = 3, SeriesId = 1, RelativePath = "Season 1/b [DA].mkv" });
+
+            Mocker.GetMock<IAdditionalEpisodeFileRepository>()
+                  .Setup(s => s.GetBySeries(1))
+                  .Returns(_links);
+
+            // File 3 is also the primary file of episode 12
+            Mocker.GetMock<IEpisodeService>()
+                  .Setup(s => s.GetEpisodeBySeries(1))
+                  .Returns(new List<Episode>
+                  {
+                      new() { Id = 10, SeriesId = 1, EpisodeFileId = 1 },
+                      new() { Id = 11, SeriesId = 1, EpisodeFileId = 1 },
+                      new() { Id = 12, SeriesId = 1, EpisodeFileId = 3 }
+                  });
+        }
+
+        private Series SeriesWith(params Language[] wanted)
+        {
+            return new Series { Id = 1, Path = "/tv/Series", OriginalLanguage = Language.English, WantedLanguages = wanted.ToList() };
+        }
+
+        [Test]
+        public void should_unlink_additional_files_without_deleting_them_from_disk_when_feature_is_turned_off()
+        {
+            GivenSeriesFilesForTurningOff();
+
+            Subject.Handle(new SeriesEditedEvent(SeriesWith(Language.English), SeriesWith(Language.English, Language.Danish)));
+
+            Mocker.GetMock<IAdditionalEpisodeFileRepository>()
+                  .Verify(s => s.DeleteMany(It.Is<List<AdditionalEpisodeFile>>(l => l.Count == 2)), Times.Once());
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(s => s.Delete(It.Is<EpisodeFile>(f => f.Id == 2), DeleteMediaFileReason.NoLinkedEpisodes), Times.Once());
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(s => s.Delete(It.Is<EpisodeFile>(f => f.Id == 3), It.IsAny<DeleteMediaFileReason>()), Times.Never());
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(s => s.Delete(It.IsAny<EpisodeFile>(), It.IsNotIn(DeleteMediaFileReason.NoLinkedEpisodes)), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_links_when_series_stays_multi_language()
+        {
+            GivenSeriesFilesForTurningOff();
+
+            Subject.Handle(new SeriesEditedEvent(SeriesWith(Language.English, Language.French), SeriesWith(Language.English, Language.Danish)));
+
+            Mocker.GetMock<IAdditionalEpisodeFileRepository>()
+                  .Verify(s => s.DeleteMany(It.IsAny<List<AdditionalEpisodeFile>>()), Times.Never());
+        }
+
+        [Test]
+        public void should_do_nothing_when_series_was_not_multi_language()
+        {
+            Subject.Handle(new SeriesEditedEvent(SeriesWith(), SeriesWith(Language.English)));
+
+            Mocker.GetMock<IAdditionalEpisodeFileRepository>()
+                  .Verify(s => s.GetBySeries(It.IsAny<int>()), Times.Never());
         }
     }
 }

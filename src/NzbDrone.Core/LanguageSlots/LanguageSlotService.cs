@@ -23,7 +23,7 @@ namespace NzbDrone.Core.LanguageSlots
         Dictionary<int, List<int>> GetAdditionalEpisodeFileIds(int seriesId);
     }
 
-    public class LanguageSlotService : ILanguageSlotService, IHandleAsync<SeriesDeletedEvent>
+    public class LanguageSlotService : ILanguageSlotService, IHandleAsync<SeriesDeletedEvent>, IHandle<SeriesEditedEvent>
     {
         private readonly IAdditionalEpisodeFileRepository _additionalEpisodeFileRepository;
         private readonly IMediaFileService _mediaFileService;
@@ -186,6 +186,52 @@ namespace NzbDrone.Core.LanguageSlots
         public void HandleAsync(SeriesDeletedEvent message)
         {
             _additionalEpisodeFileRepository.DeleteForSeriesIds(message.Series.Select(s => s.Id).ToList());
+        }
+
+        // Turning the feature off (zero or one wanted language) keeps the primary file of each episode.
+        // Additional files stay on disk, they are only unlinked and removed from the database.
+        public void Handle(SeriesEditedEvent message)
+        {
+            if (!message.OldSeries.IsMultiLanguage() || message.Series.IsMultiLanguage())
+            {
+                return;
+            }
+
+            var series = message.Series;
+            var links = _additionalEpisodeFileRepository.GetBySeries(series.Id);
+
+            if (!links.Any())
+            {
+                return;
+            }
+
+            _logger.Info("{0} no longer keeps a file per language, unlinking {1} additional file(s). The files are kept on disk.", series, links.Count);
+
+            _additionalEpisodeFileRepository.DeleteMany(links);
+
+            // A file can still be the primary file of another episode (multi-episode file)
+            var primaryFileIds = _episodeService.GetEpisodeBySeries(series.Id)
+                                                .Select(e => e.EpisodeFileId)
+                                                .Where(id => id > 0)
+                                                .ToHashSet();
+
+            var unlinkedFileIds = links.Select(l => l.EpisodeFileId)
+                                       .Distinct()
+                                       .Where(id => !primaryFileIds.Contains(id))
+                                       .ToList();
+
+            if (!unlinkedFileIds.Any())
+            {
+                return;
+            }
+
+            foreach (var file in _mediaFileService.GetFiles(unlinkedFileIds))
+            {
+                file.Series = new LazyLoaded<Series>(series);
+
+                // NoLinkedEpisodes only removes the database record (and extra file records), nothing is deleted from disk
+                _mediaFileService.Delete(file, DeleteMediaFileReason.NoLinkedEpisodes);
+            }
         }
 
         // Builds copies of the episodes where EpisodeFileId/EpisodeFile point at the file the release competes with
