@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -14,13 +15,17 @@ namespace Sonarr.Api.V3.Episodes
     [V3ApiController]
     public class EpisodeController : EpisodeControllerWithSignalR
     {
+        private readonly ILanguageSlotService _languageSlotService;
+
         public EpisodeController(ISeriesService seriesService,
                              IEpisodeService episodeService,
                              IUpgradableSpecification upgradableSpecification,
                              ICustomFormatCalculationService formatCalculator,
+                             ILanguageSlotService languageSlotService,
                              IBroadcastSignalRMessage signalRBroadcaster)
             : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
         {
+            _languageSlotService = languageSlotService;
         }
 
         [HttpGet]
@@ -29,12 +34,19 @@ namespace Sonarr.Api.V3.Episodes
         {
             if (seriesId.HasValue)
             {
-                if (seasonNumber.HasValue)
+                var episodes = seasonNumber.HasValue
+                    ? _episodeService.GetEpisodesBySeason(seriesId.Value, seasonNumber.Value)
+                    : _episodeService.GetEpisodeBySeries(seriesId.Value);
+
+                var resources = MapToResource(episodes, includeSeries, includeEpisodeFile, includeImages);
+                var additionalFileIds = _languageSlotService.GetAdditionalEpisodeFileIds(seriesId.Value);
+
+                foreach (var resource in resources)
                 {
-                    return MapToResource(_episodeService.GetEpisodesBySeason(seriesId.Value, seasonNumber.Value), includeSeries, includeEpisodeFile, includeImages);
+                    resource.AdditionalEpisodeFileIds = additionalFileIds.GetValueOrDefault(resource.Id) ?? new List<int>();
                 }
 
-                return MapToResource(_episodeService.GetEpisodeBySeries(seriesId.Value), includeSeries, includeEpisodeFile, includeImages);
+                return resources;
             }
             else if (episodeIds.Any())
             {

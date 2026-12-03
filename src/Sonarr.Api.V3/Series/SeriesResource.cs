@@ -33,6 +33,7 @@ namespace Sonarr.Api.V3.Series
         public List<MediaCover> Images { get; set; }
         public Language Language { get; set; }
         public Language OriginalLanguage { get; set; }
+        public List<Language> WantedLanguages { get; set; }
         public string RemotePoster { get; set; }
         public string SeasonType { get; set; }
         public List<SeasonResource> Seasons { get; set; }
@@ -119,6 +120,7 @@ namespace Sonarr.Api.V3.Series
                        SeasonTypes = model.SeasonTypes.ToResource(),
                        Year = model.Year,
                        OriginalLanguage = model.OriginalLanguage,
+                       WantedLanguages = model.WantedLanguages,
 
                        Path = model.Path,
                        PendingPath = model.PendingPath,
@@ -192,6 +194,7 @@ namespace Sonarr.Api.V3.Series
                        Translations = resource.Translations?.ToModel() ?? new List<SeriesTranslation>(),
                        Year = resource.Year,
                        OriginalLanguage = resource.OriginalLanguage,
+                       WantedLanguages = resource.WantedLanguages,
 
                        Path = resource.Path,
                        QualityProfileId = resource.QualityProfileId,

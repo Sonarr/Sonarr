@@ -23,6 +23,7 @@ public class SeriesResource : RestResource
     public List<MediaCover>? Images { get; set; }
     public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
+    public List<Language>? WantedLanguages { get; set; }
     public string? RemotePoster { get; set; }
     public string? SeasonType { get; set; }
     public List<SeasonResource> Seasons { get; set; } = [];
@@ -90,6 +91,7 @@ public static class SeriesResourceMapper
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
+            WantedLanguages = model.WantedLanguages,
             Path = model.Path,
             PendingPath = model.PendingPath,
             QualityProfileId = model.QualityProfileId,
@@ -138,6 +140,7 @@ public static class SeriesResourceMapper
             Seasons = resource.Seasons?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
+            WantedLanguages = resource.WantedLanguages,
             Path = resource.Path,
             QualityProfileId = resource.QualityProfileId,
             SeasonFolder = resource.SeasonFolder,

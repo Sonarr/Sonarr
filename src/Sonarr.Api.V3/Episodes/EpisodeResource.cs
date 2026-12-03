@@ -16,6 +16,9 @@ namespace Sonarr.Api.V3.Episodes
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
+
+        // Extra files kept for other wanted languages (language slots), the primary file is EpisodeFileId
+        public List<int> AdditionalEpisodeFileIds { get; set; }
         public int SeasonNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string Title { get; set; }
