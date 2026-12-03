@@ -9,7 +9,6 @@ using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Download.Clients;
-using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Messaging.Events;
@@ -54,7 +53,7 @@ namespace NzbDrone.Core.Download
 
         public async Task DownloadReport(RemoteEpisode remoteEpisode, int? downloadClientId)
         {
-            var filterBlockedClients = remoteEpisode.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
+            var filterBlockedClients = remoteEpisode.ReleaseSource != ReleaseSourceType.InteractiveSearch;
 
             var tags = remoteEpisode.Series?.Tags;
 
@@ -102,10 +101,15 @@ namespace NzbDrone.Core.Download
                     _logger.Trace(ex, "Unable to add report to download client: {0}", downloadClient.Definition.Name);
                     triedClients.Add(downloadClient.Definition.Id);
                 }
+                catch (DownloadClientRejectedReleaseException ex)
+                {
+                    _logger.Trace(ex, "Release rejected by download client: {0}", downloadClient.Definition.Name);
+                    triedClients.Add(downloadClient.Definition.Id);
+                }
                 catch (Exception ex)
                 {
                     // Rethrow specific exceptions that should not trigger a fallback
-                    if (ex is ReleaseDownloadException)
+                    if (ex is ReleaseDownloadException or InvalidNzbException)
                     {
                         throw;
                     }
@@ -164,9 +168,15 @@ namespace NzbDrone.Core.Download
                 _logger.Trace("Release {0} previously added to blocklist, not sending to download client again.", remoteEpisode);
                 throw;
             }
+            catch (DownloadClientDuplicateReleaseException)
+            {
+                _logger.Trace("Release {0} rejected by download client as a duplicate.", remoteEpisode);
+                throw;
+            }
             catch (DownloadClientRejectedReleaseException)
             {
-                _logger.Trace("Release {0} rejected by download client, possible duplicate.", remoteEpisode);
+                _logger.Trace("Release {0} rejected by download client.", remoteEpisode);
+                _downloadClientStatusService.RecordFailure(downloadClient.Definition.Id);
                 throw;
             }
             catch (ReleaseDownloadException ex)
