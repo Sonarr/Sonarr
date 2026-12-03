@@ -11,6 +11,8 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Jobs;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
@@ -33,7 +35,7 @@ namespace NzbDrone.Core.Download.Pending
         List<Queue.Queue> GetPendingQueue();
         Queue.Queue FindPendingQueueItem(int queueId);
         void RemovePendingQueueItems(int queueId);
-        RemoteEpisode OldestPendingRelease(int seriesId, int[] episodeIds);
+        RemoteEpisode OldestPendingRelease(int seriesId, int[] episodeIds, List<Language> languages = null);
         List<Queue.Queue> GetPendingQueueObsolete();
         Queue.Queue FindPendingQueueItemObsolete(int queueId);
         void RemovePendingQueueItemsObsolete(int queueId);
@@ -305,12 +307,13 @@ namespace NzbDrone.Core.Download.Pending
             UpdatePendingReleases();
         }
 
-        public RemoteEpisode OldestPendingRelease(int seriesId, int[] episodeIds)
+        public RemoteEpisode OldestPendingRelease(int seriesId, int[] episodeIds, List<Language> languages = null)
         {
             var seriesReleases = GetPendingReleases(seriesId);
 
             return seriesReleases.Select(r => r.RemoteEpisode)
                                  .Where(r => r.Episodes.Select(e => e.Id).Intersect(episodeIds).Any())
+                                 .Where(r => languages == null || SharesLanguageSlot(r, languages))
                                  .MaxBy(p => p.Release.AgeHours);
         }
 
@@ -563,6 +566,7 @@ namespace NzbDrone.Core.Download.Pending
             var existingReports = pendingReleases.Where(r => r.RemoteEpisode.Episodes.Select(e => e.Id)
                                                              .Intersect(episodeIds)
                                                              .Any())
+                                                             .Where(r => CoversLanguageSlots(remoteEpisode, r.RemoteEpisode))
                                                              .ToList();
 
             if (existingReports.Empty())
@@ -585,6 +589,35 @@ namespace NzbDrone.Core.Download.Pending
                     Delete(existingReport);
                 }
             }
+        }
+
+        // Series with several wanted languages: a delay only runs per language slot
+        private static bool SharesLanguageSlot(RemoteEpisode pending, List<Language> languages)
+        {
+            var series = pending.Series;
+
+            if (!series.IsMultiLanguage())
+            {
+                return true;
+            }
+
+            return LanguageSlotHelper.GetSlots(series, pending.Languages)
+                                     .Intersect(LanguageSlotHelper.GetSlots(series, languages))
+                                     .Any();
+        }
+
+        // Series with several wanted languages: a grab only replaces pending releases for slots it fills
+        private static bool CoversLanguageSlots(RemoteEpisode grabbed, RemoteEpisode pending)
+        {
+            var series = grabbed.Series;
+
+            if (!series.IsMultiLanguage())
+            {
+                return true;
+            }
+
+            return LanguageSlotHelper.CoversAll(LanguageSlotHelper.GetSlots(series, grabbed.Languages),
+                                                LanguageSlotHelper.GetSlots(series, pending.Languages));
         }
 
         private void RemoveRejected(List<DownloadDecision> rejected)

@@ -1,12 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Download.Pending;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
@@ -168,6 +171,57 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IEventAggregator>()
                 .Verify(v => v.PublishEvent(It.IsAny<PendingReleasesUpdatedEvent>()), Times.Exactly(2));
+        }
+
+        private void GivenMultiLanguageSeries(List<Language> heldLanguages, List<Language> grabbedLanguages)
+        {
+            _series.WantedLanguages = new List<Language> { Language.English, Language.Danish };
+            _parsedEpisodeInfo.Languages = heldLanguages;
+            _remoteEpisode.Languages = grabbedLanguages;
+
+            Mocker.GetMock<IRemoteEpisodeAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<RemoteEpisode>()))
+                  .Returns<RemoteEpisode>(r =>
+                  {
+                      r.Languages = r.ParsedEpisodeInfo.Languages;
+                      return r;
+                  });
+        }
+
+        [Test]
+        public void should_not_delete_pending_release_for_another_language_slot()
+        {
+            GivenMultiLanguageSeries(new List<Language> { Language.Danish }, new List<Language> { Language.English });
+            GivenHeldRelease(_parsedEpisodeInfo.Quality);
+
+            InitializeReleases();
+            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+
+            VerifyNoDelete();
+        }
+
+        [Test]
+        public void should_delete_pending_release_when_grab_fills_its_language_slot()
+        {
+            GivenMultiLanguageSeries(new List<Language> { Language.Danish }, new List<Language> { Language.English, Language.Danish });
+            GivenHeldRelease(_parsedEpisodeInfo.Quality);
+
+            InitializeReleases();
+            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+
+            VerifyDelete();
+        }
+
+        [Test]
+        public void should_only_return_oldest_pending_release_sharing_a_language_slot()
+        {
+            GivenMultiLanguageSeries(new List<Language> { Language.Danish }, new List<Language> { Language.English });
+            GivenHeldRelease(_parsedEpisodeInfo.Quality);
+
+            InitializeReleases();
+
+            Subject.OldestPendingRelease(_series.Id, new[] { _episode.Id }, new List<Language> { Language.English }).Should().BeNull();
+            Subject.OldestPendingRelease(_series.Id, new[] { _episode.Id }, new List<Language> { Language.Danish }).Should().NotBeNull();
         }
     }
 }
