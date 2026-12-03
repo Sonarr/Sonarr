@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V3.EpisodeFiles;
@@ -19,6 +20,9 @@ namespace Sonarr.Api.V3.Episodes
 
         // Extra files kept for other wanted languages (language slots), the primary file is EpisodeFileId
         public List<int> AdditionalEpisodeFileIds { get; set; }
+
+        // Wanted languages without a file (only for series with several wanted languages)
+        public List<Language> MissingLanguages { get; set; }
         public int SeasonNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string Title { get; set; }

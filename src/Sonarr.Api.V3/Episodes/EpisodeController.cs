@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
@@ -16,16 +17,19 @@ namespace Sonarr.Api.V3.Episodes
     public class EpisodeController : EpisodeControllerWithSignalR
     {
         private readonly ILanguageSlotService _languageSlotService;
+        private readonly ILanguageSlotStatusService _languageSlotStatusService;
 
         public EpisodeController(ISeriesService seriesService,
                              IEpisodeService episodeService,
                              IUpgradableSpecification upgradableSpecification,
                              ICustomFormatCalculationService formatCalculator,
                              ILanguageSlotService languageSlotService,
+                             ILanguageSlotStatusService languageSlotStatusService,
                              IBroadcastSignalRMessage signalRBroadcaster)
             : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
         {
             _languageSlotService = languageSlotService;
+            _languageSlotStatusService = languageSlotStatusService;
         }
 
         [HttpGet]
@@ -40,10 +44,12 @@ namespace Sonarr.Api.V3.Episodes
 
                 var resources = MapToResource(episodes, includeSeries, includeEpisodeFile, includeImages);
                 var additionalFileIds = _languageSlotService.GetAdditionalEpisodeFileIds(seriesId.Value);
+                var slotStatus = _languageSlotStatusService.GetStatus(_seriesService.GetSeries(seriesId.Value), episodes);
 
                 foreach (var resource in resources)
                 {
-                    resource.AdditionalEpisodeFileIds = additionalFileIds.GetValueOrDefault(resource.Id) ?? new List<int>();
+                    resource.AdditionalEpisodeFileIds = additionalFileIds?.GetValueOrDefault(resource.Id) ?? new List<int>();
+                    resource.MissingLanguages = slotStatus?.GetValueOrDefault(resource.Id)?.Missing ?? new List<Language>();
                 }
 
                 return resources;

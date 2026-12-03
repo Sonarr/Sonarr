@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -14,13 +16,20 @@ namespace Sonarr.Api.V5.Episodes;
 [V5ApiController]
 public class EpisodeController : EpisodeControllerWithSignalR
 {
+    private readonly ILanguageSlotService _languageSlotService;
+    private readonly ILanguageSlotStatusService _languageSlotStatusService;
+
     public EpisodeController(ISeriesService seriesService,
                          IEpisodeService episodeService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
+                         ILanguageSlotService languageSlotService,
+                         ILanguageSlotStatusService languageSlotStatusService,
                          IBroadcastSignalRMessage signalRBroadcaster)
         : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
+        _languageSlotService = languageSlotService;
+        _languageSlotStatusService = languageSlotStatusService;
     }
 
     [HttpGet]
@@ -33,12 +42,21 @@ public class EpisodeController : EpisodeControllerWithSignalR
 
         if (seriesId.HasValue)
         {
-            if (seasonNumber.HasValue)
+            var episodes = seasonNumber.HasValue
+                ? _episodeService.GetEpisodesBySeason(seriesId.Value, seasonNumber.Value)
+                : _episodeService.GetEpisodeBySeries(seriesId.Value);
+
+            var resources = MapToResource(episodes, includeSeries, includeEpisodeFile, includeImages);
+            var additionalFileIds = _languageSlotService.GetAdditionalEpisodeFileIds(seriesId.Value);
+            var slotStatus = _languageSlotStatusService.GetStatus(_seriesService.GetSeries(seriesId.Value), episodes);
+
+            foreach (var resource in resources)
             {
-                return TypedResults.Ok(MapToResource(_episodeService.GetEpisodesBySeason(seriesId.Value, seasonNumber.Value), includeSeries, includeEpisodeFile, includeImages));
+                resource.AdditionalEpisodeFileIds = additionalFileIds?.GetValueOrDefault(resource.Id) ?? new List<int>();
+                resource.MissingLanguages = slotStatus?.GetValueOrDefault(resource.Id)?.Missing ?? new List<Language>();
             }
 
-            return TypedResults.Ok(MapToResource(_episodeService.GetEpisodeBySeries(seriesId.Value), includeSeries, includeEpisodeFile, includeImages));
+            return TypedResults.Ok(resources);
         }
         else if (episodeIds.Any())
         {
