@@ -2594,6 +2594,8 @@
   "WaitingToProcess": "Waiting to Process",
   "WantMoreControlAddACustomFormat": "Want more control over which downloads are preferred? Add a [Custom Format](/settings/customformats)",
   "Wanted": "Wanted",
+  "WantedLanguages": "Wanted Languages",
+  "WantedLanguagesHelpText": "Keep one file per language for each episode. A file with several of these audio languages counts for all of them. Leave empty or pick one language to keep a single file per episode.",
   "Warn": "Warn",
   "Warning": "Warning",
   "Wednesday": "Wednesday",

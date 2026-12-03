@@ -99,6 +99,7 @@ interface Series extends ModelBase {
   originalCountry: string;
   originalLanguage: Language;
   language: Language;
+  wantedLanguages?: Language[];
   overview: string;
   path: string;
   pendingPath?: string;

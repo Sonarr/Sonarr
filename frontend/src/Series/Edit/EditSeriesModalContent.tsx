@@ -26,6 +26,8 @@ import {
   sizes,
   tooltipPositions,
 } from 'Helpers/Props';
+import Language from 'Language/Language';
+import { useFilteredLanguages } from 'Language/useLanguages';
 import MoveSeriesModal from 'Series/MoveSeries/MoveSeriesModal';
 import Series, { Statistics } from 'Series/Series';
 import SeriesMovePending from 'Series/SeriesMovePending';
@@ -36,6 +38,8 @@ import translate from 'Utilities/String/translate';
 import RootFolderModal from './RootFolder/RootFolderModal';
 import { RootFolderUpdated } from './RootFolder/RootFolderModalContent';
 import styles from './EditSeriesModalContent.module.css';
+
+const WANTED_LANGUAGES_FILTER = { Any: true, Original: false, Unknown: true };
 
 export interface EditSeriesModalContentProps {
   seriesId: number;
@@ -60,6 +64,7 @@ function EditSeriesModalContent({
     seasonType,
     seasonTypes,
     language,
+    wantedLanguages = [],
     path,
     pendingPath,
     tags,
@@ -98,6 +103,7 @@ function EditSeriesModalContent({
         seriesType,
         seasonType,
         language,
+        wantedLanguages,
         path,
         tags,
       },
@@ -112,11 +118,26 @@ function EditSeriesModalContent({
     seriesType,
     seasonType,
     language,
+    wantedLanguages,
     path,
     tags,
     pendingChanges,
     saveError,
   ]);
+
+  const { data: languages = [] } = useFilteredLanguages(
+    WANTED_LANGUAGES_FILTER
+  );
+
+  const wantedLanguageValues = useMemo(() => {
+    return languages.map((item) => ({ key: item.id, value: item.name }));
+  }, [languages]);
+
+  const wantedLanguageIds = useMemo(() => {
+    return (settings.wantedLanguages.value ?? []).map(
+      (item: Language) => item.id
+    );
+  }, [settings.wantedLanguages.value]);
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged) => {
@@ -124,6 +145,16 @@ function EditSeriesModalContent({
       setPendingChange(name, value);
     },
     [setPendingChange]
+  );
+
+  const handleWantedLanguagesChange = useCallback(
+    ({ value }: InputChanged<number[]>) => {
+      setPendingChange(
+        'wantedLanguages',
+        languages.filter((item) => value.includes(item.id))
+      );
+    },
+    [languages, setPendingChange]
   );
 
   const handleRootFolderPress = useCallback(() => {
@@ -269,6 +300,20 @@ function EditSeriesModalContent({
               name="language"
               {...settings.language}
               onChange={handleInputChange}
+            />
+          </FormRow>
+
+          <FormRow size={sizes.MEDIUM}>
+            <FormLabel>{translate('WantedLanguages')}</FormLabel>
+
+            <FormInputHelpText text={translate('WantedLanguagesHelpText')} />
+            <FormInput
+              type={inputTypes.SELECT}
+              name="wantedLanguages"
+              values={wantedLanguageValues}
+              {...settings.wantedLanguages}
+              value={wantedLanguageIds}
+              onChange={handleWantedLanguagesChange}
             />
           </FormRow>
 
