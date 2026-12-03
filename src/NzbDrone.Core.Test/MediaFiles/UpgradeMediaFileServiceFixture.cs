@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -6,6 +7,8 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser.Model;
@@ -208,6 +211,40 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localEpisode.Episodes.Single().EpisodeFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
+        }
+
+        [Test]
+        public void should_only_delete_files_replaced_in_language_slot_for_multi_language_series()
+        {
+            GivenSingleEpisodeWithSingleEpisodeFile();
+            _localEpisode.Series.WantedLanguages = new List<Language> { Language.English, Language.Danish };
+
+            var replaced = new EpisodeFile { Id = 3, RelativePath = @"Season 01\30.rock.s01e01 [DA].avi" };
+
+            Mocker.GetMock<ILanguageSlotService>()
+                  .Setup(s => s.GetFilesToReplace(_localEpisode))
+                  .Returns(new List<EpisodeFile> { replaced });
+
+            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(replaced, DeleteMediaFileReason.Upgrade), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localEpisode.Episodes.Single().EpisodeFile.Value, It.IsAny<DeleteMediaFileReason>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_existing_file_for_other_language_slot()
+        {
+            GivenSingleEpisodeWithSingleEpisodeFile();
+            _localEpisode.Series.WantedLanguages = new List<Language> { Language.English, Language.Danish };
+
+            Mocker.GetMock<ILanguageSlotService>()
+                  .Setup(s => s.GetFilesToReplace(_localEpisode))
+                  .Returns(new List<EpisodeFile>());
+
+            var result = Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+
+            result.OldFiles.Should().BeEmpty();
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
         }
     }
 }

@@ -9,6 +9,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.Events;
@@ -385,6 +386,58 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Mocker.GetMock<IUpgradeMediaFiles>()
                   .Verify(v => v.UpgradeEpisodeFile(It.Is<EpisodeFile>(e => e.SceneName == firstDecision.LocalEpisode.SceneName), _approvedDecisions.First().LocalEpisode, false),
                       Times.Once());
+        }
+
+        private List<ImportDecision> GivenSameEpisodeInTwoLanguages(bool multiLanguageSeries)
+        {
+            GivenExistingFileOnDisk();
+
+            var english = _approvedDecisions.First();
+            english.LocalEpisode.Languages = new List<Language> { Language.English };
+            english.LocalEpisode.Series.WantedLanguages = multiLanguageSeries
+                ? new List<Language> { Language.English, Language.Danish }
+                : new List<Language>();
+
+            var danish = new ImportDecision(
+                new LocalEpisode
+                {
+                    Series = english.LocalEpisode.Series,
+                    Episodes = new List<Episode> { english.LocalEpisode.Episodes.First() },
+                    Path = @"C:\Test\TV\30 Rock\30 Rock - S01E01 - Pilot DANiSH.avi".AsOsAgnostic(),
+                    Quality = new QualityModel(Quality.Bluray720p),
+                    Languages = new List<Language> { Language.Danish },
+                    FileEpisodeInfo = new ParsedEpisodeInfo()
+                });
+
+            return new List<ImportDecision> { english, danish };
+        }
+
+        [Test]
+        public void should_import_files_for_different_language_slots_of_the_same_episode()
+        {
+            var results = Subject.Import(GivenSameEpisodeInTwoLanguages(true), false);
+
+            results.Should().HaveCount(2);
+            results.Should().OnlyContain(r => r.Result == ImportResultType.Imported);
+        }
+
+        [Test]
+        public void should_only_import_one_file_per_episode_when_series_has_single_wanted_language()
+        {
+            var results = Subject.Import(GivenSameEpisodeInTwoLanguages(false), false);
+
+            results.Should().ContainSingle(r => r.Result == ImportResultType.Imported);
+        }
+
+        [Test]
+        public void should_only_import_one_file_per_language_slot()
+        {
+            var decisions = GivenSameEpisodeInTwoLanguages(true);
+            decisions.Last().LocalEpisode.Languages = new List<Language> { Language.English };
+
+            var results = Subject.Import(decisions, false);
+
+            results.Should().ContainSingle(r => r.Result == ImportResultType.Imported);
         }
     }
 }

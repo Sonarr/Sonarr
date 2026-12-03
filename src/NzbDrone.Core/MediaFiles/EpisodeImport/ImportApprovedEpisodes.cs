@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Extras;
 using NzbDrone.Core.History;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
@@ -75,7 +76,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 try
                 {
                     // check if already imported
-                    if (importResults.SelectMany(r => r.ImportDecision.LocalEpisode.Episodes)
+                    if (GetResultsForSameSlots(importResults, localEpisode).SelectMany(r => r.ImportDecision.LocalEpisode.Episodes)
                                          .Select(e => e.Id)
                                          .Intersect(localEpisode.Episodes.Select(e => e.Id))
                                          .Any())
@@ -209,6 +210,20 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                                             .Select(d => new ImportResult(d, d.Rejections.Select(r => r.Message).ToArray())));
 
             return importResults;
+        }
+
+        private List<ImportResult> GetResultsForSameSlots(List<ImportResult> importResults, LocalEpisode localEpisode)
+        {
+            if (!localEpisode.Series.IsMultiLanguage())
+            {
+                return importResults;
+            }
+
+            // Files for other language slots of the same episode can be imported side by side
+            var slots = LanguageSlotHelper.GetSlots(localEpisode);
+
+            return importResults.Where(r => LanguageSlotHelper.CoversAll(LanguageSlotHelper.GetSlots(r.ImportDecision.LocalEpisode), slots))
+                                .ToList();
         }
     }
 }

@@ -6,6 +6,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
@@ -30,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
         private readonly IDetectSample _detectSample;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly ILocalEpisodeCustomFormatCalculationService _formatCalculator;
+        private readonly ILanguageSlotService _languageSlotService;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification> specifications,
@@ -39,6 +41,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                                    IDetectSample detectSample,
                                    ITrackedDownloadService trackedDownloadService,
                                    ILocalEpisodeCustomFormatCalculationService formatCalculator,
+                                   ILanguageSlotService languageSlotService,
                                    Logger logger)
         {
             _specifications = specifications;
@@ -48,6 +51,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             _detectSample = detectSample;
             _trackedDownloadService = trackedDownloadService;
             _formatCalculator = formatCalculator;
+            _languageSlotService = languageSlotService;
             _logger = logger;
         }
 
@@ -100,6 +104,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
         public ImportDecision GetDecision(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
         {
+            // Series with several wanted languages: compare against the file in this file's language slot(s)
+            _languageSlotService.ApplySlotView(localEpisode);
+
             var reasons = _specifications.Select(c => EvaluateSpec(c, localEpisode, downloadClientItem))
                                          .Where(c => c != null);
 
