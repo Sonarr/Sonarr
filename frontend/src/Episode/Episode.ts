@@ -1,10 +1,13 @@
 import ModelBase from 'App/ModelBase';
+import Language from 'Language/Language';
 import Series from 'Series/Series';
 
 interface Episode extends ModelBase {
   seriesId: number;
   tvdbId: number;
   episodeFileId: number;
+  additionalEpisodeFileIds?: number[];
+  missingLanguages?: Language[];
   seasonNumber: number;
   episodeNumber: number;
   airDate: string;

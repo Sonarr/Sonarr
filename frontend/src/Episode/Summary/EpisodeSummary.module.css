@@ -35,3 +35,8 @@
   font-family: var(--defaultFontFamily);
   line-height: 1.6;
 }
+
+.missingLanguages {
+  margin-top: 10px;
+  color: var(--warningColor);
+}

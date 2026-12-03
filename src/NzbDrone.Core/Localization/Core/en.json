@@ -1477,6 +1477,7 @@
   "MinutesThirty": "30 Minutes: {thirty}",
   "Missing": "Missing",
   "MissingEpisodes": "Missing Episodes",
+  "MissingLanguages": "Missing languages: {languages}",
   "MissingLoadError": "Error loading missing items",
   "MissingNoItems": "No missing items",
   "Mixed": "Mixed",

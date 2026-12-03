@@ -15,6 +15,7 @@ import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
+import AdditionalEpisodeFileCard from './AdditionalEpisodeFileCard';
 import EpisodeFileCard from './EpisodeFileCard';
 import styles from './EpisodeSummary.module.css';
 
@@ -34,10 +35,12 @@ function EpisodeSummary({
   const queryClient = useQueryClient();
   const { qualityProfileId, network } = useSingleSeries(seriesId) as Series;
 
-  const { airDateUtc, overview } = useEpisode(
-    episodeId,
-    episodeEntity
-  ) as Episode;
+  const {
+    airDateUtc,
+    overview,
+    additionalEpisodeFileIds = [],
+    missingLanguages = [],
+  } = useEpisode(episodeId, episodeEntity) as Episode;
 
   const { shortDateFormat, showRelativeDates, timeFormat } =
     useUiSettingsValues();
@@ -117,6 +120,22 @@ function EpisodeSummary({
           episodeFile={episodeFile}
           onDeleteEpisodeFile={handleDeleteEpisodeFile}
         />
+      ) : null}
+
+      {additionalEpisodeFileIds.map((id) => (
+        <AdditionalEpisodeFileCard
+          key={id}
+          episodeFileId={id}
+          episodeEntity={episodeEntity}
+        />
+      ))}
+
+      {episodeFile?.path && missingLanguages.length ? (
+        <div className={styles.missingLanguages}>
+          {translate('MissingLanguages', {
+            languages: missingLanguages.map(({ name }) => name).join(', '),
+          })}
+        </div>
       ) : null}
     </div>
   );

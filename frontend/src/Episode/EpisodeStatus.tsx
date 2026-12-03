@@ -27,7 +27,12 @@ function EpisodeStatus({
   const queueItem = useQueueItemForEpisode(episodeId);
   const episodeFile = useEpisodeFile(episodeFileId);
 
-  const { airDateUtc, grabbed, monitored } = episode || {};
+  const {
+    airDateUtc,
+    grabbed,
+    monitored,
+    missingLanguages = [],
+  } = episode || {};
   const hasEpisodeFile = !!episodeFile;
   const isQueued = !!queueItem;
   const hasAired = isBefore(airDateUtc);
@@ -83,6 +88,17 @@ function EpisodeStatus({
           isCutoffNotMet={isCutoffNotMet}
           title={label}
         />
+
+        {missingLanguages.length ? (
+          <Icon
+            titleWrapperClassName={styles.missingLanguages}
+            name={icons.WARNING}
+            kind={kinds.WARNING}
+            title={translate('MissingLanguages', {
+              languages: missingLanguages.map(({ name }) => name).join(', '),
+            })}
+          />
+        ) : null}
       </StatusIndicator>
     );
   }

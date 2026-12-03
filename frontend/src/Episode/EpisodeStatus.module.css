@@ -2,3 +2,7 @@
   display: flex;
   justify-content: center;
 }
+
+.missingLanguages {
+  margin-left: 5px;
+}
