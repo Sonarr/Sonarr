@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Tv
         Dictionary<int, string> AllSeriesPaths();
         Dictionary<int, List<int>> AllSeriesTags();
         Dictionary<int, int> AllSeriesQualityProfiles();
+        List<Series> GetWithWantedLanguages();
     }
 
     public class SeriesRepository : BasicRepository<Series>, ISeriesRepository
@@ -150,6 +151,11 @@ namespace NzbDrone.Core.Tv
             var exactMatches = series.Where(s => s.CleanTitle == cleanTitle).ToList();
 
             return exactMatches.Count > 0 ? exactMatches : series;
+        }
+
+        public List<Series> GetWithWantedLanguages()
+        {
+            return Query(Builder().Where("\"Series\".\"WantedLanguages\" <> '[]'"));
         }
     }
 }

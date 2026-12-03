@@ -4,6 +4,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Tv;
 
@@ -15,18 +16,21 @@ namespace NzbDrone.Core.IndexerSearch
         private readonly IEpisodeService _episodeService;
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
+        private readonly ILanguageSlotStatusService _languageSlotStatusService;
         private readonly Logger _logger;
 
         public SeriesSearchService(ISeriesService seriesService,
                                    IEpisodeService episodeService,
                                    ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,
+                                   ILanguageSlotStatusService languageSlotStatusService,
                                    Logger logger)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
+            _languageSlotStatusService = languageSlotStatusService;
             _logger = logger;
         }
 
@@ -41,9 +45,12 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 _logger.Debug("No seasons of {0} are monitored, searching for all monitored episodes", series.Title);
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id)
+                var allEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
+                var slotStatus = _languageSlotStatusService.GetStatus(series, allEpisodes);
+
+                var episodes = allEpisodes
                     .Where(e => e.Monitored &&
-                                !e.HasFile &&
+                                (!e.HasFile || (slotStatus != null && slotStatus.TryGetValue(e.Id, out var status) && status.Missing.Any())) &&
                                 e.AirDateUtc.HasValue &&
                                 e.AirDateUtc.Value.Before(DateTime.UtcNow))
                     .ToList();

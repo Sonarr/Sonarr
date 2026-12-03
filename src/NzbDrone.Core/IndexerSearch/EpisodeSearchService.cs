@@ -8,6 +8,7 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Tv;
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.IndexerSearch
         private readonly IEpisodeService _episodeService;
         private readonly IEpisodeCutoffService _episodeCutoffService;
         private readonly IQueueService _queueService;
+        private readonly ILanguageSlotStatusService _languageSlotStatusService;
         private readonly Logger _logger;
 
         public EpisodeSearchService(ISearchForReleases releaseSearchService,
@@ -30,6 +32,7 @@ namespace NzbDrone.Core.IndexerSearch
                                     IEpisodeService episodeService,
                                     IEpisodeCutoffService episodeCutoffService,
                                     IQueueService queueService,
+                                    ILanguageSlotStatusService languageSlotStatusService,
                                     Logger logger)
         {
             _releaseSearchService = releaseSearchService;
@@ -37,6 +40,7 @@ namespace NzbDrone.Core.IndexerSearch
             _episodeService = episodeService;
             _episodeCutoffService = episodeCutoffService;
             _queueService = queueService;
+            _languageSlotStatusService = languageSlotStatusService;
             _logger = logger;
         }
 
@@ -125,9 +129,11 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (message.SeriesId.HasValue)
             {
+                var missingSlotEpisodeIds = _languageSlotStatusService.GetEpisodeIdsWithMissingSlots()?.ToHashSet() ?? new HashSet<int>();
+
                 episodes = _episodeService.GetEpisodeBySeries(message.SeriesId.Value)
                                           .Where(e => e.Monitored == monitored &&
-                                                 !e.HasFile &&
+                                                 (!e.HasFile || missingSlotEpisodeIds.Contains(e.Id)) &&
                                                  e.AirDateUtc.HasValue &&
                                                  e.AirDateUtc.Value.Before(DateTime.UtcNow))
                                           .ToList();
@@ -226,8 +232,11 @@ namespace NzbDrone.Core.IndexerSearch
 
         private List<int> GetQueuedEpisodeIds()
         {
+            // Queued releases of series with several wanted languages can be for another language slot,
+            // those are left to the queue check of the decision engine
             return _queueService.GetQueue()
                 .Where(q => q.Episodes.Any())
+                .Where(q => q.Series == null || !q.Series.IsMultiLanguage())
                 .SelectMany(q => q.Episodes.Select(e => e.Id))
                 .ToList();
         }

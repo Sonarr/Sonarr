@@ -11,6 +11,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
@@ -32,6 +33,7 @@ namespace NzbDrone.Core.IndexerSearch
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
+        private readonly ILanguageSlotStatusService _languageSlotStatusService;
         private readonly Logger _logger;
 
         public ReleaseSearchService(IIndexerFactory indexerFactory,
@@ -39,6 +41,7 @@ namespace NzbDrone.Core.IndexerSearch
                                 ISeriesService seriesService,
                                 IEpisodeService episodeService,
                                 IMakeDownloadDecision makeDownloadDecision,
+                                ILanguageSlotStatusService languageSlotStatusService,
                                 Logger logger)
         {
             _indexerFactory = indexerFactory;
@@ -46,6 +49,7 @@ namespace NzbDrone.Core.IndexerSearch
             _seriesService = seriesService;
             _episodeService = episodeService;
             _makeDownloadDecision = makeDownloadDecision;
+            _languageSlotStatusService = languageSlotStatusService;
             _logger = logger;
         }
 
@@ -99,7 +103,10 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (missingOnly)
             {
-                episodes = episodes.Where(e => !e.HasFile).ToList();
+                // Series with several wanted languages: also search episodes that miss a file for a language slot
+                var slotStatus = _languageSlotStatusService.GetStatus(_seriesService.GetSeries(seriesId), episodes);
+
+                episodes = episodes.Where(e => !e.HasFile || (slotStatus != null && slotStatus.TryGetValue(e.Id, out var status) && status.Missing.Any())).ToList();
             }
 
             if (episodes.Count == 0)

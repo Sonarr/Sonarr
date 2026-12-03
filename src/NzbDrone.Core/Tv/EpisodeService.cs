@@ -51,15 +51,17 @@ namespace NzbDrone.Core.Tv
     {
         private readonly IEpisodeRepository _episodeRepository;
         private readonly IAdditionalEpisodeFileRepository _additionalEpisodeFileRepository;
+        private readonly ILanguageSlotStatusService _languageSlotStatusService;
         private readonly IConfigService _configService;
         private readonly ICached<HashSet<int>> _cache;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public EpisodeService(IEpisodeRepository episodeRepository, IAdditionalEpisodeFileRepository additionalEpisodeFileRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
+        public EpisodeService(IEpisodeRepository episodeRepository, IAdditionalEpisodeFileRepository additionalEpisodeFileRepository, ILanguageSlotStatusService languageSlotStatusService, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
         {
             _episodeRepository = episodeRepository;
             _additionalEpisodeFileRepository = additionalEpisodeFileRepository;
+            _languageSlotStatusService = languageSlotStatusService;
             _configService = configService;
             _eventAggregator = eventAggregator;
             _cache = cacheManager.GetCache<HashSet<int>>(GetType());
@@ -166,7 +168,10 @@ namespace NzbDrone.Core.Tv
 
         public PagingSpec<Episode> EpisodesWithoutFiles(PagingSpec<Episode> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
-            return _episodeRepository.EpisodesWithoutFiles(pagingSpec, includeSpecials, seriesTags);
+            // Episodes of series with several wanted languages also count as missing while a language slot has no file
+            var missingSlotEpisodeIds = _languageSlotStatusService.GetEpisodeIdsWithMissingSlots();
+
+            return _episodeRepository.EpisodesWithoutFiles(pagingSpec, includeSpecials, seriesTags, missingSlotEpisodeIds);
         }
 
         public List<Episode> GetEpisodesByFileId(int episodeFileId)

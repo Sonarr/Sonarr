@@ -6,6 +6,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
@@ -234,6 +235,37 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             var withNull = Subject.EpisodesWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, false, null, null);
 
             withEmpty.TotalRecords.Should().Be(withNull.TotalRecords);
+        }
+
+        [Test]
+        public void should_exclude_language_slot_series_from_primary_file_cutoff()
+        {
+            GivenMonitoredFilterExpression();
+
+            var slotCutoff = new LanguageSlotCutoff { SeriesIds = new List<int> { _monitoredSeries.Id } };
+
+            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, null, slotCutoff);
+
+            spec.Records.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_include_episodes_with_language_slot_below_cutoff()
+        {
+            GivenMonitoredFilterExpression();
+
+            var rawHdFileIds = Db.All<EpisodeFile>().Where(f => f.Quality.Quality == Quality.RAWHD).Select(f => f.Id).ToList();
+            var rawHdEpisode = Db.All<Episode>().First(e => e.SeriesId == _monitoredSeries.Id && e.Monitored && e.SeasonNumber > 0 && rawHdFileIds.Contains(e.EpisodeFileId));
+
+            var slotCutoff = new LanguageSlotCutoff
+            {
+                SeriesIds = new List<int> { _monitoredSeries.Id },
+                EpisodeIds = new List<int> { rawHdEpisode.Id }
+            };
+
+            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, null, slotCutoff);
+
+            spec.Records.Should().ContainSingle(e => e.Id == rawHdEpisode.Id);
         }
     }
 }

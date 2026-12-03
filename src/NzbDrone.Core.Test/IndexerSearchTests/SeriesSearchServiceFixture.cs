@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -8,6 +9,8 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -96,6 +99,40 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             seasonOrder.First().Should().Be(_series.Seasons.OrderBy(s => s.SeasonNumber).First().SeasonNumber);
+        }
+
+        [Test]
+        public void should_search_episodes_with_a_missing_language_slot_when_no_season_is_monitored()
+        {
+            var episodes = new List<Episode>
+            {
+                new() { Id = 10, SeriesId = 1, EpisodeFileId = 1, Monitored = true, AirDateUtc = DateTime.UtcNow.AddDays(-2) },
+                new() { Id = 11, SeriesId = 1, EpisodeFileId = 2, Monitored = true, AirDateUtc = DateTime.UtcNow.AddDays(-2) }
+            };
+
+            Mocker.GetMock<IEpisodeService>()
+                  .Setup(s => s.GetEpisodeBySeries(_series.Id))
+                  .Returns(episodes);
+
+            Mocker.GetMock<ILanguageSlotStatusService>()
+                  .Setup(s => s.GetStatus(_series, episodes))
+                  .Returns(new Dictionary<int, LanguageSlotStatus>
+                  {
+                      { 10, new LanguageSlotStatus { EpisodeId = 10, Missing = new List<Language> { Language.Danish } } },
+                      { 11, new LanguageSlotStatus { EpisodeId = 11 } }
+                  });
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.EpisodeSearch(It.IsAny<Episode>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .ReturnsAsync(new List<DownloadDecision>());
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.EpisodeSearch(It.Is<Episode>(e => e.Id == 10), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.EpisodeSearch(It.Is<Episode>(e => e.Id == 11), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
     }
 }

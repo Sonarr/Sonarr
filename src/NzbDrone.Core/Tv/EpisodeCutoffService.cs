@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 
@@ -16,11 +17,13 @@ namespace NzbDrone.Core.Tv
     {
         private readonly IEpisodeRepository _episodeRepository;
         private readonly IQualityProfileService _qualityProfileService;
+        private readonly ILanguageSlotStatusService _languageSlotStatusService;
 
-        public EpisodeCutoffService(IEpisodeRepository episodeRepository, IQualityProfileService qualityProfileService)
+        public EpisodeCutoffService(IEpisodeRepository episodeRepository, IQualityProfileService qualityProfileService, ILanguageSlotStatusService languageSlotStatusService)
         {
             _episodeRepository = episodeRepository;
             _qualityProfileService = qualityProfileService;
+            _languageSlotStatusService = languageSlotStatusService;
         }
 
         public PagingSpec<Episode> EpisodesWhereCutoffUnmet(PagingSpec<Episode> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
@@ -48,7 +51,10 @@ namespace NzbDrone.Core.Tv
                 return pagingSpec;
             }
 
-            return _episodeRepository.EpisodesWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, seriesTags, quality);
+            // Series with several wanted languages are cutoff unmet when any language slot is below the cutoff
+            var languageSlotCutoff = _languageSlotStatusService.GetCutoffUnmet(qualitiesBelowCutoff);
+
+            return _episodeRepository.EpisodesWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, seriesTags, quality, languageSlotCutoff);
         }
     }
 }

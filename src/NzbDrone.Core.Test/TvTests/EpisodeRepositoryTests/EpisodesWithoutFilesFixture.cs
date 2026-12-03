@@ -206,5 +206,43 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             withFilter.TotalRecords.Should().Be(withNull.TotalRecords);
         }
+
+        private Episode GivenAiredEpisodeWithFile()
+        {
+            var episode = Builder<Episode>.CreateNew()
+                                          .With(e => e.Id = 0)
+                                          .With(e => e.SeriesId = _monitoredSeries.Id)
+                                          .With(e => e.SeasonNumber = 1)
+                                          .With(e => e.EpisodeFileId = 5)
+                                          .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                          .With(e => e.Monitored = true)
+                                          .Build();
+
+            return Db.Insert(episode);
+        }
+
+        [Test]
+        public void should_not_include_episode_with_file_by_default()
+        {
+            GivenAiredEpisodeWithFile();
+            GivenMonitoredFilterExpression();
+
+            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+
+            episodes.Records.Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_include_episode_with_file_that_misses_a_language_slot()
+        {
+            var episode = GivenAiredEpisodeWithFile();
+            GivenMonitoredFilterExpression();
+
+            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, null, new List<int> { episode.Id });
+
+            episodes.Records.Should().HaveCount(2);
+            episodes.Records.Should().Contain(e => e.Id == episode.Id);
+            episodes.TotalRecords.Should().Be(2);
+        }
     }
 }
