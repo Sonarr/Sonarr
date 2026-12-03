@@ -11,6 +11,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
@@ -69,6 +70,7 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex SeriesTitleRegex = new Regex(@"(?<token>\{(?:Series)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex LanguageSlotsTokenRegex = new Regex(@"\{[- ._\[(]*Language[- ._]Slots[- ._)\]]*\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
         private static readonly Regex TrimSeparatorsRegex = new Regex(@"[- ._]+$", RegexOptions.Compiled);
 
@@ -200,6 +202,7 @@ namespace NzbDrone.Core.Organizer
                 AddQualityTokens(tokenHandlers, series, episodeFile);
                 AddMediaInfoTokens(tokenHandlers, episodeFile);
                 AddCustomFormats(tokenHandlers, series, episodeFile, customFormats);
+                AddLanguageSlotTokens(tokenHandlers, series, episodeFile);
 
                 var component = ReplaceTokens(splitPattern, tokenHandlers, namingConfig, true).Trim();
                 var maxPathSegmentLength = Math.Min(LongPathSupport.MaxFileNameLength, maxPath);
@@ -219,6 +222,18 @@ namespace NzbDrone.Core.Organizer
                 component = ReplaceReservedDeviceNames(component);
 
                 components.Add(component);
+            }
+
+            // Series with several wanted languages keep one file per language slot, so they need distinct names.
+            // Unless the format places {Language Slots} itself the slot languages are appended, e.g. "[EN+DA]".
+            if (series.IsMultiLanguage() && !LanguageSlotsTokenRegex.IsMatch(pattern) && components.Any())
+            {
+                var slotToken = LanguageSlotHelper.GetSlotToken(LanguageSlotHelper.GetSlots(series, episodeFile));
+
+                if (slotToken.IsNotNullOrWhiteSpace())
+                {
+                    components[^1] = $"{components[^1]} {slotToken}";
+                }
             }
 
             return string.Join(Path.DirectorySeparatorChar.ToString(), components) + extension;
@@ -661,6 +676,13 @@ namespace NzbDrone.Core.Organizer
             { MediaInfoVideoDynamicRangeToken, 5 },
             { MediaInfoVideoDynamicRangeTypeToken, 11 }
         };
+
+        private void AddLanguageSlotTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, EpisodeFile episodeFile)
+        {
+            tokenHandlers["{Language Slots}"] = m => series.IsMultiLanguage()
+                ? LanguageSlotHelper.GetSlotToken(LanguageSlotHelper.GetSlots(series, episodeFile))
+                : string.Empty;
+        }
 
         private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, EpisodeFile episodeFile)
         {
