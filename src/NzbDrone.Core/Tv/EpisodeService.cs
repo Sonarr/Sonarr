@@ -5,6 +5,7 @@ using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
@@ -49,14 +50,16 @@ namespace NzbDrone.Core.Tv
                                   IHandleAsync<SeriesScannedEvent>
     {
         private readonly IEpisodeRepository _episodeRepository;
+        private readonly IAdditionalEpisodeFileRepository _additionalEpisodeFileRepository;
         private readonly IConfigService _configService;
         private readonly ICached<HashSet<int>> _cache;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public EpisodeService(IEpisodeRepository episodeRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
+        public EpisodeService(IEpisodeRepository episodeRepository, IAdditionalEpisodeFileRepository additionalEpisodeFileRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
         {
             _episodeRepository = episodeRepository;
+            _additionalEpisodeFileRepository = additionalEpisodeFileRepository;
             _configService = configService;
             _eventAggregator = eventAggregator;
             _cache = cacheManager.GetCache<HashSet<int>>(GetType());
@@ -168,7 +171,20 @@ namespace NzbDrone.Core.Tv
 
         public List<Episode> GetEpisodesByFileId(int episodeFileId)
         {
-            return _episodeRepository.GetEpisodeByFileId(episodeFileId);
+            var episodes = _episodeRepository.GetEpisodeByFileId(episodeFileId);
+
+            // Episodes that use this file for an additional language slot
+            var linkedEpisodeIds = _additionalEpisodeFileRepository.GetByEpisodeFileId(episodeFileId)?
+                .Select(l => l.EpisodeId)
+                .Except(episodes.Select(e => e.Id))
+                .ToList();
+
+            if (linkedEpisodeIds is { Count: > 0 })
+            {
+                episodes.AddRange(_episodeRepository.Get(linkedEpisodeIds));
+            }
+
+            return episodes;
         }
 
         public void UpdateEpisode(Episode episode)
@@ -276,8 +292,28 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(EpisodeFileDeletedEvent message)
         {
-            foreach (var episode in GetEpisodesByFileId(message.EpisodeFile.Id))
+            var additionalLinks = _additionalEpisodeFileRepository.GetByEpisodeFileId(message.EpisodeFile.Id);
+
+            if (additionalLinks is { Count: > 0 })
             {
+                _logger.Debug("Detaching {0} additional language slot link(s) from file.", additionalLinks.Count);
+                _additionalEpisodeFileRepository.DeleteMany(additionalLinks);
+            }
+
+            foreach (var episode in _episodeRepository.GetEpisodeByFileId(message.EpisodeFile.Id))
+            {
+                // If the episode still has another language slot file promote it to be the primary file
+                var promote = _additionalEpisodeFileRepository.GetByEpisodeIds(new List<int> { episode.Id })?.FirstOrDefault();
+
+                if (promote != null)
+                {
+                    _logger.Debug("Promoting file {0} to primary file for episode {1}.", promote.EpisodeFileId, episode.Id);
+                    _additionalEpisodeFileRepository.Delete(promote);
+                    _episodeRepository.SetFileId(episode, promote.EpisodeFileId);
+
+                    continue;
+                }
+
                 _logger.Debug("Detaching episode {0} from file.", episode.Id);
 
                 var unmonitorEpisodes = _configService.AutoUnmonitorPreviouslyDownloadedEpisodes;
@@ -303,8 +339,36 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(EpisodeFileAddedEvent message)
         {
-            foreach (var episode in message.EpisodeFile.Episodes.Value)
+            var episodeFile = message.EpisodeFile;
+            var series = episodeFile.Series is { IsLoaded: true } ? episodeFile.Series.Value : null;
+            var currentFileIds = new Dictionary<int, int>();
+
+            if (series != null && series.IsMultiLanguage())
             {
+                // The episodes attached to the file can be stale (or a language slot view), use the current links
+                currentFileIds = _episodeRepository.Get(episodeFile.Episodes.Value.Select(e => e.Id).Distinct())
+                                                   .ToDictionary(e => e.Id, e => e.EpisodeFileId);
+            }
+
+            foreach (var episode in episodeFile.Episodes.Value)
+            {
+                if (currentFileIds.TryGetValue(episode.Id, out var currentFileId) && currentFileId > 0 && currentFileId != episodeFile.Id)
+                {
+                    // Keep the existing primary file, this file fills another language slot
+                    episode.EpisodeFileId = currentFileId;
+
+                    _additionalEpisodeFileRepository.Insert(new AdditionalEpisodeFile
+                    {
+                        SeriesId = episode.SeriesId,
+                        EpisodeId = episode.Id,
+                        EpisodeFileId = episodeFile.Id
+                    });
+
+                    _logger.Debug("Linking [{0}] > [{1}] as additional language slot file", episodeFile.RelativePath, episode);
+
+                    continue;
+                }
+
                 _episodeRepository.SetFileId(episode, message.EpisodeFile.Id);
 
                 lock (_cache)

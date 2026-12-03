@@ -20,7 +20,9 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      SELECT ""EpisodeFiles"".""Id"" FROM ""EpisodeFiles""
                                      LEFT OUTER JOIN ""Episodes""
                                      ON ""EpisodeFiles"".""Id"" = ""Episodes"".""EpisodeFileId""
-                                     WHERE ""Episodes"".""Id"" IS NULL)");
+                                     WHERE ""Episodes"".""Id"" IS NULL
+                                     AND ""EpisodeFiles"".""Id"" NOT IN (
+                                     SELECT ""EpisodeFileId"" FROM ""AdditionalEpisodeFiles"" ))");
         }
     }
 }

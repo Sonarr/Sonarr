@@ -25,6 +25,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Instrumentation;
 using NzbDrone.Core.Jobs;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Notifications;
@@ -124,7 +125,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<EpisodeFile>("EpisodeFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
                   .LazyLoad(x => x.Episodes,
-                            (db, parent) => db.Query<Episode>(new SqlBuilder(db.DatabaseType).Where<Episode>(c => c.EpisodeFileId == parent.Id)).ToList(),
+                            (db, parent) => GetEpisodesForFile(db, parent.Id),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
@@ -134,6 +135,8 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(e => e.HasFile)
                   .Ignore(e => e.AbsoluteEpisodeNumberAdded)
                   .HasOne(s => s.EpisodeFile, s => s.EpisodeFileId);
+
+            Mapper.Entity<AdditionalEpisodeFile>("AdditionalEpisodeFiles").RegisterModel();
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
                   .Ignore(d => d.GroupName)
@@ -179,6 +182,24 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<ImportListExclusion>("ImportListExclusions").RegisterModel();
 
             Mapper.Entity<AutoTagging.AutoTag>("AutoTagging").RegisterModel();
+        }
+
+        // Episodes linked as primary file plus episodes linked as an additional (language slot) file.
+        private static List<Episode> GetEpisodesForFile(IDatabase db, int episodeFileId)
+        {
+            var episodes = db.Query<Episode>(new SqlBuilder(db.DatabaseType).Where<Episode>(c => c.EpisodeFileId == episodeFileId)).ToList();
+
+            var linkedEpisodeIds = db.Query<AdditionalEpisodeFile>(new SqlBuilder(db.DatabaseType).Where<AdditionalEpisodeFile>(l => l.EpisodeFileId == episodeFileId))
+                                     .Select(l => l.EpisodeId)
+                                     .Except(episodes.Select(e => e.Id))
+                                     .ToList();
+
+            if (linkedEpisodeIds.Any())
+            {
+                episodes.AddRange(db.Query<Episode>(new SqlBuilder(db.DatabaseType).Where<Episode>(e => linkedEpisodeIds.Contains(e.Id))));
+            }
+
+            return episodes;
         }
 
         private static void RegisterMappers()

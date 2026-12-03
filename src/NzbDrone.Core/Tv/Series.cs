@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Tv
             OriginalLanguage = Language.English;
             MalIds = new HashSet<int>();
             AniListIds = new HashSet<int>();
+            WantedLanguages = new List<Language>();
         }
 
         public int TvdbId { get; set; }
@@ -71,6 +72,9 @@ namespace NzbDrone.Core.Tv
         public HashSet<int> Tags { get; set; }
         public AddSeriesOptions AddOptions { get; set; }
 
+        // Opt-in: when two or more languages are wanted, one file per language ("language slot") is kept for each episode.
+        public List<Language> WantedLanguages { get; set; }
+
         public override string ToString()
         {
             return string.Format("[{0}][{1}]", TvdbId, Title.NullSafe());
@@ -95,6 +99,7 @@ namespace NzbDrone.Core.Tv
 
             Language = otherSeries.Language;
             SeasonType = otherSeries.SeasonType;
+            WantedLanguages = otherSeries.WantedLanguages ?? WantedLanguages;
         }
     }
 }
