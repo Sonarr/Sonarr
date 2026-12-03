@@ -8,6 +8,7 @@ using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.LanguageSlots;
 
 namespace NzbDrone.Core.Download
 {
@@ -167,6 +168,15 @@ namespace NzbDrone.Core.Download
         private bool IsEpisodeProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
             var episodeIds = report.RemoteEpisode.Episodes.Select(e => e.Id).ToList();
+            var series = report.RemoteEpisode.Series;
+
+            if (series.IsMultiLanguage())
+            {
+                // Only releases that fill every language slot of this release count as already processed
+                var slots = LanguageSlotHelper.GetSlots(series, report.RemoteEpisode.Languages);
+
+                decisions = decisions.Where(d => LanguageSlotHelper.CoversAll(LanguageSlotHelper.GetSlots(series, d.RemoteEpisode.Languages), slots)).ToList();
+            }
 
             return decisions.SelectMany(r => r.RemoteEpisode.Episodes)
                             .Select(e => e.Id)

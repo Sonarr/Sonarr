@@ -476,5 +476,61 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
         }
+
+        private RemoteEpisode GivenQueuedReleaseWithLanguages(params Language[] languages)
+        {
+            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _series.WantedLanguages = new List<Language> { Language.English, Language.Danish };
+
+            return Builder<RemoteEpisode>.CreateNew()
+                .With(r => r.Series = _series)
+                .With(r => r.Episodes = new List<Episode> { _episode })
+                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+                {
+                    Quality = new QualityModel(Quality.DVD),
+                    Languages = languages.ToList()
+                })
+                .With(r => r.Languages = languages.ToList())
+                .With(r => r.CustomFormats = new List<CustomFormat>())
+                .With(r => r.Release = _releaseInfo)
+                .Build();
+        }
+
+        [Test]
+        public void should_return_true_if_queued_release_is_for_another_language_slot()
+        {
+            GivenQueue(new List<RemoteEpisode> { GivenQueuedReleaseWithLanguages(Language.English) });
+            _remoteEpisode.Languages = new List<Language> { Language.Danish };
+
+            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_if_queued_release_is_for_the_same_language_slot()
+        {
+            GivenQueue(new List<RemoteEpisode> { GivenQueuedReleaseWithLanguages(Language.Danish) });
+            _remoteEpisode.Languages = new List<Language> { Language.Danish };
+
+            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_if_queued_release_fills_all_language_slots_of_release()
+        {
+            GivenQueue(new List<RemoteEpisode> { GivenQueuedReleaseWithLanguages(Language.English, Language.Danish) });
+            _remoteEpisode.Languages = new List<Language> { Language.Danish };
+
+            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_for_other_language_when_series_has_single_wanted_language()
+        {
+            GivenQueue(new List<RemoteEpisode> { GivenQueuedReleaseWithLanguages(Language.English) });
+            _series.WantedLanguages = new List<Language>();
+            _remoteEpisode.Languages = new List<Language> { Language.Danish };
+
+            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+        }
     }
 }
