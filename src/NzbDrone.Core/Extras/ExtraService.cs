@@ -162,12 +162,11 @@ namespace NzbDrone.Core.Extras
         public void Handle(SeriesRenamedEvent message)
         {
             var series = message.Series;
-            var previousPaths = message.RenamedFiles.ToDictionary(file => file.EpisodeFile.Id, file => file.PreviousRelativePath);
-            var episodeFiles = GetEpisodeFiles(series.Id).Where(file => previousPaths.ContainsKey(file.Id)).ToList();
+            var episodeFiles = GetEpisodeFiles(series.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.MoveFilesAfterRename(series, episodeFiles, previousPaths);
+                extraFileManager.MoveFilesAfterRename(series, episodeFiles);
             }
         }
 

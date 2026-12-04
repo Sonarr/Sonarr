@@ -13,6 +13,8 @@ namespace NzbDrone.Core.Parser
 {
     public static class LanguageParser
     {
+        private const string SubtitleLanguageCodePattern = "pt-BR|[a-z]{2,3}";
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(LanguageParser));
 
         private static readonly RegexReplace[] CleanSeriesTitleRegex = new[]
@@ -31,9 +33,9 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex GermanDualLanguageRegex = new(@"(?<!WEB[-_. ]?)\bDL\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex GermanMultiLanguageRegex = new(@"\bML\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        private static readonly Regex SubtitleLanguageRegex = new(".+?([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*[-_. ](?<iso_code>[a-z]{2,3})([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex SubtitleLanguageRegex = new($".+?([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*[-_. ](?<iso_code>{SubtitleLanguageCodePattern})([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        private static readonly Regex SubtitleLanguageTitleRegex = new(@".+?(\.((?<tags1>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>[a-z]{2,3})))*[-_. ](?<title>[^.]*)(\.((?<tags2>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>[a-z]{2,3})))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex SubtitleLanguageTitleRegex = new($@".+?(\.((?<tags1>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>{SubtitleLanguageCodePattern})))*[-_. ](?<title>[^.]*)(\.((?<tags2>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>{SubtitleLanguageCodePattern})))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private static readonly Regex SubtitleTitleRegex = new(@"^((?<title>.+) - )?(?<copy>(?<!\d+)\d{1,3}(?!\d+))$", RegexOptions.Compiled);
 
@@ -275,6 +277,18 @@ namespace NzbDrone.Core.Parser
         {
             var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
             var matchTitle = SubtitleLanguageTitleRegex.Match(simpleFilename);
+
+            if (simpleFilename.Contains("pt-BR", StringComparison.OrdinalIgnoreCase))
+            {
+                var languageCode = SubtitleLanguageRegex.Match(simpleFilename).Groups["iso_code"];
+
+                // For a terminal pt-BR suffix, neither BR nor a trailing language tag is a subtitle title.
+                if (languageCode.Value.Equals("pt-BR", StringComparison.OrdinalIgnoreCase) &&
+                    matchTitle.Groups["title"].Index >= languageCode.Index)
+                {
+                    return ParseBasicSubtitle(fileName);
+                }
+            }
 
             if (!matchTitle.Groups["title"].Success || (matchTitle.Groups["iso_code"].Captures.Count is var languageCodeNumber && languageCodeNumber != 1))
             {
