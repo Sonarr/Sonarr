@@ -10,6 +10,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -87,6 +88,28 @@ namespace NzbDrone.Core.Test.Extras
 
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(true);
             Mocker.GetMock<IConfigService>().Setup(v => v.ExtraFileExtensions).Returns("nfo,srt");
+        }
+
+        [Test]
+        public void should_only_move_extras_for_files_that_were_renamed()
+        {
+            var otherFile = new EpisodeFile { Id = _episodeFile.Id + 1 };
+            Mocker.GetMock<IMediaFileService>().Setup(service => service.GetFilesBySeries(_series.Id))
+                .Returns(new List<EpisodeFile> { _episodeFile, otherFile });
+            Mocker.GetMock<IEpisodeService>().Setup(service => service.GetEpisodeBySeries(_series.Id))
+                .Returns(new List<Episode>());
+
+            Subject.Handle(new SeriesRenamedEvent(_series, new List<RenamedEpisodeFile>
+            {
+                new RenamedEpisodeFile { EpisodeFile = _episodeFile, PreviousRelativePath = "Old Release.mkv" }
+            }));
+
+            _subtitleService.Verify(
+                service => service.MoveFilesAfterRename(
+                    _series,
+                    It.Is<List<EpisodeFile>>(files => files.Count == 1 && files[0].Id == _episodeFile.Id),
+                    It.Is<IReadOnlyDictionary<int, string>>(paths => paths[_episodeFile.Id] == "Old Release.mkv")),
+                Times.Once());
         }
 
         private void WithExistingFolder(string path, bool exists = true)

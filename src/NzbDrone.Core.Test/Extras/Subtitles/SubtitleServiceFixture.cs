@@ -8,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Extras.Subtitles;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser.Model;
@@ -64,6 +65,87 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
 
             Mocker.GetMock<IDetectSample>().Setup(s => s.IsSample(It.IsAny<Series>(), It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(DetectSampleResult.NotSample);
+        }
+
+        [Test]
+        public void should_leave_subtitles_at_the_new_video_path_untouched()
+        {
+            var subtitle = new SubtitleFile
+            {
+                EpisodeFileId = _episodeFile.Id,
+                RelativePath = Path.ChangeExtension(_episodeFile.RelativePath, ".pt-BR.srt"),
+                Extension = ".srt",
+                LanguageTags = new List<string>()
+            };
+
+            Mocker.GetMock<ISubtitleFileService>().Setup(service => service.GetFilesBySeries(_series.Id))
+                .Returns(new List<SubtitleFile> { subtitle });
+
+            var previousPaths = new Dictionary<int, string> { [_episodeFile.Id] = "Old Release.mkv" };
+            Subject.MoveFilesAfterRename(_series, new List<EpisodeFile> { _episodeFile }, previousPaths).Should().BeEmpty();
+
+            Mocker.GetMock<IDiskProvider>().Verify(disk => disk.MoveFile(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void should_keep_the_existing_rename_fallback_for_an_unmatched_subtitle(bool hasPreviousPaths, bool hasMediaEntry)
+        {
+            var sourceName = Path.Combine(Path.GetDirectoryName(_episodeFile.RelativePath), "Other Release.en.srt");
+            var subtitle = new SubtitleFile
+            {
+                EpisodeFileId = _episodeFile.Id,
+                RelativePath = sourceName,
+                Extension = ".srt",
+                Language = Language.English,
+                LanguageTags = new List<string>()
+            };
+
+            Mocker.GetMock<ISubtitleFileService>().Setup(service => service.GetFilesBySeries(_series.Id))
+                .Returns(new List<SubtitleFile> { subtitle });
+
+            var previousPaths = hasPreviousPaths ? new Dictionary<int, string>() : null;
+            if (hasMediaEntry)
+            {
+                previousPaths[_episodeFile.Id] = null;
+            }
+
+            var moved = Subject.MoveFilesAfterRename(_series, new List<EpisodeFile> { _episodeFile }, previousPaths);
+            moved.Should().ContainSingle().Which.RelativePath.Should().Be(Path.ChangeExtension(_episodeFile.RelativePath, ".en.srt"));
+        }
+
+        [Test]
+        [TestCase(".pt-BR.srt", ".alt01.pt-BR.srt")]
+        [TestCase(".pt-PT.ass", ".pt-BR.forced.srt")]
+        [TestCase(".srt", ".es-419.sdh.srt")]
+        public void should_preserve_subtitle_suffixes_when_video_is_renamed(string firstSuffix, string secondSuffix)
+        {
+            var oldStem = Path.Combine("Old Folder", "Old Release");
+            var newStem = Path.ChangeExtension(_episodeFile.RelativePath, null);
+            var subtitles = new[] { firstSuffix, secondSuffix }
+                .Select(suffix => new SubtitleFile
+                {
+                    EpisodeFileId = _episodeFile.Id,
+                    RelativePath = oldStem + suffix,
+                    Extension = Path.GetExtension(oldStem + suffix),
+                    LanguageTags = new List<string>()
+                })
+                .ToList();
+
+            Mocker.GetMock<ISubtitleFileService>().Setup(service => service.GetFilesBySeries(_series.Id)).Returns(subtitles);
+
+            var previousPaths = new Dictionary<int, string> { [_episodeFile.Id] = oldStem + ".mkv" };
+            var moved = Subject.MoveFilesAfterRename(_series, new List<EpisodeFile> { _episodeFile }, previousPaths).ToList();
+
+            moved.Select(file => file.RelativePath).Should().BeEquivalentTo(newStem + firstSuffix, newStem + secondSuffix);
+            foreach (var suffix in new[] { firstSuffix, secondSuffix })
+            {
+                var source = Path.Combine(_series.Path, oldStem + suffix);
+                var destination = Path.Combine(_series.Path, newStem + suffix);
+                Mocker.GetMock<IDiskProvider>().Verify(disk => disk.MoveFile(source, destination, false), Times.Once());
+            }
         }
 
         [Test]
