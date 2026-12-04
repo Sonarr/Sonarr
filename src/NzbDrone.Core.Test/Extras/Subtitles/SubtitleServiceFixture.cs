@@ -117,6 +117,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         }
 
         [Test]
+        [TestCase(".en.srt", ".pt-BR.srt")]
         [TestCase(".pt-BR.srt", ".alt01.pt-BR.srt")]
         [TestCase(".pt-PT.ass", ".pt-BR.forced.srt")]
         [TestCase(".srt", ".es-419.sdh.srt")]
