@@ -8,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Extras.Subtitles;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser.Model;
@@ -86,6 +87,9 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [TestCase("Series_Title_S01E01 en.srt", "Series Title - S01E01.en.srt")]
         [TestCase(@"Subs\S01E01.en.srt", "Series Title - S01E01.en.srt")]
         [TestCase(@"Subs\Series.Title.S01E01\2_en.srt", "Series Title - S01E01.en.srt")]
+        [TestCase("Series.Title.S01E01.pt-BR.srt", "Series Title - S01E01.pt-BR.srt")]
+        [TestCase("Series.Title.S01E01.pt-BR.forced.srt", "Series Title - S01E01.pt-BR.forced.srt")]
+        [TestCase("Series.Title.S01E01.pt.srt", "Series Title - S01E01.pt.srt")]
         public void should_import_matching_subtitle_file(string filePath, string expectedOutputPath)
         {
             var files = new List<string> { Path.Combine(_episodeFolder, filePath).AsOsAgnostic() };
@@ -95,6 +99,31 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
             results.Count.Should().Be(1);
 
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Season 1", expectedOutputPath).AsOsAgnostic()).Should().Be(true);
+        }
+
+        [TestCase("Series Title - S01E01.1080p.pt-BR.srt", "Portuguese", "BR", "Series Title - S01E01.pt-BR.srt")]
+        [TestCase("Series Title - S01E01.1080p.pt-BR.forced.srt", "Unknown", null, "Series Title - S01E01.pt-BR.forced.srt")]
+        [TestCase("Series Title - S01E01.1080p.Commentary.pt-BR.srt", "Unknown", "Commentary", "Series Title - S01E01.Commentary.pt-BR.srt")]
+        [TestCase("Series Title - S01E01.1080p.BR.pt.srt", "Portuguese", "BR", "Series Title - S01E01.BR.pt.srt")]
+        [TestCase("Series Title - S01E01.1080p.en.srt", "English", null, "Series Title - S01E01.en.srt")]
+        [TestCase("Series Title - S01E01.1080p.pt.srt", "Portuguese", null, "Series Title - S01E01.pt.srt")]
+        public void should_rename_subtitle_with_existing_metadata(string originalFileName, string storedLanguage, string storedTitle, string expectedFileName)
+        {
+            var subtitle = new SubtitleFile
+            {
+                EpisodeFileId = _episodeFile.Id,
+                RelativePath = Path.Combine("Season 1", originalFileName),
+                Language = (Language)storedLanguage,
+                Title = storedTitle,
+                Extension = ".srt"
+            };
+            Mocker.GetMock<ISubtitleFileService>()
+                  .Setup(s => s.GetFilesBySeries(_series.Id))
+                  .Returns(new List<SubtitleFile> { subtitle });
+
+            var result = Subject.MoveFilesAfterRename(_series, new List<EpisodeFile> { _episodeFile }).Single();
+
+            Path.GetFileName(result.RelativePath).Should().Be(expectedFileName);
         }
 
         [Test]

@@ -608,6 +608,20 @@ namespace NzbDrone.Core.Test.ParserTests
             subtitleTitleInfo.Language.Should().BeEquivalentTo((Language)expectedLanguage);
         }
 
+        [TestCase("Video.pt-BR.srt", new string[0], null)]
+        [TestCase("Video.PT-br.forced.srt", new[] { "forced" }, null)]
+        [TestCase("Series.Title.S01E01.Commentary.pt-BR.sdh.ass", new[] { "sdh" }, "Commentary")]
+        public void should_parse_brazilian_portuguese_subtitle(string fileName, string[] tags, string title)
+        {
+            LanguageParser.ParseSubtitleLanguage(fileName).Should().Be(Language.PortugueseBrazil);
+
+            var subtitleInfo = LanguageParser.ParseSubtitleLanguageInformation(fileName);
+
+            subtitleInfo.Language.Should().Be(Language.PortugueseBrazil);
+            subtitleInfo.LanguageTags.Should().Equal(tags);
+            subtitleInfo.Title.Should().Be(title);
+        }
+
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.forced.ass")]
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.ass")]
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].ass")]
