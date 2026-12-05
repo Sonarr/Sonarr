@@ -191,6 +191,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series s90 e43 1080p HDTV AAC H264", "Series", 90, 43)]
         [TestCase("Series - S3E10 - Episode #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
         [TestCase("Series - S03E10 - Episode #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
+        [TestCase("Series.Title-S01E03-86-Episode.3.Bluray-1080p.Proper", "Series Title", 1, 3)]
+        [TestCase("Series.Title-S02E01-88-Episode.1.Bluray-1080p", "Series Title", 2, 1)]
+        [TestCase("Series.Title-S03E01-90-Spring.Bluray-1080p", "Series Title", 3, 1)]
 
         // [TestCase("", "", 0, 0)]
         public void should_parse_single_episode(string postTitle, string title, int seasonNumber, int episodeNumber)

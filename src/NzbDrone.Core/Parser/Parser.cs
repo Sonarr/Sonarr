@@ -793,7 +793,7 @@ namespace NzbDrone.Core.Parser
                         Logger.Trace(regex);
                         try
                         {
-                            var result = ParseMatchCollection(match, releaseTitle);
+                            var result = ParseMatchCollection(match, releaseTitle, simpleTitle);
 
                             if (result != null)
                             {
@@ -1015,7 +1015,31 @@ namespace NzbDrone.Core.Parser
             return seriesTitleInfo;
         }
 
-        private static ParsedEpisodeInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle)
+        // "Series-S03E01-90-Spring" is a single episode followed by a suffix (here the '90 of the title),
+        // not episodes 1-90. Only applies to two non-consecutive numbers joined by a dash and followed by a
+        // dash and a word, so ranges such as S01E05-06, S01E01-02-03 and S01E01-24.1080p are unaffected.
+        private static bool IsSuffixAfterEpisode(string simpleTitle, List<Capture> episodeCaptures)
+        {
+            if (episodeCaptures.Count != 2)
+            {
+                return false;
+            }
+
+            var first = episodeCaptures[0];
+            var last = episodeCaptures[1];
+
+            if (ParseNumber(last.Value) - ParseNumber(first.Value) <= 1 ||
+                simpleTitle.Substring(first.EndIndex(), last.Index - first.EndIndex()) != "-")
+            {
+                return false;
+            }
+
+            var after = last.EndIndex();
+
+            return after + 1 < simpleTitle.Length && simpleTitle[after] == '-' && char.IsLetter(simpleTitle[after + 1]);
+        }
+
+        private static ParsedEpisodeInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle, string simpleTitle)
         {
             var seriesName = matchCollection[0].Groups["title"].Value.Replace('.', ' ').Replace('_', ' ');
             seriesName = RequestInfoRegex.Replace(seriesName, "").Trim(' ');
@@ -1050,6 +1074,11 @@ namespace NzbDrone.Core.Parser
                         if (first > last)
                         {
                             return null;
+                        }
+
+                        if (IsSuffixAfterEpisode(simpleTitle, episodeCaptures))
+                        {
+                            last = first;
                         }
 
                         var count = last - first + 1;
