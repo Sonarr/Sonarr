@@ -218,6 +218,7 @@
     "CalendarOptions": "Настройки календаря",
     "Cancel": "Отмена",
     "CancelPendingTask": "Вы уверены, что хотите отменить эту ожидающую задачу?",
+    "CancelTaskWithName": "Отменить {name}",
     "Capitalization": "Регистр букв",
     "Category": "Категория",
     "CertificateValidation": "Проверка сертификата",
