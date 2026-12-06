@@ -1,22 +1,10 @@
 .container {
   display: flex;
-}
-
-.info {
-  margin-left: 30px;
+  flex-wrap: wrap;
+  gap: 30px;
 }
 
 .image {
   width: 213px;
   height: 123px;
-}
-
-@media (--breakpointExtraSmall) {
-  .container {
-    flex-direction: column;
-  }
-
-  .info {
-    margin: 12px 0 0;
-  }
 }
