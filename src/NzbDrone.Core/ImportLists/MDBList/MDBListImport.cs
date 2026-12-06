@@ -91,7 +91,7 @@ namespace NzbDrone.Core.ImportLists.MDBList
                     url = $"{Settings.BaseUrl.TrimEnd('/')}/oauth/device-authorization/",
                     method = "POST",
 
-                    // jQuery appends a charset by default, which MDBList rejects
+                    // MDBList rejects a Content-Type with a charset, so set it explicitly
                     contentType = "application/x-www-form-urlencoded",
                     data = new Dictionary<string, string>
                     {
