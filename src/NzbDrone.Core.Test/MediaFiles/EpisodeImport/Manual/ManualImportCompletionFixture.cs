@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -118,6 +119,102 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             _completedEvents.Should().HaveCount(2);
             _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download1").Series.Id.Should().Be(1);
             _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download2").Series.Id.Should().Be(2);
+        }
+
+        [Test]
+        public void should_throw_when_no_files_were_imported()
+        {
+            Mocker.GetMock<IImportApprovedEpisodes>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                      decisions.Select(d => new ImportResult(d, "Fake failure")).ToList());
+
+            Subject.Invoking(x => x.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile> { GivenFile(1, "download1") },
+                ImportMode = ImportMode.Auto
+            })).Should().Throw<InvalidOperationException>();
+        }
+
+        [Test]
+        public void should_not_throw_when_some_files_were_imported()
+        {
+            Mocker.GetMock<IImportApprovedEpisodes>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                      decisions.Select((d, i) => i == 0
+                          ? new ImportResult(d, new EpisodeFile { SeriesId = d.LocalEpisode.Series.Id })
+                          : new ImportResult(d, "Fake failure")).ToList());
+
+            Subject.Invoking(x => x.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile> { GivenFile(1, "download1"), GivenFile(2, "download2") },
+                ImportMode = ImportMode.Auto
+            })).Should().NotThrow();
+        }
+
+        [Test]
+        public void should_keep_augmented_quality_when_quality_is_unknown()
+        {
+            var qualities = new List<QualityModel>();
+
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalEpisode, DownloadClientItem>((localEpisode, _) =>
+                  {
+                      localEpisode.Quality = new QualityModel(Quality.HDTV1080p);
+                      return localEpisode;
+                  });
+
+            Mocker.GetMock<IImportApprovedEpisodes>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+                  .Callback<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                      qualities.AddRange(decisions.Select(d => d.LocalEpisode.Quality)))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                      decisions.Select(d => new ImportResult(d, new EpisodeFile { SeriesId = d.LocalEpisode.Series.Id })).ToList());
+
+            var file = GivenFile(1, "download1");
+            file.Quality = new QualityModel();
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile> { file },
+                ImportMode = ImportMode.Auto
+            });
+
+            qualities.Single().Quality.Should().Be(Quality.HDTV1080p);
+        }
+
+        [Test]
+        public void should_apply_user_specified_quality()
+        {
+            var qualities = new List<QualityModel>();
+
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalEpisode, DownloadClientItem>((localEpisode, _) =>
+                  {
+                      localEpisode.Quality = new QualityModel(Quality.HDTV1080p);
+                      return localEpisode;
+                  });
+
+            Mocker.GetMock<IImportApprovedEpisodes>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+                  .Callback<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                      qualities.AddRange(decisions.Select(d => d.LocalEpisode.Quality)))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                      decisions.Select(d => new ImportResult(d, new EpisodeFile { SeriesId = d.LocalEpisode.Series.Id })).ToList());
+
+            var file = GivenFile(1, "download1");
+            file.Quality = new QualityModel(Quality.HDTV720p);
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile> { file },
+                ImportMode = ImportMode.Auto
+            });
+
+            qualities.Single().Quality.Should().Be(Quality.HDTV720p);
         }
     }
 }
