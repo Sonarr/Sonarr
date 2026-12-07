@@ -40,7 +40,7 @@ function OrganizeSeriesModalContent({
 
     const sorted = orderBy(series, ['sortTitle']);
 
-    return sorted.map((s) => s.title);
+    return sorted.map(({ id, title }) => ({ id, title }));
   }, [allSeries, seriesIds]);
 
   const onOrganizePress = useCallback(() => {
@@ -71,8 +71,8 @@ function OrganizeSeriesModalContent({
         </div>
 
         <ul>
-          {seriesTitles.map((title) => {
-            return <li key={title}>{title}</li>;
+          {seriesTitles.map(({ id, title }) => {
+            return <li key={id}>{title}</li>;
           })}
         </ul>
       </ModalBody>
