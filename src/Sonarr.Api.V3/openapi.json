@@ -11747,6 +11747,10 @@
             "type": "string",
             "nullable": true
           },
+          "tmdbId": {
+            "type": "integer",
+            "format": "int32"
+          },
           "rejections": {
             "type": "array",
             "items": {

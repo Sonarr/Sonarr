@@ -12512,6 +12512,10 @@
             "type": "string",
             "nullable": true
           },
+          "tmdbId": {
+            "type": "integer",
+            "format": "int32"
+          },
           "publishDate": {
             "type": "string",
             "format": "date-time"
@@ -12662,6 +12666,10 @@
           "imdbId": {
             "type": "string",
             "nullable": true
+          },
+          "tmdbId": {
+            "type": "integer",
+            "format": "int32"
           },
           "rejections": {
             "type": "array",
