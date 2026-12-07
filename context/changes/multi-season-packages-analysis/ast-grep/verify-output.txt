@@ -1,0 +1,990 @@
+# m4l3-2 ast-grep verification output (runda 1: C1-C37, runda 2: C38-C78)
+# HEAD 644a2d03d3, ast-grep 0.51.3, grep (GNU grep) 3.0, 2026-12-06T15:30:30+01:00
+====================================================================================================
+C1  IsMultiSeason: 12 linii nie-testowych = 2 definicje + 3 w DTO migracji 161 + 7 odczytow
+   ast-grep identyfikatory: 14 dopasowan, 12 linii, 6 plikow
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:53  IsMultiSeason
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:94  IsMultiSeason
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:148  IsMultiSeason
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:20  IsMultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:29  IsMultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:30  IsMultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:98  IsMultiSeason
+      Core/Parser/Model/ParsedEpisodeInfo.cs:24  IsMultiSeason
+      Core/Parser/Model/ParsedEpisodeInfo.cs:111  IsMultiSeason
+      Core/Parser/ParsingService.cs:297  IsMultiSeason
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:24  IsMultiSeason
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:65  IsMultiSeason
+     w tym definicje wlasciwosci: 4 dopasowan, 4 linii, 3 plikow
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:94  public bool IsMultiSeason { get; set; }
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:148  public bool IsMultiSeason { get; set; }
+      Core/Parser/Model/ParsedEpisodeInfo.cs:24  public bool IsMultiSeason => SeasonNumbers.Count > 1;
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:24  public bool IsMultiSeason { get; set; }
+     w tym dostep a.b i a?.b: 7 dopasowan, 7 linii, 5 plikow
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:53  old.IsMultiSeason
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:20  subject.ParsedEpisodeInfo.IsMultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:29  .IsMultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:30  .IsMultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:98  .IsMultiSeason
+      Core/Parser/ParsingService.cs:297  parsedEpisodeInfo.IsMultiSeason
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:65  model.IsMultiSeason
+   grep -w: 12 dopasowan, 12 linii, 6 plikow
+      ... (+12)
+   porownanie: wspolne 12, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C2  SeasonNumbers: 58 linii / 20 plikow; 9 linii / 5 plikow SeasonType; reszta 49 / 15
+   ast-grep identyfikatory: 72 dopasowan, 58 linii, 20 plikow
+      ... (+58)
+   SeasonType/SkyHook: 9 linii w 5 plikach; reszta: 49 linii w 15 plikach
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs: 1
+      Core/DecisionEngine/DownloadDecisionMaker.cs: 1
+      Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs: 1
+      Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs: 1
+      Core/Download/Pending/PendingReleaseService.cs: 3
+      Core/Extras/Others/OtherExtraService.cs: 1
+      Core/Extras/Subtitles/SubtitleService.cs: 1
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs: 1
+      Core/Organizer/FileNameValidationService.cs: 1
+      Core/Parser/Model/ParsedEpisodeInfo.cs: 8
+      Core/Parser/Parser.cs: 7
+      Core/Parser/ParsingService.cs: 15
+      Api.V3/Indexers/ReleaseResource.cs: 3
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs: 3
+      Api.V5/Release/ParsedEpisodeInfoResource.cs: 2
+   grep -w: 58 dopasowan, 58 linii, 20 plikow
+      ... (+58)
+   porownanie: wspolne 58, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C3  21 linii bierze tylko pierwszy sezon (SeasonNumbers.First/FirstOrDefault)
+   ast-grep: 22 dopasowan, 22 linii, 8 plikow
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:45  parsedSeasonNumbers[0]
+      Core/DecisionEngine/DownloadDecisionMaker.cs:106  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Core/Download/Pending/PendingReleaseService.cs:383  release.ParsedEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/Model/ParsedEpisodeInfo.cs:74  SeasonNumbers.FirstOrDefault(-1)
+      Core/Parser/Model/ParsedEpisodeInfo.cs:87  SeasonNumbers.FirstOrDefault()
+      Core/Parser/Model/ParsedEpisodeInfo.cs:132  SeasonNumbers.FirstOrDefault()
+      Core/Parser/Model/ParsedEpisodeInfo.cs:140  SeasonNumbers.FirstOrDefault()
+      Core/Parser/Model/ParsedEpisodeInfo.cs:142  SeasonNumbers.First()
+      Core/Parser/Parser.cs:715  folderInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:72  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Core/Parser/ParsingService.cs:130  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Core/Parser/ParsingService.cs:165  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Core/Parser/ParsingService.cs:202  parsedEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:290  parsedEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:329  parsedSpecialEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:481  parsedEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:783  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault()
+      Core/Parser/ParsingService.cs:785  parsedEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:789  parsedEpisodeInfo.SeasonNumbers.First()
+      Core/Parser/ParsingService.cs:843  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Api.V3/Indexers/ReleaseResource.cs:124  parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:57  model.SeasonNumbers.FirstOrDefault(-1)
+   grep: 22 dopasowan, 22 linii, 8 plikow
+      ... (+22)
+   porownanie: wspolne 22, tylko ast-grep 0, tylko grep 0
+   kontrola wywolan wieloliniowych (.SeasonNumbers na koncu linii):
+   grep: 0 dopasowan, 0 linii, 0 plikow
+====================================================================================================
+C4  ReleaseType.MultiSeasonPack: jedyny producent ParsedEpisodeInfo.cs:111
+   ast-grep: 1 dopasowan, 1 linii, 1 plikow
+      Core/Parser/Model/ParsedEpisodeInfo.cs:111  Model.ReleaseType.MultiSeasonPack
+   grep: 1 dopasowan, 1 linii, 1 plikow
+      ... (+1)
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C5/C6  RejectionReason.MultiSeason: Import 3 uzycia (MSPS:41,53, ManualImport:201); Download 1 (MSS:23)
+   ast-grep: 4 dopasowan, 4 linii, 3 plikow
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:23  DownloadRejectionReason.MultiSeason
+      Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:201  ImportRejectionReason.MultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:41  ImportRejectionReason.MultiSeason
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:53  ImportRejectionReason.MultiSeason
+   grep: 4 dopasowan, 4 linii, 3 plikow
+      ... (+4)
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+   ast-grep porownania ==/!= z MultiSeason: 1 dopasowan, 1 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:201  r.Reason != ImportRejectionReason.MultiSeason
+====================================================================================================
+C7  Pending Add/AddMany: 3 wywolania, wszystkie w ProcessDecisions (po GetQualifiedReports)
+   ast-grep (dowolny *pending*.Add/AddMany): 12 dopasowan, 12 linii, 5 plikow
+      Core/Download/ProcessDownloadDecisions.cs:121  _pendingReleaseService.AddMany(pendingAddQueue)
+      Core/Download/ProcessDownloadDecisions.cs:141  _pendingReleaseService.Add(decision, PendingReleaseReason.Delay)
+      Core/Download/ProcessDownloadDecisions.cs:150  _pendingReleaseService.Add(decision, PendingReleaseReason.DownloadClientUnavailable)
+      Core/Download/ProcessDownloadDecisions.cs:193  pending.Add(report)
+      Core/HealthCheck/HealthCheckService.cs:145  _pendingHealthChecks.Add(healthCheck)
+      Core/HealthCheck/HealthCheckService.cs:158  _pendingHealthChecks.Add(healthCheck)
+      Core/HealthCheck/HealthCheckService.cs:183  _pendingHealthChecks.Add(healthCheck)
+      Core/HealthCheck/HealthCheckService.cs:226  _pendingHealthChecks.Add(h)
+      Core/ImportLists/ImportListSyncService.cs:269  pendingSeriesByTvdbId.Add(item.TvdbId, pendingSeries)
+      Core/ImportLists/ImportListSyncService.cs:277  pendingSeries.Tags.Add(tag)
+      Api.V3/Queue/QueueController.cs:111  pendingToRemove.Add(pendingRelease)
+      Api.V5/Queue/QueueController.cs:113  pendingToRemove.Add(pendingRelease)
+     w tym wewnatrz ProcessDecisions: 1 dopasowan, 1 linii, 1 plikow
+      Core/Download/ProcessDownloadDecisions.cs:121  _pendingReleaseService.AddMany(pendingAddQueue)
+   grep: 11 dopasowan, 11 linii, 5 plikow
+      ... (+11)
+   porownanie: wspolne 11, tylko ast-grep 1, tylko grep 0
+      tylko ast-grep: Core/ImportLists/ImportListSyncService.cs:277  pendingSeries.Tags.Add(tag)
+====================================================================================================
+C8  DownloadRelease (V3, V5) nie czyta Rejections/Rejected/Approved
+   metoda DownloadRelease: Api.V3/Indexers/ReleaseController.cs:69-169
+   metoda DownloadRelease: Api.V5/Release/ReleaseController.cs:86-188
+   ast-grep identyfikatory w DownloadRelease: 4 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleaseController.cs:100  DownloadAllowed
+      Api.V5/Release/ReleaseController.cs:119  DownloadAllowed
+   grep w tych samych zakresach linii: 2 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleaseController.cs:100  DownloadAllowed = remoteEpisode.DownloadAllowed,
+      Api.V5/Release/ReleaseController.cs:119  DownloadAllowed = remoteEpisode.DownloadAllowed,
+   grep w calych plikach (kontekst): 2 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleaseController.cs:100  DownloadAllowed = remoteEpisode.DownloadAllowed,
+      Api.V5/Release/ReleaseController.cs:119  DownloadAllowed = remoteEpisode.DownloadAllowed,
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C9  implementacje: IImportDecisionEngineSpecification 15, IDownloadDecisionEngineSpecification 38
+   ast-grep klasy z IImportDecisionEngineSpecification w base_list: 15 dopasowan, 15 linii, 15 plikow
+      ... (+15)
+   grep: 15 dopasowan, 15 linii, 15 plikow
+      ... (+15)
+   porownanie: wspolne 15, tylko ast-grep 0, tylko grep 0
+   ast-grep klasy z IDownloadDecisionEngineSpecification w base_list: 38 dopasowan, 38 linii, 38 plikow
+      ... (+38)
+   grep: 38 dopasowan, 38 linii, 38 plikow
+      ... (+38)
+   porownanie: wspolne 38, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C10 MultiSeasonImportFixture: 14 x Mocker.Resolve<>, 6 specyfikacji, 3 agregatory; Subject = 15. klasa
+   ast-grep: 14 dopasowan, 14 linii, 1 plikow
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:144  Mocker.Resolve<ParsingService>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:148  Mocker.Resolve<AggregateReleaseInfo>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:149  Mocker.Resolve<AggregateQuality>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:150  Mocker.Resolve<AggregateEpisodes>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:153  Mocker.Resolve<AggregationService>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:157  Mocker.Resolve<FullSeasonSpecification>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:158  Mocker.Resolve<MultiSeasonPackSpecification>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:159  Mocker.Resolve<MatchesFolderSpecification>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:160  Mocker.Resolve<MatchesGrabSpecification>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:161  Mocker.Resolve<AlreadyImportedSpecification>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:162  Mocker.Resolve<UpgradeSpecification>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:165  Mocker.Resolve<ImportDecisionMaker>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:166  Mocker.Resolve<ImportApprovedEpisodes>()
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:167  Mocker.Resolve<DownloadedEpisodesImportService>()
+   specyfikacje: ['FullSeasonSpecification', 'MultiSeasonPackSpecification', 'MatchesFolderSpecification', 'MatchesGrabSpecification', 'AlreadyImportedSpecification', 'UpgradeSpecification']
+   agregatory: ['AggregateReleaseInfo', 'AggregateQuality', 'AggregateEpisodes']
+     klasa bazowa fixture: 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:28  [TestFixture]
+   grep: 14 dopasowan, 14 linii, 1 plikow
+      ... (+14)
+   porownanie: wspolne 14, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C11 SeasonNumbersFormatter.Format: 4 miejsca (PEI:128, NotificationService:81, Discord:735, Slack:291)
+   ast-grep: 4 dopasowan, 4 linii, 4 plikow
+      Core/Notifications/Discord/Discord.cs:735  SeasonNumbersFormatter.Format(seasonNumbers)
+      Core/Notifications/NotificationService.cs:81  SeasonNumbersFormatter.Format(episodes.Select(e => e.SeasonNumber))
+      Core/Notifications/Slack/Slack.cs:291  SeasonNumbersFormatter.Format(seasonNumbers)
+      Core/Parser/Model/ParsedEpisodeInfo.cs:128  SeasonNumbersFormatter.Format(SeasonNumbers, "00")
+   grep: 4 dopasowan, 4 linii, 4 plikow
+      ... (+4)
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C12 statyczny parser: MSPS:90,98; migracje 237:43, 203:41, 204:36,41 (lista pozytywna)
+   ast-grep: 10 dopasowan, 10 linii, 7 plikow
+      Core/Datastore/Migration/053_add_series_sorttitle.cs:30  Parser.Parser.NormalizeTitle(title)
+      Core/Datastore/Migration/195_parse_language_tags_from_existing_subtitle_files.cs:32  LanguageParser.ParseLanguageTags(relativePath)
+      Core/Datastore/Migration/198_parse_titles_from_existing_subtitle_files.cs:65  LanguageParser.ParseSubtitleLanguageInformation(path)
+      Core/Datastore/Migration/198_parse_titles_from_existing_subtitle_files.cs:74  LanguageParser.ParseBasicSubtitle(path)
+      Core/Datastore/Migration/203_release_type.cs:41  Parser.Parser.ParseTitle(title)
+      Core/Datastore/Migration/204_add_release_hash.cs:50  Parser.Parser.ParseTitle(originalTitle)
+      Core/Datastore/Migration/204_add_release_hash.cs:55  Parser.Parser.ParseTitle(Path.GetFileNameWithoutExtension(relativePath))
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:43  Parser.Parser.ParseTitle(title)
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:90  Parser.Parser.ParseSeasonFolder(folderName)
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:98  Parser.Parser.ParseTitle(folderName)
+   grep: 10 dopasowan, 10 linii, 7 plikow
+      ... (+10)
+   porownanie: wspolne 10, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C13 frontend: 5 miejsc liczy wielosezonowosc po swojemu (useReleases:264, QueueRow:244, SelectEpisodeModalContent:67,102, ReleaseSceneIndicator:38)
+   ast-grep (tsx + typescript): seasons.length > 1 i warianty: 8 dopasowan, 7 linii, 6 plikow
+      fe/Activity/Queue/QueueRow.tsx:244  seasons.length > 1
+      fe/InteractiveImport/Episode/SelectEpisodeModalContent.tsx:67  seasonNumbers.length > 1
+      fe/InteractiveImport/Episode/SelectEpisodeModalContent.tsx:102  (seasonNumbers?.length ?? 0) > 1
+      fe/InteractiveSearch/OverrideMatch/OverrideMatchModalContent.tsx:252  seasonNumbers.length > 1
+      fe/InteractiveSearch/ReleaseSceneIndicator.tsx:38  seasonNumbers.length > 1
+      fe/Parse/ParseResult.tsx:86  seasonNumbers.length > 1
+      fe/InteractiveSearch/useReleases.ts:264  item.parsedInfo.seasonNumbers.length > 1
+   grep: 7 dopasowan, 7 linii, 6 plikow
+      ... (+7)
+   porownanie: wspolne 7, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C14 frontend: 0 testow (describe/it/test/expect)
+   ast-grep: 1 dopasowan, 1 linii, 1 plikow
+      fe/Settings/useProviderSettings.ts:355  test(updatedSettings, testOptions)
+   grep: 1 dopasowan, 1 linii, 1 plikow
+      fe/Settings/useProviderSettings.ts:355  test(updatedSettings, testOptions);
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C15a ParseSeasonFolder w projektach testowych: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15b SceneOrigin w GetEpisodesFixture: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15c InteractiveSearch/SkipRedownload w RedownloadFailedDownloadServiceFixture: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15d ReleaseResource w projektach testowych API: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15e UntrackedDownloadCompletedEvent w NzbDrone.Core.Test: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15f Discord/Slack w NzbDrone.Core.Test: 0 plikow
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15g wejscia wielosezonowe w TrackedDownloadServiceFixture, MatchesFolderSpecificationFixture, Download/Pending: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15i AnimeSeasonSearchCriteria w fixture BTN i HDBits: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15j Episodes = null w QueueResourceFixture: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15k puste SeasonNumbers w DecisionEngineTests/Search: 0
+   ast-grep: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+C15k2 ParsedEpisodeInfo tworzone BEZ SeasonNumbers w DecisionEngineTests/Search (domyslnie [] -> fallback)
+   ast-grep: 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/DecisionEngineTests/Search/SingleEpisodeSearchMatchSpecificationTests/AnimeSearchFixture.cs:21  new ParsedEpisodeInfo()
+====================================================================================================
+C16 SeasonNumbers w testach: 116 linii / 25 plikow; GetEpisodes 26, TrackedDownload 16, MatchesFolder 11
+   ast-grep: 116 dopasowan, 116 linii, 25 plikow
+      ... (+116)
+      Core.Test/ParserTests/ParsingServiceTests/GetEpisodesFixture.cs: 26
+      Core.Test/Download/TrackedDownloads/TrackedDownloadServiceFixture.cs: 16
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecificationFixture.cs: 11
+      Core.Test/ParserTests/ParsingServiceTests/MapFixture.cs: 8
+      Core.Test/ParserTests/ParsedEpisodeInfoFixture.cs: 7
+      Core.Test/DecisionEngineTests/Search/SingleEpisodeSearchMatchSpecificationTests/StandardEpisodeSearch.cs: 6
+   grep: 116 dopasowan, 116 linii, 25 plikow
+      ... (+116)
+   porownanie: wspolne 116, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C17 MultiSeasonPackSpecification / MultiSeasonSpecification: 0 zaleznych poza DI
+   ast-grep: 4 dopasowan, 4 linii, 2 plikow
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:6  MultiSeasonSpecification
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:10  MultiSeasonSpecification
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:11  MultiSeasonPackSpecification
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:17  MultiSeasonPackSpecification
+   grep: 4 dopasowan, 4 linii, 2 plikow
+      ... (+4)
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C18 Parser.Model -> Parser: 2 krawedzie (SeasonNumbersFormatter w PEI:128, InvalidSeasonException w LocalEpisode:57,62)
+   typy zadeklarowane w Parser/*.cs (15 plikow): ['IParsingService', 'InvalidDateException', 'InvalidSeasonException', 'IsoLanguage', 'IsoLanguages', 'LanguageParser', 'Parser', 'ParserCommon', 'ParsingService', 'QualityParser', 'RegexReplace', 'ReleaseComparer', 'ReleaseGroupParser', 'Resolution', 'SceneChecker', 'SeasonNumbersFormatter', 'ValidateParsedEpisodeInfo']
+   przestrzenie nazw: ['namespace NzbDrone.Core.Parser', 'namespace NzbDrone.Core.Parser;']
+   ast-grep identyfikatory typow Parser w Parser/Model: 18 dopasowan, 18 linii, 14 plikow
+      Core/Parser/Model/AmbiguousSeriesExtensions.cs:5  Parser
+      Core/Parser/Model/FindSeriesResult.cs:4  Parser
+      Core/Parser/Model/GrabbedReleaseInfo.cs:6  Parser
+      Core/Parser/Model/ImportListItemInfo.cs:6  Parser
+      Core/Parser/Model/IndexerFlags.cs:3  Parser
+      Core/Parser/Model/LocalEpisode.cs:13  Parser
+      Core/Parser/Model/LocalEpisode.cs:57  InvalidSeasonException
+      Core/Parser/Model/LocalEpisode.cs:62  InvalidSeasonException
+      Core/Parser/Model/ParsedEpisodeInfo.cs:8  Parser
+      Core/Parser/Model/ParsedEpisodeInfo.cs:128  SeasonNumbersFormatter
+      Core/Parser/Model/ReleaseComparerModel.cs:6  Parser
+      Core/Parser/Model/ReleaseInfo.cs:9  Parser
+      Core/Parser/Model/ReleaseInfo.cs:38  Resolution
+      Core/Parser/Model/ReleaseType.cs:3  Parser
+      Core/Parser/Model/RemoteEpisode.cs:10  Parser
+      Core/Parser/Model/SeriesTitleInfo.cs:1  Parser
+      Core/Parser/Model/SubtitleTitleInfo.cs:4  Parser
+      Core/Parser/Model/TorrentInfo.cs:3  Parser
+   grep: 18 dopasowan, 18 linii, 14 plikow
+      Core/Parser/Model/AmbiguousSeriesExtensions.cs:5  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/FindSeriesResult.cs:4  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/GrabbedReleaseInfo.cs:6  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/ImportListItemInfo.cs:6  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/IndexerFlags.cs:3  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/LocalEpisode.cs:13  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/LocalEpisode.cs:57  throw new InvalidSeasonException("Expected one season, but found none");
+      Core/Parser/Model/LocalEpisode.cs:62  throw new InvalidSeasonException("Expected one season, but found {0} ({1})", seasons.Count, string.Join(", ", 
+      Core/Parser/Model/ParsedEpisodeInfo.cs:8  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/ParsedEpisodeInfo.cs:128  episodeString = SeasonNumbers.Any() ? SeasonNumbersFormatter.Format(SeasonNumbers, "00") : "[Unknown Season]";
+      Core/Parser/Model/ReleaseComparerModel.cs:6  namespace NzbDrone.Core.Parser.Model;
+      Core/Parser/Model/ReleaseInfo.cs:9  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/ReleaseInfo.cs:38  public string Resolution { get; set; }
+      Core/Parser/Model/ReleaseType.cs:3  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/RemoteEpisode.cs:10  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/SeriesTitleInfo.cs:1  ﻿namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/SubtitleTitleInfo.cs:4  namespace NzbDrone.Core.Parser.Model
+      Core/Parser/Model/TorrentInfo.cs:3  namespace NzbDrone.Core.Parser.Model
+   porownanie: wspolne 18, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C19 V5 Parse/ParseResource.cs:13 wystawia domenowy ParsedEpisodeInfo
+   ast-grep: 1 dopasowan, 1 linii, 1 plikow
+      Api.V5/Parse/ParseResource.cs:13  public ParsedEpisodeInfo? ParsedEpisodeInfo { get; set; }
+   grep: 1 dopasowan, 1 linii, 1 plikow
+      ... (+1)
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C20 DownloadReport: grab interaktywny to jedyna sprawdzona sciezka wysylki paczki (I13/D4)
+   ast-grep: 7 dopasowan, 7 linii, 5 plikow
+      Core/Download/ProcessDownloadDecisions.cs:204  _downloadService.DownloadReport(remoteEpisode, downloadClientId)
+      Api.V3/Indexers/ReleaseController.cs:160  _downloadService.DownloadReport(remoteEpisode, release.DownloadClientId)
+      Api.V3/Queue/QueueActionController.cs:33  _downloadService.DownloadReport(pendingRelease.RemoteEpisode, null)
+      Api.V3/Queue/QueueActionController.cs:51  _downloadService.DownloadReport(pendingRelease.RemoteEpisode, null)
+      Api.V5/Queue/QueueActionController.cs:34  _downloadService.DownloadReport(pendingRelease.RemoteEpisode, null)
+      Api.V5/Queue/QueueActionController.cs:52  _downloadService.DownloadReport(pendingRelease.RemoteEpisode, null)
+      Api.V5/Release/ReleaseController.cs:179  _downloadService.DownloadReport(remoteEpisode, release.Override?.DownloadClientId)
+   grep: 7 dopasowan, 7 linii, 5 plikow
+      ... (+7)
+   porownanie: wspolne 7, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C21 ImportDecisionMaker ocenia wszystkie specyfikacje (jedno wywolanie EvaluateSpec, Select po calej liscie)
+   ast-grep uzycia _specifications: 3 dopasowan, 3 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:26  _specifications
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:44  _specifications
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:103  _specifications
+   ast-grep wywolania EvaluateSpec: 1 dopasowan, 1 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:103  EvaluateSpec(c, localEpisode, downloadClientItem)
+   ast-grep wywolania IsSatisfiedBy: 1 dopasowan, 1 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:189  spec.IsSatisfiedBy(localEpisode, downloadClientItem)
+   grep: 4 dopasowan, 4 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:26  private readonly IEnumerable<IImportDecisionEngineSpecification> _specifications;
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:44  _specifications = specifications;
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:103  var reasons = _specifications.Select(c => EvaluateSpec(c, localEpisode, downloadClientItem))
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:185  private ImportRejection EvaluateSpec(IImportDecisionEngineSpecification spec, LocalEpisode localEpisode, Downl
+====================================================================================================
+C23 HistoryService zapisuje ReleaseType jako string (:180)
+   ast-grep: 5 dopasowan, 5 linii, 1 plikow
+      Core/History/HistoryService.cs:180  message.Episode.ParsedEpisodeInfo.ReleaseType.ToString()
+      Core/History/HistoryService.cs:233  message.ImportedEpisode.ReleaseType.ToString()
+      Core/History/HistoryService.cs:297  message.EpisodeFile.ReleaseType.ToString()
+      Core/History/HistoryService.cs:330  message.EpisodeFile.ReleaseType.ToString()
+      Core/History/HistoryService.cs:360  message.TrackedDownload?.RemoteEpisode?.ParsedEpisodeInfo?.ReleaseType.ToString()
+   grep: 5 dopasowan, 5 linii, 1 plikow
+      ... (+5)
+   porownanie: wspolne 5, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C29 SignalR kolejki: tylko ModelAction.Sync bez danych (V5 QueueController:426,432)
+   ast-grep: 10 dopasowan, 10 linii, 6 plikow
+      Api.V3/Queue/QueueController.cs:406  BroadcastResourceChange(ModelAction.Sync)
+      Api.V3/Queue/QueueController.cs:412  BroadcastResourceChange(ModelAction.Sync)
+      Api.V3/Queue/QueueDetailsController.cs:66  BroadcastResourceChange(ModelAction.Sync)
+      Api.V3/Queue/QueueDetailsController.cs:72  BroadcastResourceChange(ModelAction.Sync)
+      Api.V3/Queue/QueueStatusController.cs:72  BroadcastResourceChange(ModelAction.Updated, GetQueueStatus())
+      Api.V5/Queue/QueueController.cs:426  BroadcastResourceChange(ModelAction.Sync)
+      Api.V5/Queue/QueueController.cs:432  BroadcastResourceChange(ModelAction.Sync)
+      Api.V5/Queue/QueueDetailsController.cs:68  BroadcastResourceChange(ModelAction.Sync)
+      Api.V5/Queue/QueueDetailsController.cs:74  BroadcastResourceChange(ModelAction.Sync)
+      Api.V5/Queue/QueueStatusController.cs:65  BroadcastResourceChange(ModelAction.Updated, GetQueueStatus())
+   grep: 10 dopasowan, 10 linii, 6 plikow
+      ... (+10)
+   porownanie: wspolne 10, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C32 SeasonParserFixture should_parse_multi_season_release: 14 przypadkow (:112-136)
+   metoda: 112-136
+   ast-grep atrybuty TestCase: 14 dopasowan, 14 linii, 1 plikow
+      ... (+14)
+   grep w zakresie metody: 14 dopasowan, 14 linii, 1 plikow
+      ... (+14)
+   porownanie: wspolne 14, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C36 GetFullSeasonMessage: wywolania w NotificationService (:67, :225, :269)
+   ast-grep: 3 dopasowan, 3 linii, 1 plikow
+      Core/Notifications/NotificationService.cs:67  GetFullSeasonMessage(series, episodes, quality)
+      Core/Notifications/NotificationService.cs:225  GetFullSeasonMessage(series, episodes, parsedEpisodeInfo.Quality)
+      Core/Notifications/NotificationService.cs:269  GetFullSeasonMessage(series, episodes, parsedEpisodeInfo.Quality)
+   grep (z deklaracja): 4 dopasowan, 4 linii, 1 plikow
+      Core/Notifications/NotificationService.cs:67  return GetFullSeasonMessage(series, episodes, quality);
+      Core/Notifications/NotificationService.cs:77  private string GetFullSeasonMessage(Series series, List<Episode> episodes, QualityModel quality)
+      Core/Notifications/NotificationService.cs:225  ? GetFullSeasonMessage(series, episodes, parsedEpisodeInfo.Quality)
+      Core/Notifications/NotificationService.cs:269  ? GetFullSeasonMessage(series, episodes, parsedEpisodeInfo.Quality)
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 1
+      tylko grep: Core/Notifications/NotificationService.cs:77  private string GetFullSeasonMessage(Series series, List<Episode> episodes, QualityModel quality)
+====================================================================================================
+C37 EpisodeUnexpected: jedyny producent MatchesFolderSpecification (:64-76)
+   ast-grep: 2 dopasowan, 2 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:72  ImportRejectionReason.EpisodeUnexpected
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:75  ImportRejectionReason.EpisodeUnexpected
+   grep: 2 dopasowan, 2 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:72  return ImportSpecDecision.Reject(ImportRejectionReason.EpisodeUnexpected, "Episode {0} was unexpected consider
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:75  return ImportSpecDecision.Reject(ImportRejectionReason.EpisodeUnexpected, "Episodes {0} were unexpected consid
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C38 SeasonNumbers w API: 3 rownolegle mapowania (V3 Parse/ParsedEpisodeInfoResource, V3 Indexers/ReleaseResource, V5 Release/ParsedEpisodeInfoResource)
+   ast-grep: 19 dopasowan, 13 linii, 5 plikow
+      Api.V3/Indexers/ReleaseResource.cs:35  SeasonNumbers
+      Api.V3/Indexers/ReleaseResource.cs:124  SeasonNumbers
+      Api.V3/Indexers/ReleaseResource.cs:125  SeasonNumbers
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:15  SeasonNumbers
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:56  SeasonNumbers
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:57  SeasonNumbers
+      Api.V3/Series/SeasonTypeResource.cs:11  SeasonNumbers
+      Api.V3/Series/SeasonTypeResource.cs:28  SeasonNumbers
+      Api.V3/Series/SeasonTypeResource.cs:44  SeasonNumbers
+      Api.V5/Release/ParsedEpisodeInfoResource.cs:12  SeasonNumbers
+      Api.V5/Release/ParsedEpisodeInfoResource.cs:33  SeasonNumbers
+      Api.V5/Series/SeasonTypeResource.cs:9  SeasonNumbers
+      Api.V5/Series/SeasonTypeResource.cs:21  SeasonNumbers
+   pliki poza SeasonType: ['Api.V3/Indexers/ReleaseResource.cs', 'Api.V3/Parse/ParsedEpisodeInfoResource.cs', 'Api.V5/Release/ParsedEpisodeInfoResource.cs']
+   grep: 13 dopasowan, 13 linii, 5 plikow
+      ... (+13)
+   porownanie: wspolne 13, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C39 V3 seasonNumber = pierwszy sezon albo -1 w dwoch kopiach (ParsedEpisodeInfoResource:57, ReleaseResource:124); V5: 0
+   ast-grep: 2 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleaseResource.cs:124  SeasonNumber = parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1)
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:57  SeasonNumber = model.SeasonNumbers.FirstOrDefault(-1)
+   grep: 2 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleaseResource.cs:124  SeasonNumber = parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1),
+      Api.V3/Parse/ParsedEpisodeInfoResource.cs:57  SeasonNumber = model.SeasonNumbers.FirstOrDefault(-1),
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+   kontrola V5 (0 oczekiwane) i pozytywna (ta sama sciezka, dowolne przypisanie SeasonNumber):
+   ast-grep V5 przypisania z FirstOrDefault(-1): 0 dopasowan, 0 linii, 0 plikow
+   grep V5: 0 dopasowan, 0 linii, 0 plikow
+   ast-grep V5 dowolne SeasonNumber = ...: 9 dopasowan, 9 linii, 8 plikow
+      Api.V5/EpisodeFiles/EpisodeFileResource.cs:46  SeasonNumber = model.SeasonNumber
+      Api.V5/Episodes/EpisodeResource.cs:55  SeasonNumber = model.SeasonNumber
+      Api.V5/Episodes/RenameEpisodeResource.cs:23  SeasonNumber = model.SeasonNumber
+      Api.V5/ManualImport/ManualImportResource.cs:54  SeasonNumber = model.SeasonNumber
+      Api.V5/Queue/QueueResource.cs:62  SeasonNumber = g.Key
+      Api.V5/Release/ReleaseResource.cs:96  SeasonNumber = episode.SeasonNumber
+      Api.V5/Series/AlternateTitleResource.cs:29  SeasonNumber = sceneMapping.SeasonNumber
+      Api.V5/Series/SeasonResource.cs:21  SeasonNumber = model.SeasonNumber
+      Api.V5/Series/SeasonResource.cs:32  SeasonNumber = resource.SeasonNumber
+====================================================================================================
+C40 GetMultiSeasonEpisodes i FindSceneMappings: po jednym miejscu wywolania (ParsingService:299, :411)
+   ast-grep wywolania GetMultiSeasonEpisodes: 1 dopasowan, 1 linii, 1 plikow
+      Core/Parser/ParsingService.cs:299  GetMultiSeasonEpisodes(parsedEpisodeInfo, series, sceneSource)
+   grep (z deklaracjami): 2 dopasowan, 2 linii, 1 plikow
+      Core/Parser/ParsingService.cs:299  return GetMultiSeasonEpisodes(parsedEpisodeInfo, series, sceneSource);
+      Core/Parser/ParsingService.cs:408  private List<Episode> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSou
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 1
+      tylko grep: Core/Parser/ParsingService.cs:408  private List<Episode> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSou
+   ast-grep wywolania FindSceneMappings: 1 dopasowan, 1 linii, 1 plikow
+      Core/Parser/ParsingService.cs:411  _sceneMappingService.FindSceneMappings(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, series.T
+   grep (z deklaracjami): 3 dopasowan, 3 linii, 2 plikow
+      Core/DataAugmentation/Scene/SceneMappingService.cs:21  Dictionary<int, SceneMapping> FindSceneMappings(string sceneTitle, string releaseTitle, int tvdbId, IEnumerabl
+      Core/DataAugmentation/Scene/SceneMappingService.cs:128  public Dictionary<int, SceneMapping> FindSceneMappings(string seriesTitle, string releaseTitle, int tvdbId, IE
+      Core/Parser/ParsingService.cs:411  ? _sceneMappingService.FindSceneMappings(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, series
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 2
+      tylko grep: Core/DataAugmentation/Scene/SceneMappingService.cs:21  Dictionary<int, SceneMapping> FindSceneMappings(string sceneTitle, string releaseTitle, int tvdbId, IEnumerabl
+      tylko grep: Core/DataAugmentation/Scene/SceneMappingService.cs:128  public Dictionary<int, SceneMapping> FindSceneMappings(string seriesTitle, string releaseTitle, int tvdbId, IE
+   ast-grep wywolanie pod if (FullSeason) { if (IsMultiSeason) }: 1 dopasowan, 1 linii, 1 plikow
+      Core/Parser/ParsingService.cs:299  GetMultiSeasonEpisodes(parsedEpisodeInfo, series, sceneSource)
+====================================================================================================
+C41 MultiSeasonSpecification nie czyta zrodla wyszukiwania (ciało IsSatisfiedBy bez information/SearchCriteria)
+   ast-grep w ciele metody: 0 dopasowan, 0 linii, 0 plikow
+   grep w calym pliku (linia :18 to deklaracja parametru): 1 dopasowan, 1 linii, 1 plikow
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:18  public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation informatio
+   kontrola pozytywna: ta sama regula z 'subject': 2 dopasowan, 2 linii, 1 plikow
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:20  subject
+      Core/DecisionEngine/Specifications/MultiSeasonSpecification.cs:22  subject
+====================================================================================================
+C42 specyfikacje wyszukiwania: Contains na liscie sezonow (SeasonMatch:33-37, SingleEpisodeSearchMatch:47-51)
+   ast-grep: 2 dopasowan, 2 linii, 2 plikow
+      Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs:36  seasonNumbers.Contains(singleEpisodeSpec.SeasonNumber)
+      Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs:50  seasonNumbers.Contains(singleEpisodeSpec.SeasonNumber)
+   grep: 2 dopasowan, 2 linii, 2 plikow
+      Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs:36  ? seasonNumbers.Contains(singleEpisodeSpec.SeasonNumber)
+      Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs:50  ? seasonNumbers.Contains(singleEpisodeSpec.SeasonNumber)
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+   ast-grep fallback == MappedSeasonNumber: 2 dopasowan, 2 linii, 2 plikow
+      Core/DecisionEngine/Specifications/Search/SeasonMatchSpecification.cs:37  singleEpisodeSpec.SeasonNumber == remoteEpisode.MappedSeasonNumber
+      Core/DecisionEngine/Specifications/Search/SingleEpisodeSearchMatchSpecification.cs:51  singleEpisodeSpec.SeasonNumber == remoteEpisode.MappedSeasonNumber
+====================================================================================================
+C43 ProcessDecision (push, V3 :73, V5 :77) i ProcessDecisions (RSS i wyszukiwanie): miejsca wywolania
+   ast-grep ProcessDecision: 2 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleasePushController.cs:73  _downloadDecisionProcessor.ProcessDecision(decision, downloadClientId)
+      Api.V5/Release/ReleasePushController.cs:77  _downloadDecisionProcessor.ProcessDecision(decision, downloadClientId)
+   grep: 2 dopasowan, 2 linii, 2 plikow
+      ... (+2)
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+   ast-grep ProcessDecisions: 6 dopasowan, 6 linii, 4 plikow
+      Core/IndexerSearch/EpisodeSearchService.cs:97  _processDownloadDecisions.ProcessDecisions(decisions)
+      Core/IndexerSearch/EpisodeSearchService.cs:115  _processDownloadDecisions.ProcessDecisions(decisions)
+      Core/IndexerSearch/SeasonSearchService.cs:26  _processDownloadDecisions.ProcessDecisions(decisions)
+      Core/IndexerSearch/SeriesSearchService.cs:54  _processDownloadDecisions.ProcessDecisions(decisions)
+      Core/IndexerSearch/SeriesSearchService.cs:69  _processDownloadDecisions.ProcessDecisions(decisions)
+      Core/Indexers/RssSyncService.cs:46  _processDownloadDecisions.ProcessDecisions(decisions)
+   grep: 6 dopasowan, 6 linii, 4 plikow
+      ... (+6)
+   porownanie: wspolne 6, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C44 IsQualifiedReport przepuszcza tylko Approved || TemporarilyRejected; Rejected = jest odrzucenie Permanent
+   ast-grep return w IsQualifiedReport: 1 dopasowan, 1 linii, 1 plikow
+      Core/Download/ProcessDownloadDecisions.cs:164  return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteEpisode.Episodes.Any();
+   ast-grep uzycia IsQualifiedReport (z deklaracja): 3 dopasowan, 3 linii, 1 plikow
+      Core/Download/ProcessDownloadDecisions.cs:134  IsQualifiedReport
+      Core/Download/ProcessDownloadDecisions.cs:158  IsQualifiedReport
+      Core/Download/ProcessDownloadDecisions.cs:161  IsQualifiedReport
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 0
+   ast-grep return we wlasciwosci Rejected (DownloadDecision): 2 dopasowan, 2 linii, 1 plikow
+      Core/DecisionEngine/DownloadDecision.cs:18  return Rejections.Any() && Rejections.All(r => r.Type == RejectionType.Temporary);
+      Core/DecisionEngine/DownloadDecision.cs:26  return Rejections.Any() && Rejections.Any(r => r.Type == RejectionType.Permanent);
+====================================================================================================
+C45 DownloadAllowed: jedyne zrodlo w Core to Episodes.Any() (DownloadDecisionMaker:134), API kopiuje
+   ast-grep: 5 dopasowan, 5 linii, 5 plikow
+      Core/DecisionEngine/DownloadDecisionMaker.cs:134  remoteEpisode.DownloadAllowed = remoteEpisode.Episodes.Any()
+      Api.V3/Indexers/ReleaseController.cs:100  DownloadAllowed = remoteEpisode.DownloadAllowed
+      Api.V3/Indexers/ReleaseResource.cs:148  DownloadAllowed = remoteEpisode.DownloadAllowed
+      Api.V5/Release/ReleaseController.cs:119  DownloadAllowed = remoteEpisode.DownloadAllowed
+      Api.V5/Release/ReleaseResource.cs:53  DownloadAllowed = remoteEpisode.DownloadAllowed
+   grep: 5 dopasowan, 5 linii, 5 plikow
+      ... (+5)
+   porownanie: wspolne 5, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C46 frontend: downloadAllowed czyta tylko InteractiveSearchResult (potwierdzenie przy !downloadAllowed)
+   ast-grep: 4 dopasowan, 4 linii, 2 plikow
+      fe/InteractiveSearch/InteractiveSearchResult.tsx:35  downloadAllowed
+      fe/InteractiveSearch/InteractiveSearchResult.tsx:63  downloadAllowed
+      fe/InteractiveSearch/InteractiveSearchResult.tsx:73  downloadAllowed
+      fe/InteractiveSearch/useReleases.ts:55  downloadAllowed
+   grep: 4 dopasowan, 4 linii, 2 plikow
+      ... (+4)
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C47 RedownloadFailedDownloadService: bramki (:35-51) i Push per sezon / reszta (:64-89)
+   ast-grep warunki if z return w Handle: 4 dopasowan, 4 linii, 1 plikow
+      Core/Download/RedownloadFailedDownloadService.cs:35  if (message.SkipRedownload)
+      Core/Download/RedownloadFailedDownloadService.cs:41  if (!_configService.AutoRedownloadFailed)
+      Core/Download/RedownloadFailedDownloadService.cs:47  if (message.ReleaseSource == ReleaseSourceType.InteractiveSearch && !_configService.AutoRedownloadFailedFromIn
+      Core/Download/RedownloadFailedDownloadService.cs:53  if (message.EpisodeIds.Count == 1)
+   ast-grep _commandQueueManager.Push: 3 dopasowan, 3 linii, 1 plikow
+      Core/Download/RedownloadFailedDownloadService.cs:57  _commandQueueManager.Push(new EpisodeSearchCommand(message.EpisodeIds))
+      Core/Download/RedownloadFailedDownloadService.cs:72  _commandQueueManager.Push(new SeasonSearchCommand
+      Core/Download/RedownloadFailedDownloadService.cs:88  _commandQueueManager.Push(new EpisodeSearchCommand(remainingEpisodeIds))
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 0
+   ast-grep new *SearchCommand: 3 dopasowan, 3 linii, 1 plikow
+      Core/Download/RedownloadFailedDownloadService.cs:57  new EpisodeSearchCommand(message.EpisodeIds)
+      Core/Download/RedownloadFailedDownloadService.cs:72  new SeasonSearchCommand
+      Core/Download/RedownloadFailedDownloadService.cs:88  new EpisodeSearchCommand(remainingEpisodeIds)
+====================================================================================================
+C48 ManualImportService.Execute: GroupBy (SeriesId, SeasonNumber) dla nieśledzonych (:605-616)
+   ast-grep GroupBy w Execute: 2 dopasowan, 2 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:605  untrackedImports.GroupBy(i => new { i.EpisodeFile.SeriesId, i.EpisodeFile.SeasonNumber })
+      Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:619  importedTrackedDownload.GroupBy(i => i.TrackedDownload.DownloadItem.DownloadId)
+   grep GroupBy w calym pliku: 2 dopasowan, 2 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:605  foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.EpisodeFile.SeriesId, i.EpisodeFi
+      Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs:619  foreach (var groupedTrackedDownload in importedTrackedDownload.GroupBy(i => i.TrackedDownload.DownloadItem.Dow
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C49 SeasonNumbersFormatterFixture (:10-26): przypadki testowe; pusta lista: 0
+   ast-grep atrybuty TestCase: 8 dopasowan, 8 linii, 1 plikow
+      ... (+8)
+   ast-grep puste tablice/listy: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+   kontrola pozytywna: wszystkie tablice new[] { ... }: 8 dopasowan, 8 linii, 1 plikow
+      ... (+8)
+====================================================================================================
+C50 MultiSeasonSpecificationFixture: 3 testy (:44, :52, :61)
+   ast-grep metody testowe: 3 dopasowan, 3 linii, 1 plikow
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:44  should_return_true_if_is_not_a_multi_season_release
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:52  should_return_false_if_is_a_multi_season_release
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:61  should_return_false_if_is_a_multi_season_release_in_interactive_search
+   grep public void (z Setup): 4 dopasowan, 4 linii, 1 plikow
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:21  public void Setup()
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:44  public void should_return_true_if_is_not_a_multi_season_release()
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:52  public void should_return_false_if_is_a_multi_season_release()
+      Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:61  public void should_return_false_if_is_a_multi_season_release_in_interactive_search()
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 1
+      tylko grep: Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:21  public void Setup()
+====================================================================================================
+C51 fixture migracji 237: 8 testow; jeden wiersz na test; "seasonNumbers": null: 0
+   ast-grep metody testowe: 8 dopasowan, 8 linii, 1 plikow
+      ... (+8)
+   ast-grep wywolania MigratePendingRelease w testach: 8 dopasowan, 8 linii, 1 plikow
+      ... (+8)
+   ast-grep .Row(...) (wstawienie wiersza): 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/Datastore/Migration/237_pending_releases_season_numbersFixture.cs:21  c.Insert.IntoTable("PendingReleases").Row(new
+   ast-grep literaly z \"seasonNumbers\":null: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+   kontrola pozytywna: ten sam wzorzec dla \"seasonNumber\":null (liczba pojedyncza): 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/Datastore/Migration/237_pending_releases_season_numbersFixture.cs:82  "{\"seriesTitle\":\"Series Title\",\"seasonNumber\":null,\"airDate\":\"2026-01-01\"}"
+====================================================================================================
+C52 SequenceEqual na SeasonNumbers: PendingReleaseService:286,300 (i inne)
+   ast-grep: 4 dopasowan, 4 linii, 3 plikow
+      Core/Download/Pending/PendingReleaseService.cs:286  c.ParsedEpisodeInfo.SeasonNumbers.SequenceEqual(targetItem.ParsedEpisodeInfo.SeasonNumbers)
+      Core/Download/Pending/PendingReleaseService.cs:300  c.ParsedEpisodeInfo.SeasonNumbers.SequenceEqual(targetItem.ParsedEpisodeInfo.SeasonNumbers)
+      Core/Extras/Others/OtherExtraService.cs:130  fileEpisodeInfo.SeasonNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.SeasonNumbers)
+      Core/Extras/Subtitles/SubtitleService.cs:143  fileEpisodeInfo.SeasonNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.SeasonNumbers)
+   grep: 4 dopasowan, 4 linii, 3 plikow
+      ... (+4)
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C53 statyczny parser w testach: MSPSFixture:27-28,34,48,84; AggregateEpisodesFixture:60-61; MultiSeasonImportFixture:76,216
+   ast-grep: 20 dopasowan, 20 linii, 3 plikow
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:41  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:42  Parser.Parser.ParseTitle("Series.Title.S01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:60  Parser.Parser.ParseTitle("Series.Title.S02E03")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:61  Parser.Parser.ParseTitle("Series.Title.S01-S03")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:80  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:81  Parser.Parser.ParseTitle("Series.Title.S01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:100  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:101  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:119  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:120  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:138  Parser.Parser.ParseTitle("Series.Title.S01E01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:139  Parser.Parser.ParseTitle("Series.Title.01")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:157  Parser.Parser.ParseTitle("S00E01")
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:76  Parser.Parser.ParseTitle(Title)
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:216  Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title)
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecificationFixture.cs:27  Parser.Parser.ParseTitle("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp")
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecificationFixture.cs:28  Parser.Parser.ParseTitle("Series.Title.S02E05.1080p.BluRay.x264-RlsGrp")
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecificationFixture.cs:34  Parser.Parser.ParseTitle(fileName)
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecificationFixture.cs:48  Parser.Parser.ParseTitle("Series.Title.S01.1080p.BluRay.x264-RlsGrp")
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecificationFixture.cs:84  Parser.Parser.ParseTitle("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp")
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs: 13 linii
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs: 2 linii
+      Core.Test/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecificationFixture.cs: 5 linii
+   grep: 20 dopasowan, 20 linii, 3 plikow
+      ... (+20)
+   porownanie: wspolne 20, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C54 AggregateEpisodesFixture.cs zawiera klase AugmentEpisodesFixture
+   ast-grep nazwy klas: 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:17  AugmentEpisodesFixture
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C55 prawdziwa baza: z 27 fixture z sekcji 2 tylko migracja 237 (MigrationTest<T>)
+   znalezione klasy: 27 z 27; brak: []; ImportFixture w 1 plikach
+   ast-grep klasy z bazowym DbTest/MigrationTest/IntegrationTest: 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/Datastore/Migration/237_pending_releases_season_numbersFixture.cs:14  [TestFixture]
+   grep: 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/Datastore/Migration/237_pending_releases_season_numbersFixture.cs:15  public class pending_releases_season_numbersFixture : MigrationTest<pending_releases_season_numbers>
+       Core.Test/Datastore/Migration/237_pending_releases_season_numbersFixture.cs
+====================================================================================================
+C56 persystencja ParsedEpisodeInfo: tylko PendingRelease jest encja bazy; jeden konwerter (TableMapping:205)
+   ast-grep wlasciwosci typu ParsedEpisodeInfo w Core: 7 dopasowan, 7 linii, 5 plikow
+      Core/CustomFormats/CustomFormatInput.cs:10  public ParsedEpisodeInfo EpisodeInfo { get; set; }
+      Core/Download/Pending/PendingRelease.cs:12  public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }
+      Core/Download/UntrackedDownloadCompletedEvent.cs:14  public ParsedEpisodeInfo ParsedEpisodeInfo { get; private set; }
+      Core/Parser/Model/LocalEpisode.cs:19  public ParsedEpisodeInfo FileEpisodeInfo { get; set; }
+      Core/Parser/Model/LocalEpisode.cs:20  public ParsedEpisodeInfo DownloadClientEpisodeInfo { get; set; }
+      Core/Parser/Model/LocalEpisode.cs:22  public ParsedEpisodeInfo FolderEpisodeInfo { get; set; }
+      Core/Parser/Model/RemoteEpisode.cs:15  public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }
+   klasy z taka wlasciwoscia: ['CustomFormatInput', 'LocalEpisode', 'PendingRelease', 'RemoteEpisode', 'UntrackedDownloadCompletedEvent']
+   encje Mapper.Entity<> w TableMapping: 42; wsrod nich klasy z ParsedEpisodeInfo: ['PendingRelease']
+   ast-grep new EmbeddedDocumentConverter<ParsedEpisodeInfo>: 1 dopasowan, 1 linii, 1 plikow
+      Core/Datastore/TableMapping.cs:205  new EmbeddedDocumentConverter<ParsedEpisodeInfo>(new QualityIntConverter(), new LanguageIntConverter())
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+   klasy z wlasciwoscia SeasonNumbers: ['ParsedEpisodeInfo', 'ParsedEpisodeInfoResource', 'ReleaseResource', 'SeasonType', 'SeasonTypeResource'] ; z nich encje bazy: []
+====================================================================================================
+C57 SQL w runtime nie czyta JSON-a ParsedEpisodeInfo (literaly z ta nazwa tylko w migracjach)
+   ast-grep literaly napisowe z 'ParsedEpisodeInfo': 14 dopasowan, 14 linii, 5 plikow
+      Core/Datastore/Migration/054_rename_profiles.cs:27  "ParsedEpisodeInfo"
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:26  "SELECT \"Id\", \"ParsedEpisodeInfo\" from \"PendingReleases\""
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:72  $"UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id"
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:26  "SELECT \"Id\", \"Title\", \"ParsedEpisodeInfo\" FROM \"PendingReleases\""
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:68  "UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id"
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:45  "No folder ParsedEpisodeInfo, skipping check"
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:51  "No file ParsedEpisodeInfo, skipping check"
+      Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:60  "No episode numbers in folder ParsedEpisodeInfo, skipping check"
+      Core/Parser/ParsingService.cs:557  "ParsedEpisodeInfo"
+      Core/Parser/ParsingService.cs:569  "ParsedEpisodeInfo"
+      Core/Parser/ParsingService.cs:581  "ParsedEpisodeInfo"
+      Core/Parser/ParsingService.cs:625  "ParsedEpisodeInfo"
+      Core/Parser/ParsingService.cs:642  "ParsedEpisodeInfo"
+      Core/Parser/ParsingService.cs:659  "ParsedEpisodeInfo"
+   grep: 11 dopasowan, 11 linii, 4 plikow
+      Core/Datastore/Migration/054_rename_profiles.cs:27  .WithColumn("ParsedEpisodeInfo").AsString()
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:26  var rows = conn.Query<ParsedEpisodeInfoData161>("SELECT \"Id\", \"ParsedEpisodeInfo\" from \"PendingReleases\"
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:72  var sql = $"UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id";
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:26  cmd.CommandText = "SELECT \"Id\", \"Title\", \"ParsedEpisodeInfo\" FROM \"PendingReleases\"";
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:68  var updateSql = "UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id"
+      Core/Parser/ParsingService.cs:557  .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
+      Core/Parser/ParsingService.cs:569  .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
+      Core/Parser/ParsingService.cs:581  .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
+      Core/Parser/ParsingService.cs:625  .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
+      Core/Parser/ParsingService.cs:642  .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
+      Core/Parser/ParsingService.cs:659  .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
+   porownanie: wspolne 11, tylko ast-grep 3, tylko grep 0
+      tylko ast-grep: Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:45  "No folder ParsedEpisodeInfo, skipping check"
+      tylko ast-grep: Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:51  "No file ParsedEpisodeInfo, skipping check"
+      tylko ast-grep: Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:60  "No episode numbers in folder ParsedEpisodeInfo, skipping check"
+   poza Datastore/Migration: ['Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:45', 'Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:51', 'Core/MediaFiles/EpisodeImport/Specifications/MatchesFolderSpecification.cs:60', 'Core/Parser/ParsingService.cs:557', 'Core/Parser/ParsingService.cs:569', 'Core/Parser/ParsingService.cs:581', 'Core/Parser/ParsingService.cs:625', 'Core/Parser/ParsingService.cs:642', 'Core/Parser/ParsingService.cs:659']
+     w tym SQL (SELECT/UPDATE/INSERT/DELETE/WHERE/json_extract): 4 dopasowan, 4 linii, 2 plikow
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:26  "SELECT \"Id\", \"ParsedEpisodeInfo\" from \"PendingReleases\""
+      Core/Datastore/Migration/161_remove_plex_hometheater.cs:72  $"UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id"
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:26  "SELECT \"Id\", \"Title\", \"ParsedEpisodeInfo\" FROM \"PendingReleases\""
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:68  "UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id"
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C58 frontend 'multiSeasonPack': 4 pliki TS (ReleaseType.ts:6, getReleaseTypeName.ts:14, ReleaseTypeFilterBuilderRowValue.tsx:33, SelectReleaseTypeModalContent.tsx:41); en.json:1548
+   ast-grep 'multiSeasonPack': 4 dopasowan, 4 linii, 4 plikow
+      fe/Components/Filter/Builder/ReleaseTypeFilterBuilderRowValue.tsx:33  multiSeasonPack
+      fe/InteractiveImport/ReleaseType/SelectReleaseTypeModalContent.tsx:41  multiSeasonPack
+      fe/Episode/getReleaseTypeName.ts:14  multiSeasonPack
+      fe/InteractiveImport/ReleaseType.ts:6  multiSeasonPack
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+   ast-grep translate('MultiSeasonPack'): 4 dopasowan, 4 linii, 4 plikow
+      fe/Components/Filter/Builder/ReleaseTypeFilterBuilderRowValue.tsx:35  MultiSeasonPack
+      fe/InteractiveImport/ReleaseType/SelectReleaseTypeModalContent.tsx:43  MultiSeasonPack
+      fe/Episode/getReleaseTypeName.ts:15  MultiSeasonPack
+      fe/InteractiveSearch/useReleases.ts:237  MultiSeasonPack
+   ast-grep (json) klucze en.json: 5 dopasowan, 5 linii, 1 plikow
+      Core/Localization/Core/en.json:1547  "MultiSeason": "Multi-Season"
+      Core/Localization/Core/en.json:1548  "MultiSeasonPack": "Multi-Season Pack"
+      Core/Localization/Core/en.json:2213  "SeasonListToken": "Seasons {seasonNumbers}"
+      Core/Localization/Core/en.json:2215  "SeasonNumberToken": "Season {seasonNumber}"
+      Core/Localization/Core/en.json:2229  "SeasonRangeToken": "Seasons {firstSeasonNumber}-{lastSeasonNumber}"
+   porownanie: wspolne 5, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C59 ReleaseType jako string: odczyt Enum.TryParse (GrabbedReleaseInfo:26 i ...); ToString w CustomScript:88,139,190
+   ast-grep Enum.TryParse(..., out ReleaseType): 4 dopasowan, 4 linii, 4 plikow
+      Core/Blocklisting/BlocklistService.cs:152  Enum.TryParse(message.Data.GetValueOrDefault("releaseType"), true, out ReleaseType releaseType)
+      Core/CustomFormats/CustomFormatCalculationService.cs:93  Enum.TryParse(history.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType)
+      Core/MediaFiles/EpisodeImport/ImportApprovedEpisodes.cs:102  Enum.TryParse(grabHistory?.Data.GetValueOrDefault("releaseType"), true, out ReleaseType releaseType)
+      Core/Parser/Model/GrabbedReleaseInfo.cs:26  Enum.TryParse(grabbedHistory.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType)
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+   ast-grep ReleaseType.ToString() w calym kodzie nietestowym: 9 dopasowan, 8 linii, 2 plikow
+      Core/History/HistoryService.cs:180  message.Episode.ParsedEpisodeInfo.ReleaseType.ToString()
+      Core/History/HistoryService.cs:233  message.ImportedEpisode.ReleaseType.ToString()
+      Core/History/HistoryService.cs:297  message.EpisodeFile.ReleaseType.ToString()
+      Core/History/HistoryService.cs:330  message.EpisodeFile.ReleaseType.ToString()
+      Core/History/HistoryService.cs:360  message.TrackedDownload?.RemoteEpisode?.ParsedEpisodeInfo?.ReleaseType.ToString()
+      Core/Notifications/CustomScript/CustomScript.cs:88  remoteEpisode.ParsedEpisodeInfo.ReleaseType.ToString()
+      Core/Notifications/CustomScript/CustomScript.cs:139  message.Release?.ReleaseType.ToString()
+      Core/Notifications/CustomScript/CustomScript.cs:190  message.Release.ReleaseType.ToString()
+   porownanie: wspolne 8, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C60 formatSeasonNumbers.ts: klucze tlumaczen (B10) i brak sortowania/deduplikacji (D7)
+   ast-grep klucze translate('...'): 3 dopasowan, 3 linii, 1 plikow
+      fe/Season/formatSeasonNumbers.ts:8  SeasonNumberToken
+      fe/Season/formatSeasonNumbers.ts:12  SeasonRangeToken
+      fe/Season/formatSeasonNumbers.ts:18  SeasonListToken
+   ast-grep sort/toSorted/filter/new Set/uniq: 0 dopasowan, 0 linii, 0 plikow
+   grep: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+   kontrola pozytywna: ta sama regula z 'join' w tym pliku: 1 dopasowan, 1 linii, 1 plikow
+      fe/Season/formatSeasonNumbers.ts:19  seasonNumbers.join(', ')
+   kontrola pozytywna: regula sort/Set w OverrideMatchModalContent.tsx: 2 dopasowan, 1 linii, 1 plikow
+      fe/InteractiveSearch/OverrideMatch/OverrideMatchModalContent.tsx:72  new Set(props.episodes.map((e) => e.seasonNumber))
+   backend: Distinct/Order w SeasonNumbersFormatter: 2 dopasowan, 1 linii, 1 plikow
+      Core/Parser/SeasonNumbersFormatter.cs:10  seasonNumbers.Distinct()
+====================================================================================================
+C61 formatSeasonNumbers: wywolania (kolejka, OverrideMatch, ReleaseSceneIndicator)
+   ast-grep: 3 dopasowan, 3 linii, 3 plikow
+      fe/Activity/Queue/EpisodeCellContent.tsx:25  formatSeasonNumbers(seasonNumbers)
+      fe/InteractiveSearch/OverrideMatch/OverrideMatchModalContent.tsx:253  formatSeasonNumbers(seasonNumbers)
+      fe/InteractiveSearch/ReleaseSceneIndicator.tsx:39  formatSeasonNumbers(seasonNumbers)
+   grep (z deklaracja): 4 dopasowan, 4 linii, 4 plikow
+      fe/Activity/Queue/EpisodeCellContent.tsx:25  return formatSeasonNumbers(seasonNumbers);
+      fe/InteractiveSearch/OverrideMatch/OverrideMatchModalContent.tsx:253  ? formatSeasonNumbers(seasonNumbers)
+      fe/InteractiveSearch/ReleaseSceneIndicator.tsx:39  return formatSeasonNumbers(seasonNumbers);
+      fe/Season/formatSeasonNumbers.ts:3  export default function formatSeasonNumbers(seasonNumbers: number[]) {
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 1
+      tylko grep: fe/Season/formatSeasonNumbers.ts:3  export default function formatSeasonNumbers(seasonNumbers: number[]) {
+====================================================================================================
+C62 SeasonNumbersFormatter: angielskie 'Season/Seasons' na sztywno (:14, :19, :22)
+   ast-grep: 3 dopasowan, 3 linii, 1 plikow
+      Core/Parser/SeasonNumbersFormatter.cs:14  $"Season {seasons[0].ToString(numberFormat)}"
+      Core/Parser/SeasonNumbersFormatter.cs:19  $"Seasons {seasons.First().ToString(numberFormat)}-{seasons.Last().ToString(numberFormat)}"
+      Core/Parser/SeasonNumbersFormatter.cs:22  $"Seasons {string.Join(", ", seasons.Select(s => s.ToString(numberFormat)))}"
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C63 ReleaseTypeSpecification porownuje rownoscia (:35)
+   ast-grep wszystkie wyrazenia binarne: 1 dopasowan, 1 linii, 1 plikow
+      Core/CustomFormats/Specifications/ReleaseTypeSpecification.cs:35  input.ReleaseType == (ReleaseType)Value
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C64 domyslnie AutoRedownloadFailedFromInteractiveSearch = true (ConfigService:155)
+   ast-grep: 2 dopasowan, 2 linii, 1 plikow
+      Core/Configuration/ConfigService.cs:148  GetValueBoolean("AutoRedownloadFailed", true)
+      Core/Configuration/ConfigService.cs:155  GetValueBoolean("AutoRedownloadFailedFromInteractiveSearch", true)
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C65 U2: synchroniczne handlery EpisodeImportedEvent i ich EventHandleOrder
+   ast-grep IHandle<EpisodeImportedEvent> w base_list: 8 dopasowan, 8 linii, 8 plikow
+      Core/Download/History/DownloadHistoryService.cs:21  IHandle<EpisodeImportedEvent>
+      Core/Download/TrackedDownloads/DownloadMonitoringService.cs:18  IHandle<EpisodeImportedEvent>
+      Core/History/HistoryService.cs:35  IHandle<EpisodeImportedEvent>
+      Core/Notifications/NotificationService.cs:22  IHandle<EpisodeImportedEvent>
+      Api.V3/Episodes/EpisodeControllerWithSignalR.cs:19  IHandle<EpisodeImportedEvent>
+      Api.V3/Series/SeriesController.cs:30  IHandle<EpisodeImportedEvent>
+      Api.V5/Episodes/EpisodeControllerWithSignalR.cs:18  IHandle<EpisodeImportedEvent>
+      Api.V5/Series/SeriesController.cs:30  IHandle<EpisodeImportedEvent>
+   porownanie: wspolne 8, tylko ast-grep 0, tylko grep 0
+   ast-grep IHandleAsync<EpisodeImportedEvent>: 0 dopasowan, 0 linii, 0 plikow
+   ast-grep [EventHandleOrder] na Handle(EpisodeImportedEvent): 0 dopasowan, 0 linii, 0 plikow
+   kontrola pozytywna: wszystkie [EventHandleOrder] w kodzie: 3 dopasowan, 3 linii, 3 plikow
+      Core/Download/RedownloadFailedDownloadService.cs:32  EventHandleOrder(EventHandleOrder.Last)
+      Core/MediaFiles/MediaFileDeletionService.cs:215  EventHandleOrder(EventHandleOrder.Last)
+      Core/Tv/SeriesService.cs:398  EventHandleOrder(EventHandleOrder.Last)
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C66 specyfikacje wstrzykiwane tylko jako IEnumerable<> (ImportDecisionMaker:35, DownloadDecisionMaker:33)
+   ast-grep IEnumerable<I*DecisionEngineSpecification>: 4 dopasowan, 4 linii, 2 plikow
+      Core/DecisionEngine/DownloadDecisionMaker.cs:26  IEnumerable<IDownloadDecisionEngineSpecification>
+      Core/DecisionEngine/DownloadDecisionMaker.cs:33  IEnumerable<IDownloadDecisionEngineSpecification>
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:26  IEnumerable<IImportDecisionEngineSpecification>
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:35  IEnumerable<IImportDecisionEngineSpecification>
+   porownanie: wspolne 4, tylko ast-grep 0, tylko grep 0
+   ast-grep pozostale uzycia nazw interfejsow (poza base_list i IEnumerable<>): 4 dopasowan, 4 linii, 4 plikow
+      Core/DecisionEngine/DownloadDecisionMaker.cs:222  IDownloadDecisionEngineSpecification
+      Core/DecisionEngine/Specifications/IDownloadDecisionEngineSpecification.cs:5  IDownloadDecisionEngineSpecification
+      Core/MediaFiles/EpisodeImport/IImportDecisionEngineSpecification.cs:6  IImportDecisionEngineSpecification
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:185  IImportDecisionEngineSpecification
+====================================================================================================
+C67 Parser.cs: jedna petla po ReportTitleRegex (:787); regexy 'Multi-season pack' (:96 anime, :220)
+   ast-grep identyfikator ReportTitleRegex: 2 dopasowan, 2 linii, 1 plikow
+      Core/Parser/Parser.cs:21  ReportTitleRegex
+      Core/Parser/Parser.cs:787  ReportTitleRegex
+   ast-grep foreach ... in ReportTitleRegex: 1 dopasowan, 1 linii, 1 plikow
+      Core/Parser/Parser.cs:787  foreach (var regex in ReportTitleRegex)
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+   ast-grep komentarze 'Multi-season pack': 2 dopasowan, 2 linii, 1 plikow
+      Core/Parser/Parser.cs:96  // Anime - [SubGroup] Multi-season pack
+      Core/Parser/Parser.cs:220  // Multi-season pack
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C68 MaxFolderDepth = 3 (:13) uzyte raz (:84); AggregateEpisodes pomija info z FullSeason (:38, :44)
+   ast-grep MaxFolderDepth: 2 dopasowan, 2 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:13  MaxFolderDepth
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:84  MaxFolderDepth
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+   ast-grep !x.FullSeason: 2 dopasowan, 2 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodes.cs:38  !downloadClientEpisodeInfo.FullSeason
+      Core/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodes.cs:44  !folderEpisodeInfo.FullSeason
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C69 tekst 'multi-season pack' (asercja MultiSeasonImportFixture:209) w odrzuceniu tylko w MSPS:41
+   ast-grep literaly (wielkosc liter jak w asercji): 3 dopasowan, 3 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:39  "File in multi-season pack has no season number of its own, unable to tell which season it belongs to"
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:41  "Unable to determine season of file in multi-season pack. Review file name or manually import"
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:51  "File in multi-season pack is in a season {0} folder, but its absolute episode number maps to a different seas
+   porownanie: wspolne 3, tylko ast-grep 0, tylko grep 0
+     w tym argument Reject(...): 1 dopasowan, 1 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/Specifications/MultiSeasonPackSpecification.cs:41  "Unable to determine season of file in multi-season pack. Review file name or manually import"
+   test: Contains("multi-season pack"): 1 dopasowan, 1 linii, 1 plikow
+      Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:209  "multi-season pack"
+====================================================================================================
+C70 InvalidSeasonOrEpisode: jedyny producent ImportDecisionMaker (:126-139); RejectedImportService po Count == 1
+   ast-grep ImportRejectionReason.InvalidSeasonOrEpisode: 1 dopasowan, 1 linii, 1 plikow
+      Core/MediaFiles/EpisodeImport/ImportDecisionMaker.cs:138  ImportRejectionReason.InvalidSeasonOrEpisode
+   porownanie: wspolne 1, tylko ast-grep 0, tylko grep 0
+   ast-grep _rejectedImportService.Process: 2 dopasowan, 2 linii, 1 plikow
+      Core/Download/CompletedDownloadService.cs:191  _rejectedImportService.Process(trackedDownload, firstResult)
+      Core/Download/CompletedDownloadService.cs:319  _rejectedImportService.Process(trackedDownload, importResult)
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+     w tym pod if (... Count == 1): 1 dopasowan, 1 linii, 1 plikow
+      Core/Download/CompletedDownloadService.cs:191  _rejectedImportService.Process(trackedDownload, firstResult)
+====================================================================================================
+C71 historia: wiersz Grabbed na odcinek z ReleaseType (HistoryService:146, :180); v3 kolejka: wiersz na odcinek
+   ast-grep foreach w Handle(EpisodeGrabbedEvent): 1 dopasowan, 1 linii, 1 plikow
+      Core/History/HistoryService.cs:146  foreach (var episode in message.Episode.Episodes)
+   ast-grep Data.Add("ReleaseType", ...) wewnatrz tego foreach: 1 dopasowan, 1 linii, 1 plikow
+      Core/History/HistoryService.cs:180  history.Data.Add("ReleaseType", message.Episode.ParsedEpisodeInfo.ReleaseType.ToString())
+   ast-grep yield w foreach w MapQueue (v3): 2 dopasowan, 2 linii, 1 plikow
+      Core/Queue/ObsoleteQueueService.cs:52  yield return MapQueueItem(trackedDownload, episode);
+      Core/Queue/ObsoleteQueueService.cs:57  yield return MapQueueItem(trackedDownload, null);
+====================================================================================================
+C72 frontend: kompletnosc listy plikow funkcji (seasonNumbers, isMultiSeason, multiSeason*, formatSeasonNumbers, queue seasons)
+   porownanie: wspolne 89, tylko ast-grep 0, tylko grep 0
+   pliki (bez Series/, AddSeries/, SeasonTypeSelectInput): 23
+      NEW Activity/Queue/Details/QueueDetailsProvider.tsx: 1 linii  [120]
+          Activity/Queue/EpisodeCellContent.tsx: 6 linii  [4, 10, 17, 24, 25]
+          Activity/Queue/EpisodeTitleCellContent.tsx: 3 linii  [12, 18, 50]
+          Activity/Queue/QueueRow.tsx: 6 linii  [64, 101, 232, 244]
+          Components/Filter/Builder/ReleaseTypeFilterBuilderRowValue.tsx: 2 linii  [33, 35]
+          Episode/getReleaseTypeName.ts: 2 linii  [14, 15]
+      NEW InteractiveImport/Episode/SelectEpisodeModal.tsx: 4 linii  [11, 24, 37]
+          InteractiveImport/Episode/SelectEpisodeModalContent.tsx: 18 linii  [55, 65, 67, 71, 76, 77, 79, 88, 100, 102, 196, 199, 244, 285]
+      NEW InteractiveImport/Interactive/InteractiveImportModalContent.tsx: 1 linii  [1019]
+      NEW InteractiveImport/Interactive/InteractiveImportRow.tsx: 1 linii  [584]
+          InteractiveImport/ReleaseType.ts: 1 linii  [6]
+          InteractiveImport/ReleaseType/SelectReleaseTypeModalContent.tsx: 2 linii  [41, 43]
+      NEW InteractiveImport/Season/SelectSeasonModal.tsx: 1 linii  [11]
+          InteractiveImport/Season/SelectSeasonModalContent.tsx: 1 linii  [18]
+      NEW InteractiveSearch/InteractiveSearchCard.tsx: 3 linii  [59, 98, 101]
+      NEW InteractiveSearch/InteractiveSearchReleaseRow.tsx: 3 linii  [46, 86, 89]
+          InteractiveSearch/OverrideMatch/OverrideMatchModalContent.tsx: 10 linii  [23, 71, 252, 253, 254, 268, 349, 359]
+          InteractiveSearch/ReleaseSceneIndicator.tsx: 13 linii  [9, 14, 20, 25, 38, 39, 42, 43, 51, 69, 86, 107]
+          InteractiveSearch/useReleases.ts: 5 linii  [67, 236, 237, 262, 264]
+          Parse/ParseModel.ts: 2 linii  [20, 27]
+          Parse/ParseResult.tsx: 8 linii  [32, 37, 86, 91, 92, 93, 96, 138]
+          Season/formatSeasonNumbers.ts: 9 linii  [3, 4, 5, 7, 11, 19]
+          typings/Queue.ts: 1 linii  [54]
+   w raporcie, ale bez trafien: ['InteractiveSearch/InteractiveSearchResult.tsx']
+====================================================================================================
+C73 D3: 'S01 S03 S04' -> [1,3,4] (:121), 'S01 S04' -> [1..4] (:122)
+   ast-grep: 2 dopasowan, 2 linii, 1 plikow
+      Core.Test/ParserTests/SeasonParserFixture.cs:121  TestCase("Series Title S01 S03 S04", "Series Title", new[] { 1, 3, 4 })
+      Core.Test/ParserTests/SeasonParserFixture.cs:122  TestCase("Series Title S01 S04", "Series Title", new[] { 1, 2, 3, 4 })
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C74 I7: migracja 237 sprawdza tylko == null (:41), bez JTokenType.Null
+   ast-grep x[...] == null: 1 dopasowan, 1 linii, 1 plikow
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:41  parsedEpisodeInfo["seasonNumbers"] == null
+   ast-grep JTokenType.Null: 0 dopasowan, 0 linii, 0 plikow
+   porownanie: wspolne 0, tylko ast-grep 0, tylko grep 0
+   kontrola pozytywna: dowolne JTokenType.*: 1 dopasowan, 1 linii, 1 plikow
+      Core/Datastore/Migration/237_pending_releases_season_numbers.cs:51  JTokenType.Integer
+====================================================================================================
+C75 cache RemoteEpisode na 30 min (V5 ReleaseController:282, V3 analogicznie)
+   ast-grep: 2 dopasowan, 2 linii, 2 plikow
+      Api.V3/Indexers/ReleaseController.cs:245  _remoteEpisodeCache.Set(GetCacheKey(resource), decision.RemoteEpisode, TimeSpan.FromMinutes(30))
+      Api.V5/Release/ReleaseController.cs:282  _remoteEpisodeCache.Set(GetCacheKey(release), downloadDecision.RemoteEpisode, TimeSpan.FromMinutes(30))
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C76 frontend wola /api/v5 (fetchJson.ts:37); inne korzenie API: 0
+   ast-grep literaly z /api/vN: 3 dopasowan, 2 linii, 2 plikow
+      fe/Settings/useProviderOptions.ts:77  /api/v3/
+      fe/Utilities/Fetch/fetchJson.ts:37  /api/v5
+   porownanie: wspolne 2, tylko ast-grep 0, tylko grep 0
+====================================================================================================
+C77 kotwice testow z tabeli sekcji 2: kazda cytowana linia to nazwa metody testowej
+   OK  Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs:380  should_find_scene_mapping_for_each_season_of_series  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs:399  should_ignore_scene_mappings_for_other_series_when_finding_mapping_for_each_season  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DataAugmentation/Scene/SceneMappingServiceFixture.cs:415  should_not_throw_if_multiple_series_share_title_when_finding_mapping_for_each_season  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/MediaFiles/EpisodeImport/Manual/ManualImportServiceFixture.cs:62  should_drop_multi_season_rejection_when_episodes_were_picked  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/MediaFiles/EpisodeImport/Manual/ManualImportServiceFixture.cs:70  should_keep_other_rejections_when_episodes_were_picked  (grep public void/async Task w tej linii: tak)
+   OK  src/NzbDrone.Api.Test/v5/Queue/QueueResourceFixture.cs:13  should_group_episodes_by_season  (grep public void/async Task w tej linii: tak)
+   OK  src/NzbDrone.Api.Test/v5/Queue/QueueResourceFixture.cs:35  should_return_empty_seasons_when_queue_item_has_no_episodes  (grep public void/async Task w tej linii: tak)
+   OK  src/NzbDrone.Api.Test/v3/Parse/ParsedEpisodeInfoResourceFixture.cs:12  should_return_first_season_as_season_number  (grep public void/async Task w tej linii: tak)
+   OK  src/NzbDrone.Api.Test/v3/Parse/ParsedEpisodeInfoResourceFixture.cs:22  should_return_negative_season_number_when_there_are_no_seasons  (grep public void/async Task w tej linii: tak)
+   NIE Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs:131  -  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/IndexerTests/HDBitsTests/HDBitsRequestGeneratorFixture.cs:61  should_search_each_season_of_a_multi_season_search  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:342  should_not_mark_multi_season_download_as_imported_if_only_first_season_was_imported  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/Download/CompletedDownloadServiceTests/ImportFixture.cs:356  should_mark_multi_season_download_as_imported_if_all_seasons_were_imported  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/MediaFiles/DownloadedEpisodesImportServiceFixture.cs:509  should_import_all_video_files_if_download_is_multi_season  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/MediaFiles/EpisodeImport/Aggregation/Aggregators/AggregateEpisodesFixture.cs:58  should_use_file_for_multi_season_folder_and_download_client_item  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/Datastore/Converters/EmbeddedDocumentConverterFixture.cs:31  should_round_trip_season_numbers_for_a_multi_season_pack  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DecisionEngineTests/Search/SingleEpisodeSearchMatchSpecificationTests/StandardEpisodeSearch.cs:86  should_reject_as_full_season_if_searched_season_is_within_multi_season_pack_range  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DecisionEngineTests/Search/SingleEpisodeSearchMatchSpecificationTests/StandardEpisodeSearch.cs:100  should_reject_as_wrong_season_if_searched_season_is_outside_multi_season_pack_range  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/Download/RedownloadFailedDownloadServiceFixture.cs:108  should_search_for_episodes_if_download_contained_part_of_a_season  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/Download/RedownloadFailedDownloadServiceFixture.cs:121  should_search_for_each_season_if_download_contained_multiple_entire_seasons  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/Download/RedownloadFailedDownloadServiceFixture.cs:132  should_search_for_episodes_of_partial_seasons_in_multi_season_download  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:44  should_return_true_if_is_not_a_multi_season_release  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:52  should_return_false_if_is_a_multi_season_release  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DecisionEngineTests/MultiSeasonSpecificationFixture.cs:61  should_return_false_if_is_a_multi_season_release_in_interactive_search  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/DecisionEngineTests/Search/SeasonMatchSpecificationTests/SeasonMatchSpecificationFixture.cs:31  should_return_true_if_season_matches  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs:171  should_import_every_season_of_a_completed_multi_season_download  (grep public void/async Task w tej linii: tak)
+   OK  Core.Test/NotificationTests/NotificationServiceFixture.cs:73  should_show_season_range_when_grabbing_multi_season_pack  (grep public void/async Task w tej linii: tak)
+   kotwice zgodne: 26, niezgodne: 1
+====================================================================================================
+C78 zdrowie parsowania: pliki z wezlami ERROR (tam reguly ast-grep moga po cichu nic nie znalezc)
+   C# (src): 3 plikow z ERROR
+      src/NzbDrone.Common/Extensions/DnsEndPointExtensions.cs: 2 wezlow ERROR, pierwszy w linii 8
+      Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs: 38 wezlow ERROR, pierwszy w linii 75
+      Core/Datastore/Migration/225_mediainfo_multiple_streams.cs: 11 wezlow ERROR, pierwszy w linii 1
+   TS/TSX (frontend/src): 0 plikow z ERROR
+   przyczyna w BroadcastheNetRequestGeneratorFixture (pierwszy ERROR za ta linia):
+   grep interpolowany verbatim z "" ($@"""...): 3 dopasowan, 3 linii, 1 plikow
+      Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs:72  QueriedNames(results, 0).First().Should().Contain($@"""Name"":""{expected}""");
+      Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs:84  QueriedNames(results, 0).First().Should().Contain($@"""Name"":""{expected}""");
+      Core.Test/IndexerTests/BroadcastheNetTests/BroadcastheNetRequestGeneratorFixture.cs:171  QueriedNames(results, 0)[0].Should().Contain($@"""Name"":""{expected}""");
