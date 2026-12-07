@@ -16,21 +16,16 @@ function TheTvdb() {
         src={`${window.Sonarr.urlBase}/Content/Images/thetvdb-${theme}.png`}
       />
 
-      <div className={styles.info}>
-        <SectionHeading
-          title={translate('TheTvdb')}
-          description={
-            <InlineMarkdown
-              data={translate(
-                'SeriesAndEpisodeInformationIsProvidedByTheTVDB',
-                {
-                  url: 'https://www.thetvdb.com/subscribe',
-                }
-              )}
-            />
-          }
-        />
-      </div>
+      <SectionHeading
+        title={translate('TheTvdb')}
+        description={
+          <InlineMarkdown
+            data={translate('SeriesAndEpisodeInformationIsProvidedByTheTVDB', {
+              url: 'https://www.thetvdb.com/subscribe',
+            })}
+          />
+        }
+      />
     </div>
   );
 }
