@@ -636,9 +636,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                     .Where(c => c.Result == ImportResultType.Imported)
                     .ToList();
 
-                var allEpisodesImported = importedResults
-                                                                .SelectMany(c => c.ImportDecision.LocalEpisode.Episodes).Count() >=
-                                                                    Math.Max(1, trackedDownload.RemoteEpisode?.Episodes?.Count ?? 1);
+                var allEpisodesImported = DownloadImportCompletion.AllEpisodesImported(importedResults, trackedDownload.RemoteEpisode?.Episodes?.Count ?? 1);
 
                 if (allEpisodesImported)
                 {
