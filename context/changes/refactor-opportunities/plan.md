@@ -479,27 +479,27 @@ Klienci generujący kod z `openapi.json` v5 zobaczą nową nazwę typu (`ParsedT
 
 #### Automated
 
-- [x] 3.1 Release baseline is green before any change, with test counts recorded
-- [x] 3.2 Build passes: `./local-build/build.ps1 -c Release`
-- [x] 3.3 Manual import completion tests pass (6 tests)
-- [x] 3.4 Production code untouched in this phase
+- [x] 3.1 Release baseline is green before any change, with test counts recorded — a5aee17f35
+- [x] 3.2 Build passes: `./local-build/build.ps1 -c Release` — a5aee17f35
+- [x] 3.3 Manual import completion tests pass (6 tests) — a5aee17f35
+- [x] 3.4 Production code untouched in this phase — a5aee17f35
 
 #### Manual
 
-- [x] 3.5 Each new test's expected state matches the current `ManualImportService.cs:639-650` logic
+- [x] 3.5 Each new test's expected state matches the current `ManualImportService.cs:639-650` logic — a5aee17f35
 
 ### Phase 4: K11, predykat `DownloadImportCompletion` i użycie w `CompletedDownloadService`
 
 #### Automated
 
-- [ ] 4.1 Build passes: `./local-build/build.ps1 -c Release`
-- [ ] 4.2 Predicate and automatic import tests pass
-- [ ] 4.3 Inline rule removed from automatic import
-- [ ] 4.4 Existing automatic import tests unchanged
+- [x] 4.1 Build passes: `./local-build/build.ps1 -c Release`
+- [x] 4.2 Predicate and automatic import tests pass
+- [x] 4.3 Inline rule removed from automatic import
+- [x] 4.4 Existing automatic import tests unchanged
 
 #### Manual
 
-- [ ] 4.5 Diff of `CompletedDownloadService.cs` touches only lines 227-230
+- [x] 4.5 Diff of `CompletedDownloadService.cs` touches only lines 227-230
 
 ### Phase 5: K11, użycie predykatu w `ManualImportService`
 
