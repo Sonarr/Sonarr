@@ -21,7 +21,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public override int PageSize => 250;
         public override TimeSpan RateLimit => TimeSpan.FromSeconds(5);
 
-        public const string OAuthUrl = "https://trakt.tv/oauth/authorize";
+        public const string OAuthUrl = "https://auth.trakt.tv/oauth/authorize";
         public const string RedirectUri = "https://auth.servarr.com/v1/trakt_sonarr/auth";
         public const string RenewUri = "https://auth.servarr.com/v1/trakt_sonarr/renew";
         public const string ClientId = "d44ba57cab40c31eb3f797dcfccd203500796539125b333883ec1d94aa62ed4c";
