@@ -453,13 +453,13 @@ Klienci generujący kod z `openapi.json` v5 zobaczą nową nazwę typu (`ParsedT
 
 #### Automated
 
-- [ ] 1.1 Build passes: `./local-build/build.ps1`
-- [ ] 1.2 v5 API tests pass, including both new cases
-- [ ] 1.3 Production code untouched in this phase
+- [x] 1.1 Build passes: `./local-build/build.ps1`
+- [x] 1.2 v5 API tests pass, including both new cases
+- [x] 1.3 Production code untouched in this phase
 
 #### Manual
 
-- [ ] 1.4 Pinned `parsedEpisodeInfo` literals list only properties of `ParsedEpisodeInfo.cs`, in declaration order, with `null` fields omitted
+- [x] 1.4 Pinned `parsedEpisodeInfo` literals list only properties of `ParsedEpisodeInfo.cs`, in declaration order, with `null` fields omitted
 
 ### Phase 2: K6, zasób `ParsedTitleInfoResource` i przełączenie
 
