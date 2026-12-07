@@ -28,11 +28,11 @@ function SeriesDeleteList({
   return (
     <>
       <ul>
-        {series.map(({ title, path, statistics = {} }) => {
+        {series.map(({ id, title, path, statistics = {} }) => {
           const { episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
 
           return (
-            <li key={title}>
+            <li key={id}>
               <span>{title}</span>
 
               {showFileDetails ? (
