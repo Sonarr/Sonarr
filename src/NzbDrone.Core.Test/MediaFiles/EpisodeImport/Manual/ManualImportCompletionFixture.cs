@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
                   .Callback<DownloadCompletedEvent>(e => _completedEvents.Add(e));
         }
 
-        private void GivenTrackedDownload(string downloadId)
+        private TrackedDownload GivenTrackedDownload(string downloadId, int? remoteEpisodeCount)
         {
             var downloadItem = new DownloadClientItem
             {
@@ -79,21 +79,26 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             {
                 DownloadItem = downloadItem,
                 ImportItem = downloadItem,
-                RemoteEpisode = new RemoteEpisode { Episodes = new List<Episode> { new Episode() } }
+                State = TrackedDownloadState.Downloading,
+                RemoteEpisode = remoteEpisodeCount.HasValue
+                    ? new RemoteEpisode { Episodes = Enumerable.Range(0, remoteEpisodeCount.Value).Select(_ => new Episode()).ToList() }
+                    : null
             };
 
             Mocker.GetMock<ITrackedDownloadService>()
                   .Setup(s => s.Find(downloadId))
                   .Returns(trackedDownload);
+
+            return trackedDownload;
         }
 
-        private ManualImportFile GivenFile(int seriesId, string downloadId)
+        private ManualImportFile GivenFile(int seriesId, string downloadId, params int[] episodeIds)
         {
             return new ManualImportFile
             {
                 Path = @"C:\Test\Downloads\".AsOsAgnostic() + downloadId + "/Series.S01E01.720p.HDTV-Sonarr.mkv",
                 SeriesId = seriesId,
-                EpisodeIds = new List<int> { seriesId },
+                EpisodeIds = episodeIds.ToList(),
                 Quality = new QualityModel(Quality.HDTV720p),
                 DownloadId = downloadId
             };
@@ -102,15 +107,15 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
         [Test]
         public void should_publish_download_completed_with_the_series_each_download_was_imported_into()
         {
-            GivenTrackedDownload("download1");
-            GivenTrackedDownload("download2");
+            GivenTrackedDownload("download1", 1);
+            GivenTrackedDownload("download2", 1);
 
             Subject.Execute(new ManualImportCommand
             {
                 Files = new List<ManualImportFile>
                 {
-                    GivenFile(1, "download1"),
-                    GivenFile(2, "download2")
+                    GivenFile(1, "download1", 1),
+                    GivenFile(2, "download2", 2)
                 },
                 ImportMode = ImportMode.Auto
             });
@@ -118,6 +123,107 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             _completedEvents.Should().HaveCount(2);
             _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download1").Series.Id.Should().Be(1);
             _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download2").Series.Id.Should().Be(2);
+        }
+
+        [Test]
+        public void should_not_publish_download_completed_when_fewer_episodes_were_imported_than_the_download_contains()
+        {
+            var trackedDownload = GivenTrackedDownload("download1", 2);
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile(1, "download1", 1)
+                },
+                ImportMode = ImportMode.Auto
+            });
+
+            _completedEvents.Should().BeEmpty();
+            trackedDownload.State.Should().Be(TrackedDownloadState.Downloading);
+        }
+
+        [Test]
+        public void should_publish_download_completed_once_when_files_of_the_same_download_together_cover_all_episodes()
+        {
+            var trackedDownload = GivenTrackedDownload("download1", 2);
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile(1, "download1", 1),
+                    GivenFile(1, "download1", 2)
+                },
+                ImportMode = ImportMode.Auto
+            });
+
+            _completedEvents.Should().HaveCount(1);
+            _completedEvents.Single().Episodes.Select(e => e.Id).Should().BeEquivalentTo(new[] { 1, 2 });
+            trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
+        }
+
+        [Test]
+        public void should_not_publish_download_completed_across_separate_imports_because_history_is_not_counted()
+        {
+            var trackedDownload = GivenTrackedDownload("download1", 2);
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile(1, "download1", 1)
+                },
+                ImportMode = ImportMode.Auto
+            });
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile(1, "download1", 2)
+                },
+                ImportMode = ImportMode.Auto
+            });
+
+            _completedEvents.Should().BeEmpty();
+            trackedDownload.State.Should().NotBe(TrackedDownloadState.Imported);
+        }
+
+        [Test]
+        public void should_publish_download_completed_for_a_single_file_when_the_download_has_no_remote_episode()
+        {
+            var trackedDownload = GivenTrackedDownload("download1", null);
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile(1, "download1", 1)
+                },
+                ImportMode = ImportMode.Auto
+            });
+
+            _completedEvents.Should().HaveCount(1);
+            trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
+        }
+
+        [Test]
+        public void should_publish_download_completed_when_one_multi_episode_file_covers_all_episodes()
+        {
+            var trackedDownload = GivenTrackedDownload("download1", 2);
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile(1, "download1", 1, 2)
+                },
+                ImportMode = ImportMode.Auto
+            });
+
+            _completedEvents.Should().HaveCount(1);
+            trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
         }
     }
 }

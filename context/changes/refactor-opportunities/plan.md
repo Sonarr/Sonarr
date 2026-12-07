@@ -465,10 +465,10 @@ Klienci generujący kod z `openapi.json` v5 zobaczą nową nazwę typu (`ParsedT
 
 #### Automated
 
-- [x] 2.1 Build passes: `./local-build/build.ps1`
-- [x] 2.2 v5 API tests pass, including the unchanged Phase 1 cases
-- [x] 2.3 Phase 1 test file unchanged
-- [x] 2.4 No API v5 property of domain type `ParsedEpisodeInfo`
+- [x] 2.1 Build passes: `./local-build/build.ps1` — 0bb2dc8bbd
+- [x] 2.2 v5 API tests pass, including the unchanged Phase 1 cases — 0bb2dc8bbd
+- [x] 2.3 Phase 1 test file unchanged — 0bb2dc8bbd
+- [x] 2.4 No API v5 property of domain type `ParsedEpisodeInfo` — 0bb2dc8bbd
 
 #### Manual
 
@@ -479,14 +479,14 @@ Klienci generujący kod z `openapi.json` v5 zobaczą nową nazwę typu (`ParsedT
 
 #### Automated
 
-- [ ] 3.1 Release baseline is green before any change, with test counts recorded
-- [ ] 3.2 Build passes: `./local-build/build.ps1 -c Release`
-- [ ] 3.3 Manual import completion tests pass (6 tests)
-- [ ] 3.4 Production code untouched in this phase
+- [x] 3.1 Release baseline is green before any change, with test counts recorded
+- [x] 3.2 Build passes: `./local-build/build.ps1 -c Release`
+- [x] 3.3 Manual import completion tests pass (6 tests)
+- [x] 3.4 Production code untouched in this phase
 
 #### Manual
 
-- [ ] 3.5 Each new test's expected state matches the current `ManualImportService.cs:639-650` logic
+- [x] 3.5 Each new test's expected state matches the current `ManualImportService.cs:639-650` logic
 
 ### Phase 4: K11, predykat `DownloadImportCompletion` i użycie w `CompletedDownloadService`
 
