@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Tv
         Series FindByTvdbId(int tvdbId);
         List<Series> FindByTvRageId(int tvRageId);
         List<Series> FindByImdbId(string imdbId);
+        List<Series> FindByTmdbId(int tmdbId);
         Series FindByPath(string path);
         List<Series> FindByIds(List<int> ids);
         List<Series> FindByStatus(SeriesStatusType status);
@@ -80,6 +81,11 @@ namespace NzbDrone.Core.Tv
         public List<Series> FindByImdbId(string imdbId)
         {
             return Query(s => s.ImdbId == imdbId).ToList();
+        }
+
+        public List<Series> FindByTmdbId(int tmdbId)
+        {
+            return Query(s => s.TmdbId == tmdbId).ToList();
         }
 
         public Series FindByPath(string path)

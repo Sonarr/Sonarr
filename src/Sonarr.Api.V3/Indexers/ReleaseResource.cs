@@ -50,6 +50,7 @@ namespace Sonarr.Api.V3.Indexers
         public int TvdbId { get; set; }
         public int TvRageId { get; set; }
         public string ImdbId { get; set; }
+        public int TmdbId { get; set; }
         public IEnumerable<string> Rejections { get; set; }
         public DateTime PublishDate { get; set; }
         public string CommentUrl { get; set; }
@@ -139,6 +140,7 @@ namespace Sonarr.Api.V3.Indexers
                 TvdbId = releaseInfo.TvdbId,
                 TvRageId = releaseInfo.TvRageId,
                 ImdbId = releaseInfo.ImdbId,
+                TmdbId = releaseInfo.TmdbId,
                 Rejections = model.Rejections.Select(r => r.Message).ToList(),
                 PublishDate = releaseInfo.PublishDate,
                 CommentUrl = releaseInfo.CommentUrl,
@@ -198,6 +200,7 @@ namespace Sonarr.Api.V3.Indexers
             model.TvdbId = resource.TvdbId;
             model.TvRageId = resource.TvRageId;
             model.ImdbId = resource.ImdbId;
+            model.TmdbId = resource.TmdbId;
             model.PublishDate = resource.PublishDate.ToUniversalTime();
 
             return model;

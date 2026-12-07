@@ -91,6 +91,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             releaseInfo.TvdbId = GetTvdbId(item);
             releaseInfo.TvRageId = GetTvRageId(item);
             releaseInfo.ImdbId = GetImdbId(item);
+            releaseInfo.TmdbId = GetTmdbId(item);
             releaseInfo.IndexerFlags = GetFlags(item);
 
             return releaseInfo;
@@ -194,6 +195,18 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
 
             return null;
+        }
+
+        protected virtual int GetTmdbId(XElement item)
+        {
+            var tmdbIdString = TryGetNewznabAttribute(item, "tmdbid");
+
+            if (!tmdbIdString.IsNullOrWhiteSpace() && int.TryParse(tmdbIdString, out var tmdbId))
+            {
+                return tmdbId;
+            }
+
+            return 0;
         }
 
         protected IndexerFlags GetFlags(XElement item)
