@@ -410,6 +410,19 @@ namespace NzbDrone.Core.IndexerSearch
         private async Task<List<DownloadDecision>> SearchAnimeSeason(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
+            var accumulator = interactiveSearch ? null : new AnimeSeasonDecisionAccumulator();
+
+            void AddDecisions(List<DownloadDecision> decisions)
+            {
+                if (interactiveSearch)
+                {
+                    downloadDecisions.AddRange(decisions);
+                }
+                else
+                {
+                    accumulator.AddRange(decisions);
+                }
+            }
 
             // Episode needs to be monitored if it's not an interactive search
             // and Ensure episode has an airdate and has already aired
@@ -449,15 +462,15 @@ namespace NzbDrone.Core.IndexerSearch
                     .ToList();
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-                downloadDecisions.AddRange(decisions);
+                AddDecisions(decisions);
             }
 
             foreach (var episode in episodesToSearch.Where(ep => !allEpisodesAiredOrAiringSoon))
             {
-                downloadDecisions.AddRange(await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true));
+                AddDecisions(await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true));
             }
 
-            return DeDupeDecisions(downloadDecisions);
+            return interactiveSearch ? DeDupeDecisions(downloadDecisions) : accumulator.GetDecisions();
         }
 
         private async Task<List<DownloadDecision>> SearchDailySeason(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
