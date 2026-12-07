@@ -105,7 +105,8 @@ public class GeneralSettingsController : SettingsController<GeneralSettingsResou
             .NotEmpty()
             .MaximumLength(64)
             .Matches("^[0-9a-z _-]+$", RegexOptions.IgnoreCase)
-            .WithMessage("Allowed characters: a-z, A-Z, 0-9, space, _, and -");
+            .WithMessage("Allowed characters: a-z, A-Z, 0-9, space, _, and -")
+            .When(c => c.AuthenticationMethod == AuthenticationType.Oidc);
 
         SharedValidator.RuleFor(c => c.SslPort).ValidPort().When(c => c.EnableSsl);
         SharedValidator.RuleFor(c => c.SslPort).NotEqual(c => c.Port).When(c => c.EnableSsl);
