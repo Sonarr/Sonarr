@@ -505,11 +505,11 @@ Klienci generujący kod z `openapi.json` v5 zobaczą nową nazwę typu (`ParsedT
 
 #### Automated
 
-- [x] 5.1 Build passes: `./local-build/build.ps1 -c Release`
-- [x] 5.2 Manual import, predicate and automatic import tests pass
-- [x] 5.3 Broader regression slice passes
-- [x] 5.4 Inline rule removed from manual import
-- [x] 5.5 Phase 3 tests unchanged
+- [x] 5.1 Build passes: `./local-build/build.ps1 -c Release` — b52883322c
+- [x] 5.2 Manual import, predicate and automatic import tests pass — b52883322c
+- [x] 5.3 Broader regression slice passes — b52883322c
+- [x] 5.4 Inline rule removed from manual import — b52883322c
+- [x] 5.5 Phase 3 tests unchanged — b52883322c
 
 #### Manual
 
