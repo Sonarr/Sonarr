@@ -1,7 +1,7 @@
 ---
 change_id: refactor-opportunities
 title: Rank refactor opportunities from the multi-season packages analysis
-status: implementing
+status: impl_reviewed
 created: 2026-12-06
 updated: 2026-12-07
 archived_at: null

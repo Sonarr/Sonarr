@@ -60,7 +60,7 @@ Każda grupa zaczyna od testów charakteryzujących, które przypinają dzisiejs
   - K6 (fazy 1–2): lokalny build `./local-build/build.ps1` i przefiltrowane `dotnet test --no-build` na Windows.
   - K11 (fazy 3–5): build Release `./local-build/build.ps1 -c Release` i `dotnet test` w WSL na
     `_tests/net10.0/Sonarr.Core.Test.dll`, z wymaganą liczbą uruchomionych testów.
-  - CI `build_v5` po pushu wykonanym przez człowieka.
+  - CI `build_v5` na PR `refactor/refactor-opportunities` → `develop` otwartym przez człowieka (workflow działa tylko na push i PR do `develop`).
 
 ### Key Discoveries:
 
@@ -142,7 +142,8 @@ jeden commit.
 - **Bramki testów Core (K11):** zwykły `dotnet test` na Windows niczego tu nie sprawdza, a Debug ma 10 znanych błędów
   (Key Discoveries). Dlatego każda bramka testów faz 3–5:
   - buduje Release: `./local-build/build.ps1 -c Release`;
-  - uruchamia testy w WSL: `wsl dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter …`;
+  - uruchamia testy w WSL: `wsl -e /home/dariu/.dotnet/dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter …`
+    (pełna ścieżka, bo `dotnet` nie jest na PATH nieinteraktywnej powłoki WSL i samo `wsl dotnet` daje „command not found”);
   - nie przechodzi, gdy wyjście zawiera „No test matches” albo gdy `Total` w podsumowaniu różni się od oczekiwanego.
   - Oczekiwane liczby to baseline z kroku 3.1 plus testy dodane w fazach 3 i 4.
   - Jeśli baseline Release nie jest zielony, zatrzymaj się przed fazą 3 i zgłoś to człowiekowi. Naprawa istniejących
@@ -247,8 +248,8 @@ przechodzą na niego. JSON się nie zmienia.
 
 #### Manual Verification:
 
-- After the human pushes to `develop`, the API Docs bot PR diff of `src/Sonarr.Api.V5/openapi.json` only replaces schema `ParsedEpisodeInfo` with `ParsedTitleInfoResource` (same 28 properties, `readOnly` dropped on 5) and repoints `ParseResource.parsedEpisodeInfo`
-- CI `build_v5` is green on the pushed commit
+- After the human merges the PR into `develop` (`api_docs.yml` runs only on push to `develop`, `workflow_dispatch` or the weekly cron), the API Docs bot PR diff of `src/Sonarr.Api.V5/openapi.json` only replaces schema `ParsedEpisodeInfo` with `ParsedTitleInfoResource` (same 28 properties, `readOnly` dropped on 5) and repoints `ParseResource.parsedEpisodeInfo`
+- CI `build_v5` is green on the human-opened PR `refactor/refactor-opportunities` → `develop` (`build_v5.yml` does not run on pushes to other branches)
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual
 confirmation from the human that the manual testing was successful before proceeding to the next phase.
@@ -287,9 +288,9 @@ asercjami na `_completedEvents` i `TrackedDownload.State`:
 
 #### Automated Verification:
 
-- Release baseline is green before any change, with test counts recorded: run first, before editing anything: `./local-build/build.ps1 -c Release`, then `wsl dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~NzbDrone.Core.Test.MediaFiles|FullyQualifiedName~NzbDrone.Core.Test.Download"` reports 0 failed; record its `Total` and the `Total` of the 4.2 and 5.2 filters
+- Release baseline is green before any change, with test counts recorded: run first, before editing anything: `./local-build/build.ps1 -c Release`, then `wsl -e /home/dariu/.dotnet/dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~NzbDrone.Core.Test.MediaFiles|FullyQualifiedName~NzbDrone.Core.Test.Download"` reports 0 failed; record its `Total` and the `Total` of the 4.2 and 5.2 filters
 - Build passes: `./local-build/build.ps1 -c Release`
-- Manual import completion tests pass (6 tests): `wsl dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~ManualImportCompletionFixture"` reports `Total: 6`, 0 failed
+- Manual import completion tests pass (6 tests): `wsl -e /home/dariu/.dotnet/dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~ManualImportCompletionFixture"` reports `Total: 6`, 0 failed
 - Production code untouched in this phase: `git diff --stat HEAD -- src/NzbDrone.Core` is empty
 
 #### Manual Verification:
@@ -351,7 +352,7 @@ i sygnatura `VerifyImport` się nie zmieniają.
 #### Automated Verification:
 
 - Build passes: `./local-build/build.ps1 -c Release`
-- Predicate and automatic import tests pass: `wsl dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~DownloadImportCompletionFixture|FullyQualifiedName~CompletedDownloadServiceTests|FullyQualifiedName~MultiSeasonImportFixture"` reports 0 failed and `Total` = 3.1 baseline for this filter + the new `DownloadImportCompletionFixture` tests
+- Predicate and automatic import tests pass: `wsl -e /home/dariu/.dotnet/dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~DownloadImportCompletionFixture|FullyQualifiedName~CompletedDownloadServiceTests|FullyQualifiedName~MultiSeasonImportFixture"` reports 0 failed and `Total` = 3.1 baseline for this filter + the new `DownloadImportCompletionFixture` tests
 - Inline rule removed from automatic import: `grep -n "Math.Max(1" src/NzbDrone.Core/Download/CompletedDownloadService.cs` returns nothing
 - Existing automatic import tests unchanged: `git diff --stat HEAD -- src/NzbDrone.Core.Test/Download/CompletedDownloadServiceTests src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/MultiSeasonImportFixture.cs` is empty
 
@@ -389,14 +390,14 @@ zmieniają.
 #### Automated Verification:
 
 - Build passes: `./local-build/build.ps1 -c Release`
-- Manual import, predicate and automatic import tests pass: `wsl dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~ManualImportCompletionFixture|FullyQualifiedName~ManualImportServiceFixture|FullyQualifiedName~DownloadImportCompletionFixture|FullyQualifiedName~CompletedDownloadServiceTests"` reports 0 failed and `Total` = 3.1 baseline for this filter + 5 Phase 3 tests + the `DownloadImportCompletionFixture` tests
-- Broader regression slice passes: `wsl dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~NzbDrone.Core.Test.MediaFiles|FullyQualifiedName~NzbDrone.Core.Test.Download"` reports 0 failed and `Total` = 3.1 baseline + 5 Phase 3 tests + the `DownloadImportCompletionFixture` tests
+- Manual import, predicate and automatic import tests pass: `wsl -e /home/dariu/.dotnet/dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~ManualImportCompletionFixture|FullyQualifiedName~ManualImportServiceFixture|FullyQualifiedName~DownloadImportCompletionFixture|FullyQualifiedName~CompletedDownloadServiceTests"` reports 0 failed and `Total` = 3.1 baseline for this filter + 5 Phase 3 tests + the `DownloadImportCompletionFixture` tests
+- Broader regression slice passes: `wsl -e /home/dariu/.dotnet/dotnet test /mnt/f/DevCode/10x/Sonarr/_tests/net10.0/Sonarr.Core.Test.dll --filter "FullyQualifiedName~NzbDrone.Core.Test.MediaFiles|FullyQualifiedName~NzbDrone.Core.Test.Download"` reports 0 failed and `Total` = 3.1 baseline + 5 Phase 3 tests + the `DownloadImportCompletionFixture` tests
 - Inline rule removed from manual import: `grep -n "Math.Max(1" src/NzbDrone.Core/MediaFiles/EpisodeImport/Manual/ManualImportService.cs` returns nothing
 - Phase 3 tests unchanged: `git diff --stat HEAD -- src/NzbDrone.Core.Test/MediaFiles/EpisodeImport/Manual` is empty
 
 #### Manual Verification:
 
-- CI `build_v5` (`unit_test` on 3 OSes and `unit_test_postgres`) is green after the human pushes the K11 commits
+- CI `build_v5` (`unit_test` on 3 OSes and `unit_test_postgres`) is green on the human-opened PR `refactor/refactor-opportunities` → `develop`
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual
 confirmation from the human that the manual testing was successful before proceeding to the next phase.
@@ -421,8 +422,8 @@ confirmation from the human that the manual testing was successful before procee
 ### Manual Testing Steps:
 
 1. Po fazie 1 porównać przypięte literały JSON z listą właściwości `ParsedEpisodeInfo.cs:12-116`.
-2. Po pushu fazy 2 (wykonanym przez człowieka) przejrzeć PR bota „Update API docs”: zmienia się tylko schemat parse.
-3. Po pushu fazy 5 sprawdzić zielone CI `build_v5`.
+2. Po merge PR do `develop` (wykonanym przez człowieka) przejrzeć PR bota „Update API docs”: zmienia się tylko schemat parse.
+3. Na PR `refactor/refactor-opportunities` → `develop` sprawdzić zielone CI `build_v5`.
 
 ## Performance Considerations
 
