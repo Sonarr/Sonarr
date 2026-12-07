@@ -68,7 +68,7 @@ public class ParseController : Controller
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
+                ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo.ToParsedTitleInfoResource(),
                 Series = remoteEpisode.Series?.ToResource(),
                 Episodes = remoteEpisode.Episodes.ToResource(),
                 Languages = remoteEpisode.Languages,
@@ -81,7 +81,7 @@ public class ParseController : Controller
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedEpisodeInfo = parsedEpisodeInfo
+                ParsedEpisodeInfo = parsedEpisodeInfo.ToParsedTitleInfoResource()
             });
         }
     }

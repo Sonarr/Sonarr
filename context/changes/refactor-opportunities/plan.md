@@ -453,22 +453,22 @@ Klienci generujący kod z `openapi.json` v5 zobaczą nową nazwę typu (`ParsedT
 
 #### Automated
 
-- [x] 1.1 Build passes: `./local-build/build.ps1`
-- [x] 1.2 v5 API tests pass, including both new cases
-- [x] 1.3 Production code untouched in this phase
+- [x] 1.1 Build passes: `./local-build/build.ps1` — 9a5d849d96
+- [x] 1.2 v5 API tests pass, including both new cases — 9a5d849d96
+- [x] 1.3 Production code untouched in this phase — 9a5d849d96
 
 #### Manual
 
-- [x] 1.4 Pinned `parsedEpisodeInfo` literals list only properties of `ParsedEpisodeInfo.cs`, in declaration order, with `null` fields omitted
+- [x] 1.4 Pinned `parsedEpisodeInfo` literals list only properties of `ParsedEpisodeInfo.cs`, in declaration order, with `null` fields omitted — 9a5d849d96
 
 ### Phase 2: K6, zasób `ParsedTitleInfoResource` i przełączenie
 
 #### Automated
 
-- [ ] 2.1 Build passes: `./local-build/build.ps1`
-- [ ] 2.2 v5 API tests pass, including the unchanged Phase 1 cases
-- [ ] 2.3 Phase 1 test file unchanged
-- [ ] 2.4 No API v5 property of domain type `ParsedEpisodeInfo`
+- [x] 2.1 Build passes: `./local-build/build.ps1`
+- [x] 2.2 v5 API tests pass, including the unchanged Phase 1 cases
+- [x] 2.3 Phase 1 test file unchanged
+- [x] 2.4 No API v5 property of domain type `ParsedEpisodeInfo`
 
 #### Manual
 
