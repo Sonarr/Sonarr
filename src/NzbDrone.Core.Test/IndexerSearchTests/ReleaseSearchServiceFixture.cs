@@ -820,5 +820,56 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             allCriteria.Last().As<SingleEpisodeSearchCriteria>().SeasonNumber.Should().Be(2);
             allCriteria.Last().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(3);
         }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task anime_season_should_evaluate_later_duplicates_and_preserve_interactive_results(bool interactive)
+        {
+            _xemSeries.SeriesType = SeriesTypes.Anime;
+            WithEpisode(1, 1, 1, 1);
+            WithEpisode(1, 17, 1, 17);
+            WithEpisode(1, 18, 1, 18);
+            _xemEpisodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(5);
+            Mocker.GetMock<IIndexerFactory>()
+                .Setup(s => s.InteractiveSearchEnabled(true))
+                .Returns(new List<IIndexer> { _mockIndexer.Object });
+            var criteria = WatchForSearchCriteria();
+
+            var rejected = new DownloadDecision(
+                new Parser.Model.RemoteEpisode
+                {
+                    Release = new Parser.Model.ReleaseInfo { Guid = "pack", IndexerPriority = 25 }
+                },
+                new DownloadRejection(DownloadRejectionReason.DiskCutoffMet, "already at cutoff"));
+            var permanentlyRejected = new DownloadDecision(
+                new Parser.Model.RemoteEpisode
+                {
+                    Release = new Parser.Model.ReleaseInfo { Guid = "other", IndexerPriority = 25 }
+                },
+                new DownloadRejection(DownloadRejectionReason.QualityNotWanted, "quality not wanted"));
+            var accepted = new DownloadDecision(new Parser.Model.RemoteEpisode
+            {
+                Release = new Parser.Model.ReleaseInfo { Guid = "pack", IndexerPriority = 25 },
+                Episodes = new List<Episode> { _xemEpisodes[1] }
+            });
+
+            Mocker.GetMock<IMakeDownloadDecision>()
+                .SetupSequence(s => s.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()))
+                .Returns(new List<DownloadDecision>())
+                .Returns(new List<DownloadDecision> { rejected, permanentlyRejected })
+                .Returns(new List<DownloadDecision> { accepted });
+
+            var decisions = await Subject.SeasonSearch(_xemSeries.Id, 1, false, true, true, interactive);
+
+            criteria.Should().HaveCount(3);
+            if (interactive)
+            {
+                decisions.Should().Equal(accepted, permanentlyRejected);
+            }
+            else
+            {
+                decisions.Should().Equal(accepted);
+            }
+        }
     }
 }
