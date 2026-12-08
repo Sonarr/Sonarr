@@ -410,19 +410,6 @@ namespace NzbDrone.Core.IndexerSearch
         private async Task<List<DownloadDecision>> SearchAnimeSeason(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
-            var accumulator = interactiveSearch ? null : new AnimeSeasonDecisionAccumulator();
-
-            void AddDecisions(List<DownloadDecision> decisions)
-            {
-                if (interactiveSearch)
-                {
-                    downloadDecisions.AddRange(decisions);
-                }
-                else
-                {
-                    accumulator.AddRange(decisions);
-                }
-            }
 
             // Episode needs to be monitored if it's not an interactive search
             // and Ensure episode has an airdate and has already aired
@@ -462,15 +449,16 @@ namespace NzbDrone.Core.IndexerSearch
                     .ToList();
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-                AddDecisions(decisions);
+                downloadDecisions.AddRange(decisions.Where(d => interactiveSearch || !d.Rejected));
             }
 
             foreach (var episode in episodesToSearch.Where(ep => !allEpisodesAiredOrAiringSoon))
             {
-                AddDecisions(await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true));
+                var decisions = await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true);
+                downloadDecisions.AddRange(decisions.Where(d => interactiveSearch || !d.Rejected));
             }
 
-            return interactiveSearch ? DeDupeDecisions(downloadDecisions) : accumulator.GetDecisions();
+            return DeDupeDecisions(downloadDecisions);
         }
 
         private async Task<List<DownloadDecision>> SearchDailySeason(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
