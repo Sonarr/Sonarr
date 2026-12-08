@@ -449,6 +449,8 @@ namespace NzbDrone.Core.IndexerSearch
                     .ToList();
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
+
+                // Permanently rejected releases are only shown by interactive searches, so automatic searches don't keep them
                 downloadDecisions.AddRange(decisions.Where(d => interactiveSearch || !d.Rejected));
             }
 
