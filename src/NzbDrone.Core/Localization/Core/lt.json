@@ -1,1 +1,13 @@
-{}
+{
+    "About": "Apie",
+    "Absolute": "Absoliutus",
+    "AbsoluteEpisodeNumber": "Absoliutus epizodų skaičius",
+    "AbsoluteEpisodeNumbers": "Absoliutus epizodų skaičius",
+    "Actions": "Veiksmai",
+    "Activity": "Veikla",
+    "Add": "Pridėti",
+    "AddConnection": "Pridėti jungtį",
+    "AddConnectionImplementation": "Pridėti jungtį - {implementationName}",
+    "Discord": "Discord",
+    "Docker": "Docker"
+}
