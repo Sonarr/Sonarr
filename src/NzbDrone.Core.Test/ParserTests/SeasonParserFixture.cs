@@ -123,6 +123,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Group] Series Title S01-04 (BD 1080p) [Dual Audio]", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("[Group] Series Title S01-S04 (BD 1080p)", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("Series Title S01-S03 4K 2160p WEB-DL x265-GRP", "Series Title", new[] { 1, 2, 3 })]
+        [TestCase("[Judas] Black Clover (Seasons 1-4 + Extras) [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs] (Batch)", "Black Clover", new[] { 1, 2, 3, 4 })]
         public void should_parse_multi_season_release(string postTitle, string title, int[] expectedSeasons)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
