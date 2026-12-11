@@ -13,7 +13,8 @@ import React, { useMemo } from 'react';
 import { Doughnut } from 'react-chartjs-2';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import useChartColors from 'Statistics/useChartColors';
-import ChartContainer from './ChartContainer';
+import formatPercent from 'Utilities/Number/formatPercent';
+import ChartContainer, { getChartAriaLabel } from './ChartContainer';
 import createSlicePattern from './createSlicePattern';
 
 Chart.register(ArcElement, Tooltip, Legend);
@@ -27,6 +28,25 @@ export interface DoughnutChartItem {
 interface DoughnutChartProps {
   title: string;
   items: DoughnutChartItem[];
+}
+
+function showSliceTooltip(
+  chart: Chart<'doughnut'>,
+  index: number,
+  event: ChartEvent
+) {
+  const activeElements = [{ datasetIndex: 0, index }];
+
+  chart.setActiveElements(activeElements);
+  chart.tooltip?.setActiveElements(activeElements, {
+    x: event.x ?? 0,
+    y: event.y ?? 0,
+  });
+}
+
+function hideSliceTooltip(chart: Chart<'doughnut'>) {
+  chart.setActiveElements([]);
+  chart.tooltip?.setActiveElements([], { x: 0, y: 0 });
 }
 
 function DoughnutChart({ title, items }: DoughnutChartProps) {
@@ -70,15 +90,29 @@ function DoughnutChart({ title, items }: DoughnutChartProps) {
             legendItem: LegendItem,
             legend: LegendElement<'doughnut'>
           ) => {
+            if (legendItem.hidden) {
+              return;
+            }
+
+            showSliceTooltip(legend.chart, legendItem.index ?? 0, event);
+            legend.chart.update();
+          },
+          onClick: (
+            event: ChartEvent,
+            legendItem: LegendItem,
+            legend: LegendElement<'doughnut'>
+          ) => {
             const chart = legend.chart;
             const index = legendItem.index ?? 0;
-            const activeElements = [{ datasetIndex: 0, index }];
 
-            chart.setActiveElements(activeElements);
-            chart.tooltip?.setActiveElements(activeElements, {
-              x: event.x ?? 0,
-              y: event.y ?? 0,
-            });
+            chart.toggleDataVisibility(index);
+
+            if (chart.getDataVisibility(index)) {
+              showSliceTooltip(chart, index, event);
+            } else {
+              hideSliceTooltip(chart);
+            }
+
             chart.update();
           },
           onLeave: (
@@ -86,22 +120,28 @@ function DoughnutChart({ title, items }: DoughnutChartProps) {
             _legendItem: LegendItem,
             legend: LegendElement<'doughnut'>
           ) => {
-            const chart = legend.chart;
-
-            chart.setActiveElements([]);
-            chart.tooltip?.setActiveElements([], { x: 0, y: 0 });
-            chart.update();
+            hideSliceTooltip(legend.chart);
+            legend.chart.update();
           },
         },
         tooltip: {
+          filter: (item: TooltipItem<'doughnut'>) =>
+            item.chart.getDataVisibility(item.dataIndex),
           callbacks: {
             label: (context: TooltipItem<'doughnut'>) => {
-              const total = items.reduce((acc, item) => acc + item.value, 0);
-              const percentage = total
-                ? Math.round((context.parsed / total) * 100)
-                : 0;
+              const total = items.reduce(
+                (acc, item, index) =>
+                  context.chart.getDataVisibility(index)
+                    ? acc + item.value
+                    : acc,
+                0
+              );
 
-              return ` ${context.parsed.toLocaleString()} (${percentage}%)`;
+              return ` ${context.parsed.toLocaleString()} (${formatPercent(
+                context.parsed,
+                total,
+                1
+              )})`;
             },
           },
         },
@@ -111,7 +151,11 @@ function DoughnutChart({ title, items }: DoughnutChartProps) {
 
   return (
     <ChartContainer title={title}>
-      <Doughnut data={data} options={options} />
+      <Doughnut
+        data={data}
+        options={options}
+        aria-label={getChartAriaLabel(title, items)}
+      />
     </ChartContainer>
   );
 }

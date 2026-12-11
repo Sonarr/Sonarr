@@ -11,7 +11,7 @@ import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, kinds } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
-import roundNumber from 'Utilities/Number/roundNumber';
+import formatPercent from 'Utilities/Number/formatPercent';
 import translate from 'Utilities/String/translate';
 import BarChart, { BarChartItem } from './Charts/BarChart';
 import DoughnutChart, { DoughnutChartItem } from './Charts/DoughnutChart';
@@ -41,17 +41,17 @@ function Statistics() {
       return [];
     }
 
-    const downloadedPercent = data.totalEpisodeCount
-      ? roundNumber(
-          (data.downloadedEpisodeCount / data.totalEpisodeCount) * 100
-        )
-      : 0;
+    const downloadedPercent = formatPercent(
+      data.downloadedEpisodeCount,
+      data.totalEpisodeCount,
+      1
+    );
 
-    const wantedEpisodeCount =
-      data.downloadedEpisodeCount + data.missingEpisodeCount;
-    const completedPercent = wantedEpisodeCount
-      ? roundNumber((data.downloadedEpisodeCount / wantedEpisodeCount) * 100)
-      : 0;
+    const completedPercent = formatPercent(
+      data.downloadedEpisodeCount,
+      data.downloadedEpisodeCount + data.missingEpisodeCount,
+      1
+    );
 
     const averageSizePerEpisode = data.episodeFileCount
       ? data.sizeOnDisk / data.episodeFileCount
@@ -84,12 +84,12 @@ function Statistics() {
       {
         label: translate('EpisodeFiles'),
         value: data.episodeFileCount.toLocaleString(),
-        secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
+        secondary: `${downloadedPercent} ${translate('Downloaded')}`,
       },
       {
         label: translate('MissingEpisodes'),
         value: data.missingEpisodeCount.toLocaleString(),
-        secondary: `${completedPercent}% ${translate('Completed')}`,
+        secondary: `${completedPercent} ${translate('Completed')}`,
       },
       {
         label: translate('SizeOnDisk'),
