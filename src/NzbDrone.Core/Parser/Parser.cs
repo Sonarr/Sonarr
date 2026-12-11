@@ -25,6 +25,10 @@ namespace NzbDrone.Core.Parser
 //                new Regex(@"^(?:(?<absoluteepisode>\d{2,3})(?:_|-|\s|\.)+)+(?<title>.+?)(?:\W|_)+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]){1,2}(?<episode>\d{2}(?!\d+)))+)",
 //                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
+                // Parenthesized multi-season packs, with optional extras
+                new Regex(@"^\[(?<subgroup>[^\]]+)\]\s*(?<title>.+?)\s+\(Seasons\s+(?<season>\d{1,2})\s*-\s*(?<season>\d{1,2})(?:\s*\+\s*Extras)?\s*\)",
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
                 // Daily episode with year in series title and air time after date (Plex DVR format)
                 new Regex(@"^^(?<title>.+?\((?<titleyear>\d{4})\))[-_. ]+(?<airyear>19[4-9]\d|20\d\d)(?<sep>[-_]?)(?<airmonth>0\d|1[0-2])\k<sep>(?<airday>[0-2]\d|3[01])[-_. ]\d{2}[-_. ]\d{2}[-_. ]\d{2}",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled),
