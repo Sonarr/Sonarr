@@ -29,7 +29,7 @@ const useChartColors = (): ChartColors => {
   return useMemo(() => {
     return {
       text: textColor,
-      grid: `${darkGray}40`,
+      grid: `color-mix(in srgb, ${darkGray} 25%, transparent)`,
       bar: themeBlue,
       palette: [
         themeBlue,
