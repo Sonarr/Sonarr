@@ -1,25 +1,49 @@
 const TILE_SIZE = 12;
 const STRIPE_SPACING = 6;
 
-const STRIPE_SEGMENTS: [number, number, number, number][][] = [
-  [
-    [0, STRIPE_SPACING, STRIPE_SPACING, 0],
-    [0, TILE_SIZE, TILE_SIZE, 0],
-    [STRIPE_SPACING, TILE_SIZE, TILE_SIZE, STRIPE_SPACING],
-  ],
-  [
-    [STRIPE_SPACING, 0, TILE_SIZE, STRIPE_SPACING],
-    [0, 0, TILE_SIZE, TILE_SIZE],
-    [0, STRIPE_SPACING, STRIPE_SPACING, TILE_SIZE],
-  ],
-  [
-    [0, 3, TILE_SIZE, 3],
-    [0, 9, TILE_SIZE, 9],
-  ],
-  [
-    [3, 0, 3, TILE_SIZE],
-    [9, 0, 9, TILE_SIZE],
-  ],
+type Segment = [number, number, number, number];
+
+const OVERHANG = 3;
+const FAR = TILE_SIZE + OVERHANG;
+
+// The lines through the tile corners are drawn too, or the stripes break where tiles meet
+const RISING: Segment[] = [
+  [-OVERHANG, OVERHANG, OVERHANG, -OVERHANG],
+  [0, STRIPE_SPACING, STRIPE_SPACING, 0],
+  [0, TILE_SIZE, TILE_SIZE, 0],
+  [STRIPE_SPACING, TILE_SIZE, TILE_SIZE, STRIPE_SPACING],
+  [TILE_SIZE - OVERHANG, FAR, FAR, TILE_SIZE - OVERHANG],
+];
+
+const FALLING: Segment[] = [
+  [TILE_SIZE - OVERHANG, -OVERHANG, FAR, OVERHANG],
+  [STRIPE_SPACING, 0, TILE_SIZE, STRIPE_SPACING],
+  [0, 0, TILE_SIZE, TILE_SIZE],
+  [0, STRIPE_SPACING, STRIPE_SPACING, TILE_SIZE],
+  [-OVERHANG, TILE_SIZE - OVERHANG, OVERHANG, FAR],
+];
+
+const HORIZONTAL: Segment[] = [
+  [0, 3, TILE_SIZE, 3],
+  [0, 9, TILE_SIZE, 9],
+];
+
+const VERTICAL: Segment[] = [
+  [3, 0, 3, TILE_SIZE],
+  [9, 0, 9, TILE_SIZE],
+];
+
+const SPARSE_RISING: Segment[] = [RISING[0], RISING[2], RISING[4]];
+
+// An eighth slice repeats the first's pattern
+const STRIPE_SEGMENTS: Segment[][] = [
+  RISING,
+  FALLING,
+  HORIZONTAL,
+  VERTICAL,
+  [...RISING, ...FALLING],
+  [...HORIZONTAL, ...VERTICAL],
+  SPARSE_RISING,
 ];
 
 const createSlicePattern = (
