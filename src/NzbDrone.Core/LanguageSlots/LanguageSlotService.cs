@@ -188,8 +188,9 @@ namespace NzbDrone.Core.LanguageSlots
             _additionalEpisodeFileRepository.DeleteForSeriesIds(message.Series.Select(s => s.Id).ToList());
         }
 
-        // Turning the feature off (zero or one wanted language) keeps the primary file of each episode.
-        // Additional files stay on disk, they are only unlinked and removed from the database.
+        // Turning the feature off (zero or one wanted language) keeps one file per episode: the primary file,
+        // unless one language is still wanted and only an additional file has it, then that file is kept instead.
+        // The other files stay on disk, they are only unlinked and removed from the database.
         public void Handle(SeriesEditedEvent message)
         {
             if (!message.OldSeries.IsMultiLanguage() || message.Series.IsMultiLanguage())
@@ -209,13 +210,16 @@ namespace NzbDrone.Core.LanguageSlots
 
             _additionalEpisodeFileRepository.DeleteMany(links);
 
+            var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var replacedPrimaryFileIds = KeepFilesForRemainingLanguage(series, episodes, links);
+
             // A file can still be the primary file of another episode (multi-episode file)
-            var primaryFileIds = _episodeService.GetEpisodeBySeries(series.Id)
-                                                .Select(e => e.EpisodeFileId)
-                                                .Where(id => id > 0)
-                                                .ToHashSet();
+            var primaryFileIds = episodes.Select(e => e.EpisodeFileId)
+                                         .Where(id => id > 0)
+                                         .ToHashSet();
 
             var unlinkedFileIds = links.Select(l => l.EpisodeFileId)
+                                       .Concat(replacedPrimaryFileIds)
                                        .Distinct()
                                        .Where(id => !primaryFileIds.Contains(id))
                                        .ToList();
@@ -232,6 +236,79 @@ namespace NzbDrone.Core.LanguageSlots
                 // NoLinkedEpisodes only removes the database record (and extra file records), nothing is deleted from disk
                 _mediaFileService.Delete(file, DeleteMediaFileReason.NoLinkedEpisodes);
             }
+        }
+
+        // When exactly one language is still wanted, make sure each episode keeps a file with that language if it has one.
+        // Returns the ids of the primary files that were replaced.
+        private List<int> KeepFilesForRemainingLanguage(Series series, List<Episode> episodes, List<AdditionalEpisodeFile> links)
+        {
+            var replaced = new List<int>();
+            var remaining = LanguageSlotHelper.GetWantedLanguages(series);
+
+            if (remaining.Count != 1)
+            {
+                return replaced;
+            }
+
+            var language = remaining.Single();
+            var linksByEpisode = links.ToLookup(l => l.EpisodeId, l => l.EpisodeFileId);
+            var linkedEpisodes = episodes.Where(e => linksByEpisode.Contains(e.Id)).ToList();
+
+            var files = _mediaFileService.GetFiles(linkedEpisodes.Select(e => e.EpisodeFileId)
+                                                                 .Where(id => id > 0)
+                                                                 .Concat(links.Select(l => l.EpisodeFileId))
+                                                                 .Distinct())
+                                         .ToDictionary(f => f.Id);
+
+            var qualityProfile = series.QualityProfile?.Value;
+            var updated = new List<Episode>();
+
+            foreach (var episode in linkedEpisodes)
+            {
+                if (files.TryGetValue(episode.EpisodeFileId, out var primary) && HasLanguage(primary, language))
+                {
+                    continue;
+                }
+
+                var candidates = linksByEpisode[episode.Id]
+                    .Where(files.ContainsKey)
+                    .Select(id => files[id])
+                    .Where(f => HasLanguage(f, language))
+                    .ToList();
+
+                if (!candidates.Any())
+                {
+                    continue;
+                }
+
+                var keep = qualityProfile == null
+                    ? candidates.MaxBy(f => f.DateAdded)
+                    : candidates.OrderByDescending(f => f.Quality, new QualityModelComparer(qualityProfile))
+                                .ThenByDescending(f => f.DateAdded)
+                                .First();
+
+                _logger.Debug("Keeping {0} file {1} for episode {2} instead of file {3}", language, keep.Id, episode.Id, episode.EpisodeFileId);
+
+                if (episode.EpisodeFileId > 0)
+                {
+                    replaced.Add(episode.EpisodeFileId);
+                }
+
+                episode.EpisodeFileId = keep.Id;
+                updated.Add(episode);
+            }
+
+            if (updated.Any())
+            {
+                _episodeService.UpdateEpisodes(updated);
+            }
+
+            return replaced;
+        }
+
+        private static bool HasLanguage(EpisodeFile file, Language language)
+        {
+            return LanguageSlotHelper.GetFileLanguages(file).Contains(language);
         }
 
         // Builds copies of the episodes where EpisodeFileId/EpisodeFile point at the file the release competes with
