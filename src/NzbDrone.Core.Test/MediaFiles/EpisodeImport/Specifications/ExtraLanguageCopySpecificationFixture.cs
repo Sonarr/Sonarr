@@ -66,11 +66,38 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_accept_when_languages_overlap_with_existing_file()
+        public void should_accept_when_file_has_the_existing_files_languages()
         {
             _localEpisode.Languages = new List<Language> { Language.English, Language.Danish };
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_reject_copy_without_the_wanted_language_when_existing_file_has_it()
+        {
+            _existingFile.Languages = new List<Language> { Language.English, Language.Danish };
+
+            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_accept_wanted_language_file_when_existing_file_does_not_have_it()
+        {
+            _existingFile.Languages = new List<Language> { Language.Danish };
+            _localEpisode.Languages = new List<Language> { Language.English };
+            _localEpisode.Path = "/tv/Series/Season 01/Series - S01E01 - Pilot WEBDL-1080p [EN]-GRP.mkv";
+
+            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_reject_copy_missing_a_language_of_existing_file_when_no_language_is_wanted()
+        {
+            _localEpisode.Series.WantedLanguages = new List<Language>();
+            _existingFile.Languages = new List<Language> { Language.English, Language.Danish };
+
+            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
         }
 
         [Test]
