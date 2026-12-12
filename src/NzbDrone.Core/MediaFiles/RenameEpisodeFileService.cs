@@ -6,6 +6,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
@@ -31,6 +32,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMoveEpisodeFiles _episodeFileMover;
         private readonly IEventAggregator _eventAggregator;
         private readonly IEpisodeService _episodeService;
+        private readonly IAdditionalEpisodeFileRepository _additionalEpisodeFileRepository;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
@@ -40,6 +42,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IMoveEpisodeFiles episodeFileMover,
                                         IEventAggregator eventAggregator,
                                         IEpisodeService episodeService,
+                                        IAdditionalEpisodeFileRepository additionalEpisodeFileRepository,
                                         IBuildFileNames filenameBuilder,
                                         IDiskProvider diskProvider,
                                         Logger logger)
@@ -49,6 +52,7 @@ namespace NzbDrone.Core.MediaFiles
             _episodeFileMover = episodeFileMover;
             _eventAggregator = eventAggregator;
             _episodeService = episodeService;
+            _additionalEpisodeFileRepository = additionalEpisodeFileRepository;
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
             _logger = logger;
@@ -97,10 +101,16 @@ namespace NzbDrone.Core.MediaFiles
 
         private IEnumerable<RenameEpisodeFilePreview> GetPreviews(Series series, List<Episode> episodes, List<EpisodeFile> files)
         {
+            // Files kept for an additional language slot are linked to their episodes in a separate table
+            var additionalLinks = series.IsMultiLanguage()
+                ? _additionalEpisodeFileRepository.GetBySeries(series.Id).ToLookup(l => l.EpisodeFileId, l => l.EpisodeId)
+                : null;
+
             foreach (var f in files)
             {
                 var file = f;
-                var episodesInFile = episodes.Where(e => e.EpisodeFileId == file.Id).ToList();
+                var linkedEpisodeIds = additionalLinks?[file.Id].ToHashSet();
+                var episodesInFile = episodes.Where(e => e.EpisodeFileId == file.Id || (linkedEpisodeIds?.Contains(e.Id) ?? false)).ToList();
                 var episodeFilePath = Path.Combine(series.Path, file.RelativePath);
 
                 if (!episodesInFile.Any())
