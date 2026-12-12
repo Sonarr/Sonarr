@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
@@ -87,6 +88,23 @@ namespace NzbDrone.Core.Test.LanguageSlotsTests
         public void should_build_empty_slot_token_without_slots()
         {
             LanguageSlotHelper.GetSlotToken(new List<Language>()).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_get_episodes_for_primary_and_additional_file()
+        {
+            var episodes = new List<Episode>
+            {
+                new Episode { Id = 1, EpisodeFileId = 10 },
+                new Episode { Id = 2, EpisodeFileId = 10 },
+                new Episode { Id = 3, EpisodeFileId = 11 }
+            };
+
+            var additionalEpisodeIds = new[] { new { FileId = 12, EpisodeId = 3 } }.ToLookup(l => l.FileId, l => l.EpisodeId);
+
+            LanguageSlotHelper.GetEpisodesForFile(episodes, 10, additionalEpisodeIds).Select(e => e.Id).Should().BeEquivalentTo(new[] { 1, 2 });
+            LanguageSlotHelper.GetEpisodesForFile(episodes, 12, additionalEpisodeIds).Select(e => e.Id).Should().BeEquivalentTo(new[] { 3 });
+            LanguageSlotHelper.GetEpisodesForFile(episodes, 11, null).Select(e => e.Id).Should().BeEquivalentTo(new[] { 3 });
         }
     }
 }

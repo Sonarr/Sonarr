@@ -88,6 +88,15 @@ namespace NzbDrone.Core.LanguageSlots
             return GetSlots(localEpisode.Series, new EpisodeFile { Languages = localEpisode.Languages, MediaInfo = localEpisode.MediaInfo });
         }
 
+        // Episodes that use a file, as their primary file or as an additional language slot file.
+        // additionalEpisodeIds maps an episode file id to the ids of the episodes it is an additional file for.
+        public static List<Episode> GetEpisodesForFile(IEnumerable<Episode> episodes, int episodeFileId, ILookup<int, int> additionalEpisodeIds)
+        {
+            var linkedEpisodeIds = additionalEpisodeIds?[episodeFileId].ToHashSet();
+
+            return episodes.Where(e => e.EpisodeFileId == episodeFileId || (linkedEpisodeIds?.Contains(e.Id) ?? false)).ToList();
+        }
+
         public static bool CoversAll(IEnumerable<Language> covering, IEnumerable<Language> required)
         {
             var set = covering.ToHashSet();

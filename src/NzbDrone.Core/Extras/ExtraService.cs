@@ -7,6 +7,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Extras.Files;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -31,6 +32,7 @@ namespace NzbDrone.Core.Extras
     {
         private readonly IMediaFileService _mediaFileService;
         private readonly IEpisodeService _episodeService;
+        private readonly IAdditionalEpisodeFileRepository _additionalEpisodeFileRepository;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly List<IManageExtraFiles> _extraFileManagers;
@@ -38,6 +40,7 @@ namespace NzbDrone.Core.Extras
 
         public ExtraService(IMediaFileService mediaFileService,
                             IEpisodeService episodeService,
+                            IAdditionalEpisodeFileRepository additionalEpisodeFileRepository,
                             IDiskProvider diskProvider,
                             IConfigService configService,
                             IEnumerable<IManageExtraFiles> extraFileManagers,
@@ -45,6 +48,7 @@ namespace NzbDrone.Core.Extras
         {
             _mediaFileService = mediaFileService;
             _episodeService = episodeService;
+            _additionalEpisodeFileRepository = additionalEpisodeFileRepository;
             _diskProvider = diskProvider;
             _configService = configService;
             _extraFileManagers = extraFileManagers.OrderBy(e => e.Order).ToList();
@@ -194,11 +198,11 @@ namespace NzbDrone.Core.Extras
         {
             var episodeFiles = _mediaFileService.GetFilesBySeries(seriesId);
             var episodes = _episodeService.GetEpisodeBySeries(seriesId);
+            var additionalEpisodeIds = _additionalEpisodeFileRepository.GetBySeries(seriesId).ToLookup(l => l.EpisodeFileId, l => l.EpisodeId);
 
             foreach (var episodeFile in episodeFiles)
             {
-                var localEpisodeFile = episodeFile;
-                episodeFile.Episodes = new List<Episode>(episodes.Where(e => e.EpisodeFileId == localEpisodeFile.Id));
+                episodeFile.Episodes = LanguageSlotHelper.GetEpisodesForFile(episodes, episodeFile.Id, additionalEpisodeIds);
             }
 
             return episodeFiles;

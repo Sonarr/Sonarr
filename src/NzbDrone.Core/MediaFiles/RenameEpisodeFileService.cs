@@ -109,8 +109,7 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var f in files)
             {
                 var file = f;
-                var linkedEpisodeIds = additionalLinks?[file.Id].ToHashSet();
-                var episodesInFile = episodes.Where(e => e.EpisodeFileId == file.Id || (linkedEpisodeIds?.Contains(e.Id) ?? false)).ToList();
+                var episodesInFile = LanguageSlotHelper.GetEpisodesForFile(episodes, file.Id, additionalLinks);
                 var episodeFilePath = Path.Combine(series.Path, file.RelativePath);
 
                 if (!episodesInFile.Any())
