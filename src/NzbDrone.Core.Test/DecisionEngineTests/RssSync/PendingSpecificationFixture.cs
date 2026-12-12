@@ -195,5 +195,40 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
         }
+
+        private void GivenMultiLanguagePending(params Language[] pendingLanguages)
+        {
+            _series.WantedLanguages = new List<Language> { Language.English, Language.Danish };
+
+            GivenPendingQueue(new List<RemoteEpisode>
+            {
+                new RemoteEpisode
+                {
+                    Series = _series,
+                    Episodes = new List<Episode> { _episode },
+                    Languages = pendingLanguages.ToList()
+                }
+            });
+        }
+
+        [Test]
+        public void should_return_true_when_pending_release_is_for_another_language_slot()
+        {
+            GivenMultiLanguagePending(Language.English);
+
+            _remoteEpisode.Languages = new List<Language> { Language.Danish };
+
+            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_when_pending_release_shares_a_language_slot()
+        {
+            GivenMultiLanguagePending(Language.English, Language.Danish);
+
+            _remoteEpisode.Languages = new List<Language> { Language.Danish };
+
+            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+        }
     }
 }

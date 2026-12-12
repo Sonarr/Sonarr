@@ -1,6 +1,7 @@
 using System.Linq;
 using NLog;
 using NzbDrone.Core.Download.Pending;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
@@ -39,7 +40,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             var matchingEpisode = pending.Where(q => q.RemoteEpisode?.Series != null &&
                                                      q.RemoteEpisode.Series.Id == subject.Series.Id &&
-                                                     q.RemoteEpisode.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
+                                                     q.RemoteEpisode.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any() &&
+                                                     SharesLanguageSlot(subject, q.RemoteEpisode))
                                        .ToList();
 
             if (matchingEpisode.Any())
@@ -49,6 +51,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             }
 
             return DownloadSpecDecision.Accept();
+        }
+
+        // Series with several wanted languages: only a pending release for the same language slot delays this one
+        private static bool SharesLanguageSlot(RemoteEpisode subject, RemoteEpisode pending)
+        {
+            var series = subject.Series;
+
+            if (!series.IsMultiLanguage())
+            {
+                return true;
+            }
+
+            return LanguageSlotHelper.GetSlots(series, subject.Languages)
+                                     .Intersect(LanguageSlotHelper.GetSlots(series, pending.Languages))
+                                     .Any();
         }
     }
 }
