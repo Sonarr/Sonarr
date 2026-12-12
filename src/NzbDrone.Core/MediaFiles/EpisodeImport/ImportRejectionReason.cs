@@ -39,5 +39,6 @@ public enum ImportRejectionReason
     NotCustomFormatUpgrade,
     NotCustomFormatUpgradeAfterRename,
     MultiSeason,
-    MultipleSeries
+    MultipleSeries,
+    ExtraLanguageCopy
 }

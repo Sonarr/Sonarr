@@ -300,6 +300,7 @@ const mediaInfoTokens = [
 ];
 
 const otherTokens = [
+  { token: '{Language Slots}', example: '[EN+DA]' },
   { token: '{Release Group}', example: 'Rls Grp', footNotes: '1' },
   { token: '{Custom Formats}', example: 'iNTERNAL' },
   {

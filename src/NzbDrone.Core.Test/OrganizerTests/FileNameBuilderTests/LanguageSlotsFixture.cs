@@ -113,5 +113,41 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Subject.BuildFileName(_episodes, _series, _episodeFile)
                    .Should().Be("Series Title - S01E01 - Pilot");
         }
+
+        [TestCase("{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}{-Release Group}", "Series Title - S01E01 - Pilot HDTV-720p [DA]-GRP")]
+        [TestCase("{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full} {-Release Group}", "Series Title - S01E01 - Pilot HDTV-720p [DA] -GRP")]
+        [TestCase("{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full} {[Release Group]}", "Series Title - S01E01 - Pilot HDTV-720p [DA] [GRP]")]
+        [TestCase("{[Release Group]} {Series Title} - S{season:00}E{episode:00} - {Episode Title}", "[GRP] Series Title - S01E01 - Pilot [DA]")]
+        public void should_put_language_slots_before_a_trailing_release_group(string format, string expected)
+        {
+            _episodeFile.ReleaseGroup = "GRP";
+            _namingConfig.StandardEpisodeFormat = format;
+
+            Subject.BuildFileName(_episodes, _series, _episodeFile)
+                   .Should().Be(expected);
+        }
+
+        [TestCase("{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}{-Release Group}")]
+        [TestCase("{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full} {[Release Group]}")]
+        public void should_parse_release_group_not_language_slots_from_built_name(string format)
+        {
+            _episodeFile.ReleaseGroup = "GRP";
+            _namingConfig.StandardEpisodeFormat = format;
+
+            var name = Subject.BuildFileName(_episodes, _series, _episodeFile);
+
+            NzbDrone.Core.Parser.ReleaseGroupParser.ParseReleaseGroup(name).Should().Be("GRP");
+        }
+
+        [Test]
+        public void should_not_add_empty_language_slots_when_file_fills_no_slot()
+        {
+            _episodeFile.ReleaseGroup = "GRP";
+            _episodeFile.Languages = new List<Language> { Language.French };
+            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}{-Release Group}";
+
+            Subject.BuildFileName(_episodes, _series, _episodeFile)
+                   .Should().Be("Series Title - S01E01 - Pilot HDTV-720p-GRP");
+        }
     }
 }
