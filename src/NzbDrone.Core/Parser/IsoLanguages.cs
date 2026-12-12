@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Organizer;
@@ -65,6 +66,31 @@ namespace NzbDrone.Core.Parser
                                                                new IsoLanguage("ka", "", "kat", Language.Georgian),
                                                                new IsoLanguage("ga", "", "gle", Language.Irish)
                                                            };
+
+        // Keep the existing short code for the default language. Add a region only
+        // when a different language in the catalog would otherwise use the same code.
+        private static readonly IReadOnlyDictionary<Language, string> RegionalSubtitleCodes = All
+            .GroupBy(language => language.TwoLetterCode)
+            .SelectMany(group => group.Skip(1).Where(language => language.Language != group.First().Language &&
+                                                               !string.IsNullOrEmpty(language.CountryCode)))
+            .ToDictionary(language => language.Language,
+                          language => $"{language.TwoLetterCode}-{language.CountryCode.ToUpperInvariant()}");
+
+        private static readonly HashSet<string> SubtitleCultures = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+            .Select(culture => culture.Name)
+            .Concat(RegionalSubtitleCodes.Values)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // Resolve an explicit locale separately from the default code used to write a language.
+        internal static IsoLanguage FindRegionalSubtitleLanguage(string code)
+        {
+            return SubtitleCultures.Contains(code) ? Find(code) ?? Find(code[..2]) : null;
+        }
+
+        public static string GetSubtitleCode(Language language)
+        {
+            return RegionalSubtitleCodes.TryGetValue(language, out var code) ? code : Get(language)?.TwoLetterCode;
+        }
 
         private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new Dictionary<string, Language>
         {
