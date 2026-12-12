@@ -25,10 +25,6 @@ namespace NzbDrone.Core.Parser
 //                new Regex(@"^(?:(?<absoluteepisode>\d{2,3})(?:_|-|\s|\.)+)+(?<title>.+?)(?:\W|_)+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]){1,2}(?<episode>\d{2}(?!\d+)))+)",
 //                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Parenthesized multi-season packs, with optional extras
-                new Regex(@"^\[(?<subgroup>[^\]]+)\]\s*(?<title>.+?)\s+\(Seasons\s+(?<season>\d{1,2})\s*-\s*(?<season>\d{1,2})(?:\s*\+\s*Extras)?\s*\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
                 // Daily episode with year in series title and air time after date (Plex DVR format)
                 new Regex(@"^^(?<title>.+?\((?<titleyear>\d{4})\))[-_. ]+(?<airyear>19[4-9]\d|20\d\d)(?<sep>[-_]?)(?<airmonth>0\d|1[0-2])\k<sep>(?<airday>[0-2]\d|3[01])[-_. ]\d{2}[-_. ]\d{2}[-_. ]\d{2}",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled),
@@ -98,7 +94,7 @@ namespace NzbDrone.Core.Parser
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Anime - [SubGroup] Multi-season pack
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+S(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:-S?|[-_. ]{1,3}S)(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))){1,}",
+                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+[\(\[]?(?:S|(?:Seasons?|Saisons?|Stagione|Sezon)[-_. ]?)(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:-(?:S|(?:Seasons?|Saisons?|Stagione|Sezon)[-_. ]?)?|[-_. ]{1,3}(?:S|(?:Seasons?|Saisons?|Stagione|Sezon)[-_. ]?))(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))){1,}",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Anime - [SubGroup] Partial season pack
@@ -222,7 +218,7 @@ namespace NzbDrone.Core.Parser
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Multi-season pack
-                new Regex(@"^(?<title>.+?)(Complete Series)?[-_. ]+(?:S|(?:Season|Saison|Series|Stagione)[_. ])(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:[-_. ]{1}|[-_. ]{3})(?:S|(?:Season|Saison|Series|Stagione)[_. ])?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))){1,}",
+                new Regex(@"^(?<title>.+?)(Complete Series)?[-_. ]+[\(\[]?(?:S|(?:Seasons?|Saisons?|Series|Stagione|Sezon)[_. ])(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:[-_. ]{1}|[-_. ]{3})(?:S|(?:Seasons?|Saisons?|Series|Stagione|Sezon)[_. ])?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))){1,}",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Partial season pack
