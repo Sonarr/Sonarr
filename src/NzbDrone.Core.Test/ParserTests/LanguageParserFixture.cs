@@ -608,6 +608,70 @@ namespace NzbDrone.Core.Test.ParserTests
             subtitleTitleInfo.Language.Should().BeEquivalentTo((Language)expectedLanguage);
         }
 
+        [TestCase("Video.pt-BR.srt", "Portuguese (Brazil)", null, 0, new string[0])]
+        [TestCase("Video.PT-br.forced.srt", "Portuguese (Brazil)", null, 0, new[] { "forced" })]
+        [TestCase("Series.Title.S01E01.BR.pt-BR.srt", "Portuguese (Brazil)", "BR", 0, new string[0])]
+        [TestCase("Series.Title.S01E01.Commentary - 2.es-MX.sdh.ass", "Spanish (Latino)", "Commentary", 2, new[] { "sdh" })]
+        [TestCase("Video.2.pt-BR.srt", "Portuguese (Brazil)", null, 2, new string[0])]
+        [TestCase("Video.en-GB.srt", "English", null, 0, new string[0])]
+        [TestCase("Series.Title.S01E01.CA.fr-CA.srt", "French", "CA", 0, new string[0])]
+        [TestCase("Video.Title - 3.de-AT.forced.ass", "German", "Title", 3, new[] { "forced" })]
+        public void should_parse_regional_subtitle_language_title_and_tags(string fileName, string language, string title, int copy, string[] tags)
+        {
+            LanguageParser.ParseSubtitleLanguage(fileName).Should().Be((Language)language);
+
+            var info = LanguageParser.ParseSubtitleLanguageInformation(fileName);
+
+            info.Language.Should().Be((Language)language);
+            info.Title.Should().Be(title);
+            info.Copy.Should().Be(copy);
+            info.LanguageTags.Should().Equal(tags);
+        }
+
+        [TestCase("PT-br", "Portuguese (Brazil)")]
+        [TestCase("ES-mx", "Spanish (Latino)")]
+        [TestCase("EN-gb", "English")]
+        [TestCase("FR-ca", "French")]
+        [TestCase("DE-at", "German")]
+        public void should_keep_regional_language_and_flags_in_subtitle_suffix(string code, string languageName)
+        {
+            var language = (Language)languageName;
+            var fileName = $"Series.Title.S01E01.default.{code}.forced.sdh.ass";
+
+            var info = LanguageParser.ParseBasicSubtitle(fileName);
+
+            info.Language.Should().Be(language);
+            info.LanguageTags.Should().Equal("default", "forced", "sdh");
+            info.RegionalCode.Should().Be(code[..2].ToLowerInvariant() + code[2..].ToUpperInvariant());
+        }
+
+        [TestCase("pt-BR", "Portuguese (Brazil)")]
+        [TestCase("es-MX", "Spanish (Latino)")]
+        [TestCase("en-GB", "English")]
+        [TestCase("fr-CA", "French")]
+        [TestCase("de-AT", "German")]
+        public void should_keep_regional_language_when_subtitle_title_follows_the_code(string code, string languageName)
+        {
+            var info = LanguageParser.ParseSubtitleLanguageInformation($"Series.Title.S01E01.{code}.Commentary.forced.srt");
+
+            info.Language.Should().Be((Language)languageName);
+            info.Title.Should().Be("Commentary");
+            info.RegionalCode.Should().Be(code);
+            info.LanguageTags.Should().Equal("forced");
+        }
+
+        [TestCase("Video.pt-ZZ.srt", "Unknown")]
+        [TestCase("Video.spa.forced.ass", "Spanish")]
+        [TestCase("Video.fre.srt", "French")]
+        [TestCase("Video.deu.srt", "German")]
+        [TestCase("Video.por.srt", "Portuguese")]
+        [TestCase("Video.jpn.srt", "Japanese")]
+        [TestCase("Video.cze.srt", "Czech")]
+        public void should_keep_legacy_subtitle_language_lookup(string fileName, string languageName)
+        {
+            LanguageParser.ParseSubtitleLanguage(fileName).Should().Be((Language)languageName);
+        }
+
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.forced.ass")]
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.ass")]
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].ass")]
