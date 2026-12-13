@@ -25,10 +25,8 @@ export SONARR_TESTS_LOG_OUTPUT="File"
 VSTEST_PARAMS="--logger:nunit;LogFilePath=TestResult.xml"
 
 if [ "$PLATFORM" = "Mac" ]; then
-
   export DYLD_FALLBACK_LIBRARY_PATH="$TEST_DIR:$MONOPREFIX/lib:/usr/local/lib:/lib:/usr/lib"
   echo $DYLD_FALLBACK_LIBRARY_PATH
-  mono --version
 
   # To debug which libraries are being loaded:
   # export DYLD_PRINT_LIBRARIES=YES
