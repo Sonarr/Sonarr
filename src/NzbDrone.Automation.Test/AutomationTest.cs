@@ -19,7 +19,7 @@ namespace NzbDrone.Automation.Test
     public abstract class AutomationTest
     {
         private NzbDroneRunner _runner;
-        protected ChromeDriver driver;
+        protected WebDriver driver;
 
         public AutomationTest()
         {
@@ -34,20 +34,20 @@ namespace NzbDrone.Automation.Test
         [OneTimeSetUp]
         public void SmokeTestSetup()
         {
-            var options = new ChromeOptions();
-            options.AddArguments("--headless");
             var service = ChromeDriverService.CreateDefaultService();
+
+            var options = new ChromeOptions();
+            options.AddArguments("--headless=new");
+            options.AddArgument("--window-size=1920,1080");
 
             // Timeout as windows automation tests seem to take alot longer to get going
             driver = new ChromeDriver(service, options, TimeSpan.FromMinutes(3));
-
-            driver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
 
             _runner = new NzbDroneRunner(LogManager.GetCurrentClassLogger(), null);
             _runner.KillAll();
             _runner.Start(true);
 
-            driver.Url = "http://localhost:8989";
+            driver.Navigate().GoToUrl("http://localhost:8989");
 
             var page = new PageBase(driver);
             page.WaitForNoSpinner();
@@ -67,8 +67,8 @@ namespace NzbDrone.Automation.Test
         {
             try
             {
-                var image = ((ITakesScreenshot)driver).GetScreenshot();
-                image.SaveAsFile($"./{name}_test_screenshot.png", ScreenshotImageFormat.Png);
+                var image = (driver as ITakesScreenshot).GetScreenshot();
+                image.SaveAsFile($"./{name}_test_screenshot.png");
             }
             catch (Exception ex)
             {
