@@ -12,18 +12,18 @@ namespace NzbDrone.Core.Profiles.Releases
         public bool AirDateRestriction { get; set; }
         public int AirDateGracePeriod { get; set; }
         public bool AllowSeasonPackWithoutAllEpisodesAired { get; set; }
-        public List<int> IndexerIds { get; set; }
+        public HashSet<int> IndexerIds { get; set; }
         public HashSet<int> Tags { get; set; }
         public HashSet<int> ExcludedTags { get; set; }
 
         public ReleaseProfile()
         {
             Enabled = true;
-            Required = new List<string>();
-            Ignored = new List<string>();
-            IndexerIds = new List<int>();
-            Tags = new HashSet<int>();
-            ExcludedTags = new HashSet<int>();
+            Required = [];
+            Ignored = [];
+            IndexerIds = [];
+            Tags = [];
+            ExcludedTags = [];
         }
     }
 
