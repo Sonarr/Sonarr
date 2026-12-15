@@ -16,6 +16,7 @@ using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv;
 
@@ -154,6 +155,12 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 var tvShow = new XElement("tvshow");
 
                 tvShow.Add(new XElement("title", series.Title));
+
+                var originalLanguage = IsoLanguages.Get(series.OriginalLanguage);
+                if (originalLanguage != null)
+                {
+                    tvShow.Add(new XElement("originallanguage", originalLanguage.ThreeLetterCode));
+                }
 
                 if (series.Ratings != null && series.Ratings.Votes > 0)
                 {
