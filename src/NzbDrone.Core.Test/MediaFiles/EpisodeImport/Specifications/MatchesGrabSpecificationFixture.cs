@@ -5,6 +5,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
+using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -109,7 +110,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         {
             GivenHistoryForEpisodes(_episode2);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeFalse();
+            var result = Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem);
+
+            result.Accepted.Should().BeFalse();
+            result.Reason.Should().Be(ImportRejectionReason.EpisodeNotFoundInRelease);
+            result.Message.Should().StartWith($"File was identified as episode {_episode1.SeasonNumber}x{_episode1.EpisodeNumber:00}, which was not expected in the grabbed release:");
         }
 
         [Test]
@@ -117,7 +122,24 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         {
             GivenHistoryForEpisodes(_episode2, _episode3);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeFalse();
+            var result = Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem);
+
+            result.Accepted.Should().BeFalse();
+            result.Reason.Should().Be(ImportRejectionReason.EpisodeNotFoundInRelease);
+            result.Message.Should().StartWith($"File was identified as episode {_episode1.SeasonNumber}x{_episode1.EpisodeNumber:00}, which was not expected in the grabbed release:");
+        }
+
+        [Test]
+        public void should_be_rejected_with_plural_message_if_multiple_file_episodes_are_unexpected()
+        {
+            _localEpisode.Episodes = new List<Episode> { _episode1, _episode2 };
+            GivenHistoryForEpisodes(_episode3);
+
+            var result = Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem);
+
+            result.Accepted.Should().BeFalse();
+            result.Reason.Should().Be(ImportRejectionReason.EpisodeNotFoundInRelease);
+            result.Message.Should().StartWith($"File was identified as episodes {_episode1.SeasonNumber}x{_episode1.EpisodeNumber:00}, {_episode2.SeasonNumber}x{_episode2.EpisodeNumber:00}, which were not expected in the grabbed release:");
         }
     }
 }
