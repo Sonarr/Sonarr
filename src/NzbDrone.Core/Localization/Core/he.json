@@ -24,6 +24,7 @@
     "AddDownloadClientError": "לא ניתן להוסיף לקוח הורדות חדש, אנא נסה שוב.",
     "AddDownloadClientImplementation": "הוסף לקוח הורדות - {implementationName}",
     "AddExclusion": "הוסף החרגה",
+    "AddFavoriteFolderWithPath": "הוסף{path}לתיקיית מועדפים",
     "AddImportList": "הוסף רשימת ייבוא",
     "AddImportListExclusion": "הוסף החרגה לרשימת ייבוא",
     "AddImportListExclusionError": "לא ניתן להוסיף החרגה חדשה לרשימת ייבוא, אנא נסה שוב.",
