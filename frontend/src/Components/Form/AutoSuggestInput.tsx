@@ -1,4 +1,10 @@
-import { autoUpdate, flip, size, useFloating } from '@floating-ui/react-dom';
+import {
+  autoUpdate,
+  flip,
+  FloatingPortal,
+  size,
+  useFloating,
+} from '@floating-ui/react';
 import classNames from 'classnames';
 import React, {
   FocusEvent,
@@ -135,21 +141,23 @@ function AutoSuggestInput<T = any>(props: AutoSuggestInputProps<T>) {
       const { key, ...otherContainerProps } = containerProps;
 
       return (
-        <div
-          ref={refs.setFloating}
-          style={floatingStyles}
-          className={children ? styles.suggestionsContainerOpen : undefined}
-        >
+        <FloatingPortal id="portal-root">
           <div
-            key={key}
-            {...otherContainerProps}
-            style={{
-              maxHeight: enforceMaxHeight ? maxHeight : undefined,
-            }}
+            ref={refs.setFloating}
+            style={floatingStyles}
+            className={children ? styles.suggestionsContainerOpen : undefined}
           >
-            {children}
+            <div
+              key={key}
+              {...otherContainerProps}
+              style={{
+                maxHeight: enforceMaxHeight ? maxHeight : undefined,
+              }}
+            >
+              {children}
+            </div>
           </div>
-        </div>
+        </FloatingPortal>
       );
     },
     [enforceMaxHeight, floatingStyles, maxHeight, refs.setFloating]
