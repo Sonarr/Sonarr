@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Profiles.Releases
         {
             return AllForTags(tagIds)
                 .Where(r => r.Enabled)
-                .Where(r => r.IndexerIds.Contains(indexerId) || r.IndexerIds.Empty())
+                .Where(r => r.IndexerIds.Contains(indexerId) || r.IndexerIds.Empty() || (r.IndexerIds.Count == 1 && r.IndexerIds.Contains(0)))
                 .ToList();
         }
 
