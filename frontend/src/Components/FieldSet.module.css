@@ -16,3 +16,9 @@
   background-color: var(--paperCard);
   gap: 16px;
 }
+
+@media (--breakpointSmall) {
+  .fieldSet {
+    padding: 8px;
+  }
+}
