@@ -17,12 +17,11 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Type"" = 2
-                                     AND EXISTS (
-                                         SELECT 1 FROM ""MetadataFiles"" AS ""Other""
-                                         WHERE ""Other"".""Type"" = 2
-                                         AND ""Other"".""SeriesId"" = ""MetadataFiles"".""SeriesId""
-                                         AND ""Other"".""RelativePath"" = ""MetadataFiles"".""RelativePath""
-                                         AND ""Other"".""Consumer"" <> ""MetadataFiles"".""Consumer""
+                                     AND (""SeriesId"", ""RelativePath"") IN (
+                                         SELECT ""SeriesId"", ""RelativePath"" FROM ""MetadataFiles""
+                                         WHERE ""Type"" = 2
+                                         GROUP BY ""SeriesId"", ""RelativePath""
+                                         HAVING COUNT(DISTINCT ""Consumer"") > 1
                                      )");
         }
     }
