@@ -489,6 +489,27 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_find_series_when_only_one_of_all_titles_matches()
+        {
+            var title = "Series Title";
+
+            _parsedEpisodeInfo.SeriesTitle = "Series Pinyin | Series Title | Series Alias";
+            _parsedEpisodeInfo.SeriesTitleInfo.AllTitles = [
+                "Series Pinyin",
+                title,
+                "Series Alias"
+            ];
+
+            Mocker.GetMock<ISeriesService>()
+                .Setup(s => s.FindAllByTitle(title))
+                .Returns(new List<Series> { _series });
+
+            var result = Subject.Map(_parsedEpisodeInfo, 0, 0, "", 0, null);
+
+            result.Series.Should().Be(_series);
+        }
+
+        [Test]
         public void should_not_have_a_mapped_season_number_when_the_scene_mapping_has_no_season()
         {
             GivenMatchBySeriesTitle();

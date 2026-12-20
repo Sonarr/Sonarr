@@ -105,6 +105,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Босх.Спадок.AKA.Series.Legacy.S02.1080p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-APEX", "Босх Спадок", "Series Legacy")]
         [TestCase("[Judas] Series E (Series J) (Season 04) [1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs] (Batch)", "Series E", "Series J")]
         [TestCase("Serie / Series [S01E02] [MULTI] [1080p] [HMAX] [WEB-DL] [H.264] [DDP5.1.Atmos-K83] [Lektor i Napisy PL]", "Serie", "Series")]
+        [TestCase("Serie / Series / Seriale [S01E02] [MULTI] [1080p] [HMAX] [WEB-DL] [H.264] [DDP5.1.Atmos-K83] [Lektor i Napisy PL]", "Serie", "Series", "Seriale")]
+        [TestCase("[JRx7] 成何体统 | Series Pinyin | Series Title | Series Alias - 05 (1080p AVC)", "Series Pinyin", "Series Title", "Series Alias")]
+        [TestCase("[JRx7] 长生界 | Series Pinyin | Series Title - 06 (1080p HEVC HBR)", "Series Pinyin", "Series Title")]
         public void should_parse_multiple_series_titles(string postTitle, params string[] titles)
         {
             var seriesTitleInfo = Parser.Parser.ParseTitle(postTitle).SeriesTitleInfo;
