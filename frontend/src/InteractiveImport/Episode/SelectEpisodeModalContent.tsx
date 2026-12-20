@@ -65,6 +65,7 @@ function useSelectableEpisodes(
   seasonNumbers: number[] = []
 ) {
   const isMultiSeason = seasonNumbers.length > 1;
+  const { sortKey, sortDirection } = useEpisodeSelectionOptions();
 
   const result = useEpisodes({
     seriesId,
@@ -72,11 +73,22 @@ function useSelectableEpisodes(
     isSelection: true,
   });
 
-  const data = useMemo(() => {
+  const episodes = useMemo(() => {
     return isMultiSeason
       ? result.data.filter((e) => seasonNumbers.includes(e.seasonNumber))
       : result.data;
   }, [result.data, isMultiSeason, seasonNumbers]);
+
+  const data = useMemo(() => {
+    const { data: sorted } = clientSideFilterAndSort<Episode>(episodes, {
+      sortKey,
+      sortDirection,
+    });
+
+    return isMultiSeason
+      ? [...sorted].sort((a, b) => a.seasonNumber - b.seasonNumber)
+      : sorted;
+  }, [episodes, sortKey, sortDirection, isMultiSeason]);
 
   return { ...result, data };
 }
@@ -158,13 +170,10 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
     }, []);
 
     const episodesPerFile = selectedEpisodes.length / selectedIds.length;
-    const sortedEpisodes = selectedEpisodes.sort((a, b) => {
-      return a.seasonNumber - b.seasonNumber;
-    });
 
     const mappedEpisodes = selectedIds.map((id, index): SelectedEpisode => {
       const startingIndex = index * episodesPerFile;
-      const episodes = sortedEpisodes.slice(
+      const episodes = selectedEpisodes.slice(
         startingIndex,
         startingIndex + episodesPerFile
       );
@@ -186,17 +195,6 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
         ? translate('CountSelectedFiles', { selectedCount })
         : translate('CountSelectedFile', { selectedCount });
   }
-
-  const items = useMemo(() => {
-    const { data: sorted } = clientSideFilterAndSort<Episode>(data, {
-      sortKey,
-      sortDirection,
-    });
-
-    return isMultiSeason
-      ? [...sorted].sort((a, b) => a.seasonNumber - b.seasonNumber)
-      : sorted;
-  }, [data, sortKey, sortDirection, isMultiSeason]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -222,7 +220,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
 
           {error ? <div>{errorMessage}</div> : null}
 
-          {isFetched && !!items.length ? (
+          {isFetched && !!data.length ? (
             <Table
               columns={columns}
               selectAll={true}
@@ -234,7 +232,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
               onSelectAllChange={onSelectAllChange}
             >
               <TableBody>
-                {items.map((item) => {
+                {data.map((item) => {
                   return item.title.toLowerCase().includes(filter) ||
                     item.episodeNumber === filterEpisodeNumber ? (
                     <SelectEpisodeRow
