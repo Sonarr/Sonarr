@@ -12,7 +12,7 @@ interface PendingChangesStore<T extends object> {
   pendingChanges: Partial<T>;
 }
 
-function areValuesEqual(value: unknown, originalValue: unknown) {
+export function arePendingValuesEqual(value: unknown, originalValue: unknown) {
   if (Array.isArray(value) && Array.isArray(originalValue)) {
     return isEqual(new Set(value), new Set(originalValue));
   }
@@ -68,7 +68,7 @@ export const usePendingChangesStore = <T extends object>(
     }
 
     return keys.some(
-      (key) => !areValuesEqual(pendingChanges[key], originalValues[key])
+      (key) => !arePendingValuesEqual(pendingChanges[key], originalValues[key])
     );
   }, [pendingChanges, originalValues]);
 

@@ -7,6 +7,7 @@ import {
   Route,
   RouterProvider,
 } from 'react-router-dom';
+import UnsavedChangesProvider from 'Components/Modal/UnsavedChangesProvider';
 import Page from 'Components/Page/Page';
 import ApplyTheme from './ApplyTheme';
 import { appRouteElements } from './AppRoutes';
@@ -16,9 +17,11 @@ function PageLayout() {
   return (
     <>
       <ApplyTheme />
-      <Page>
-        <Outlet />
-      </Page>
+      <UnsavedChangesProvider>
+        <Page>
+          <Outlet />
+        </Page>
+      </UnsavedChangesProvider>
     </>
   );
 }
