@@ -154,7 +154,7 @@ function EpisodeRow({
 
         if (name === 'title') {
           return (
-            <TableRowCell key={name} className={styles.title}>
+            <TableRowCell key={name}>
               <EpisodeTitleLink
                 episodeId={id}
                 seriesId={seriesId}
