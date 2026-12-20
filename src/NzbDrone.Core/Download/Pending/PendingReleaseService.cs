@@ -214,11 +214,12 @@ namespace NzbDrone.Core.Download.Pending
             }
 
             // Return best quality release for each episode group, this may result in multiple for the same episode if the episodes in each release differ
-            var deduped = queued.Where(q => q.Episodes.Any()).GroupBy(q => q.Episodes.Select(e => e.Id)).Select(g =>
+            var deduped = queued.Where(q => q.Episodes.Any()).GroupBy(q => string.Join(",", q.Episodes.Select(e => e.Id).Order())).Select(g =>
             {
                 var series = g.First().Series;
 
                 return g.OrderByDescending(e => e.Quality, new QualityModelComparer(series.QualityProfile))
+                        .ThenByDescending(q => series.QualityProfile.Value.CalculateCustomFormatScore(q.RemoteEpisode.CustomFormats))
                         .ThenBy(q => PrioritizeDownloadProtocol(q.Series, q.Protocol))
                         .First();
             });
