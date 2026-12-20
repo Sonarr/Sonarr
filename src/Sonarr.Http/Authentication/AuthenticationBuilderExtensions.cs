@@ -215,7 +215,7 @@ namespace Sonarr.Http.Authentication
         private static AuthenticationBuilder AddForms(this AuthenticationBuilder authenticationBuilder, string name)
         {
             authenticationBuilder.Services.AddOptions<CookieAuthenticationOptions>(nameof(AuthenticationType.Forms))
-                .Configure<IConfigFileProvider>((options, configFileProvider) =>
+                .Configure<IConfigFileProvider, IUserService, ISecurityStampService>((options, configFileProvider, userService, securityStampService) =>
                 {
                     var instanceName = GetCleanInstanceName(configFileProvider.InstanceName);
 
@@ -225,6 +225,18 @@ namespace Sonarr.Http.Authentication
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
                     options.SlidingExpiration = true;
                     options.ReturnUrlParameter = "returnUrl";
+                    options.Events.OnValidatePrincipal = context =>
+                    {
+                        if (securityStampService.IsValid(userService.FindUser(), context.Principal?.FindFirst(FormsPrincipal.SecurityStampClaim)?.Value))
+                        {
+                            return Task.CompletedTask;
+                        }
+
+                        context.RejectPrincipal();
+
+                        return context.HttpContext.SignOutAsync(nameof(AuthenticationType.Forms));
+                    };
+
                     options.Events.OnRedirectToLogin = context => EventOnRedirectCookiesLogin(context, 401);
                     options.Events.OnRedirectToAccessDenied = context => EventOnRedirectCookiesLogin(context, 403);
                 });

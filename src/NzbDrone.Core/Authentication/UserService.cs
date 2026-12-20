@@ -2,6 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
+using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Authentication
@@ -22,11 +23,15 @@ namespace NzbDrone.Core.Authentication
         private const int SALT_SIZE = 128 / 8;
         private const int NUMBER_OF_BYTES = 256 / 8;
 
-        private readonly IUserRepository _repo;
+        private const string USER_CACHE_KEY = "user";
 
-        public UserService(IUserRepository repo)
+        private readonly IUserRepository _repo;
+        private readonly ICached<User> _cache;
+
+        public UserService(IUserRepository repo, ICacheManager cacheManager)
         {
             _repo = repo;
+            _cache = cacheManager.GetCache<User>(GetType());
         }
 
         public User Add(string username, string password)
@@ -39,17 +44,25 @@ namespace NzbDrone.Core.Authentication
 
             SetUserHashedPassword(user, password);
 
-            return _repo.Insert(user);
+            var added = _repo.Insert(user);
+
+            _cache.Clear();
+
+            return added;
         }
 
         public User Update(User user)
         {
-            return _repo.Update(user);
+            var updated = _repo.Update(user);
+
+            _cache.Clear();
+
+            return updated;
         }
 
         public User Upsert(string username, string password)
         {
-            var user = FindUser();
+            var user = _repo.SingleOrDefault();
 
             if (user == null)
             {
@@ -73,7 +86,7 @@ namespace NzbDrone.Core.Authentication
 
         public User FindUser()
         {
-            return _repo.SingleOrDefault();
+            return _cache.Get(USER_CACHE_KEY, () => _repo.SingleOrDefault());
         }
 
         public User FindUser(string username, string password)

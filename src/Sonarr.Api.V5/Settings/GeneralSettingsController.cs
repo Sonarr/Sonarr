@@ -9,6 +9,7 @@ using NzbDrone.Core.Update;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using Sonarr.Http;
+using Sonarr.Http.Authentication;
 using Sonarr.Http.Validation;
 
 namespace Sonarr.Api.V5.Settings;
@@ -156,6 +157,7 @@ public class GeneralSettingsController : SettingsController<GeneralSettingsResou
         return resource;
     }
 
+    [RefreshFormsSession]
     public override Results<Accepted<GeneralSettingsResource>, NotFound> SaveSettings(GeneralSettingsResource resource)
     {
         resource.TrustedNetworks = IPNetworkParser.NormalizeList(resource.TrustedNetworks);
