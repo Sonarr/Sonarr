@@ -557,9 +557,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 localEpisode.Series = series;
                 localEpisode.Episodes = episodes;
                 localEpisode.ReleaseGroup = file.ReleaseGroup;
-                localEpisode.Quality = file.Quality;
                 localEpisode.IndexerFlags = (IndexerFlags)file.IndexerFlags;
                 localEpisode.ReleaseType = file.ReleaseType;
+
+                if (file.Quality != null && file.Quality.Quality != Quality.Unknown)
+                {
+                    localEpisode.Quality = file.Quality;
+                }
 
                 if (file.Languages is { Count: > 0 } && file.Languages.All(l => l is not null && l.IsValid()))
                 {
@@ -593,9 +597,23 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 }
             }
 
-            if (imported.Any())
+            var importedCount = imported.Count(i => i.Result == ImportResultType.Imported);
+
+            if (importedCount > 0)
             {
-                _logger.ProgressTrace("Manually imported {0} files", imported.Count);
+                _logger.ProgressTrace("Manually imported {0} files", importedCount);
+            }
+
+            var failedImports = imported.Where(i => i.Result != ImportResultType.Imported).ToList();
+
+            foreach (var failedImport in failedImports)
+            {
+                _logger.Warn("Failed to manually import {0}: {1}", failedImport.ImportDecision.LocalEpisode.Path, string.Join("; ", failedImport.Errors));
+            }
+
+            if (message.Files.Any() && importedCount == 0)
+            {
+                throw new InvalidOperationException("Manual import failed for all files");
             }
 
             var untrackedImports = importedUntrackedDownload.Where(i => i.Result == ImportResultType.Imported).ToList();
