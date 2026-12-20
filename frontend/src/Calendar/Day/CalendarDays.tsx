@@ -1,6 +1,5 @@
 import classNames from 'classnames';
-import moment from 'moment-timezone';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useAppValue } from 'App/appStore';
 import { useCalendarOption } from 'Calendar/calendarOptionsStore';
 import * as calendarViews from 'Calendar/calendarViews';
@@ -9,6 +8,7 @@ import {
   goToPreviousRange,
   useCalendarDates,
 } from 'Calendar/useCalendar';
+import useTodaysDate from 'Calendar/useTodaysDate';
 import translate from 'Utilities/String/translate';
 import CalendarDay from './CalendarDay';
 import CalendarTableHeader from './CalendarTableHeader';
@@ -19,26 +19,12 @@ function CalendarDays() {
   const dates = useCalendarDates();
   const isSidebarVisible = useAppValue('isSidebarVisible');
 
-  const updateTimeout = useRef<ReturnType<typeof setTimeout>>();
   const touchStart = useRef<number | null>(null);
   const isEventModalOpen = useRef(false);
-  const [todaysDate, setTodaysDate] = useState(
-    moment().startOf('day').toISOString()
-  );
+  const todaysDate = useTodaysDate();
 
   const handleEventModalOpenToggle = useCallback((isOpen: boolean) => {
     isEventModalOpen.current = isOpen;
-  }, []);
-
-  const scheduleUpdate = useCallback(() => {
-    clearTimeout(updateTimeout.current);
-
-    const todaysDate = moment().startOf('day');
-    const diff = moment().diff(todaysDate.clone().add(1, 'day'));
-
-    setTodaysDate(todaysDate.toISOString());
-
-    updateTimeout.current = setTimeout(scheduleUpdate, diff);
   }, []);
 
   const handleTouchStart = useCallback(
@@ -91,12 +77,6 @@ function CalendarDays() {
       return;
     }
   }, []);
-
-  useEffect(() => {
-    if (view === calendarViews.MONTH) {
-      scheduleUpdate();
-    }
-  }, [view, scheduleUpdate]);
 
   useEffect(() => {
     window.addEventListener('touchstart', handleTouchStart);
