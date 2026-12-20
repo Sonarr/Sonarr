@@ -3,3 +3,9 @@
 
   width: 150px;
 }
+
+@media (--breakpointSmall) {
+  .space {
+    width: auto;
+  }
+}

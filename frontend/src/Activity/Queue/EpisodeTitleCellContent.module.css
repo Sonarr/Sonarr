@@ -11,3 +11,7 @@
   font-weight: 600;
   cursor: default;
 }
+
+.link {
+  composes: link from 'Episode/EpisodeTitleLink.module.css';
+}
