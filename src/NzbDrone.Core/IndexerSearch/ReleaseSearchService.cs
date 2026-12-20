@@ -449,12 +449,15 @@ namespace NzbDrone.Core.IndexerSearch
                     .ToList();
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-                downloadDecisions.AddRange(decisions);
+
+                // Permanently rejected releases are only shown by interactive searches, so automatic searches don't keep them
+                downloadDecisions.AddRange(decisions.Where(d => interactiveSearch || !d.Rejected));
             }
 
             foreach (var episode in episodesToSearch.Where(ep => !allEpisodesAiredOrAiringSoon))
             {
-                downloadDecisions.AddRange(await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true));
+                var decisions = await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true);
+                downloadDecisions.AddRange(decisions.Where(d => interactiveSearch || !d.Rejected));
             }
 
             return DeDupeDecisions(downloadDecisions);
