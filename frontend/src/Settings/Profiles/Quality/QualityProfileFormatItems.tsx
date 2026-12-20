@@ -52,7 +52,11 @@ function QualityProfileFormatItems({
           return bScore - aScore;
         }
 
-        return a.name.localeCompare(b.name, undefined, { numeric: true });
+        return (a.displayName || a.name).localeCompare(
+          b.displayName || b.name,
+          undefined,
+          { numeric: true }
+        );
       })
       .map((x) => items[x.format]);
   }, [profileFormatItems, sortFormatItems]);
@@ -99,12 +103,13 @@ function QualityProfileFormatItems({
         </div>
 
         {order.map((index) => {
-          const { format, name, score } = profileFormatItems[index];
+          const { format, name, displayName, score } = profileFormatItems[index];
           return (
             <QualityProfileFormatItem
               key={format}
               formatId={format}
               name={name}
+              displayName={displayName}
               score={score}
               onScoreChange={onQualityProfileFormatItemScoreChange}
             />
