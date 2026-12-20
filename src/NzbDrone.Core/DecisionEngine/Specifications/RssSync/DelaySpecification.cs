@@ -69,30 +69,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            // If quality meets or exceeds the best allowed quality in the profile accept it immediately
-            if (delayProfile.BypassIfHighestQuality)
+            switch (delayProfile.GetBypass(subject))
             {
-                var bestQualityInProfile = qualityProfile.LastAllowedQuality();
-                var isBestInProfile = qualityComparer.Compare(subject.ParsedEpisodeInfo.Quality.Quality, bestQualityInProfile) >= 0;
-
-                if (isBestInProfile && isPreferredProtocol)
-                {
+                case DelayProfileBypass.HighestQuality:
                     _logger.Debug("Quality is highest in profile for preferred protocol, will not delay");
                     return DownloadSpecDecision.Accept();
-                }
-            }
-
-            // If quality meets or exceeds the best allowed quality in the profile accept it immediately
-            if (delayProfile.BypassIfAboveCustomFormatScore)
-            {
-                var score = subject.CustomFormatScore;
-                var minimum = delayProfile.MinimumCustomFormatScore;
-
-                if (score >= minimum && isPreferredProtocol)
-                {
-                    _logger.Debug("Custom format score ({0}) meets minimum ({1}) for preferred protocol, will not delay", score, minimum);
+                case DelayProfileBypass.CustomFormatScore:
+                    _logger.Debug("Custom format score ({0}) meets minimum ({1}) for preferred protocol, will not delay", subject.CustomFormatScore, delayProfile.MinimumCustomFormatScore);
                     return DownloadSpecDecision.Accept();
-                }
             }
 
             var episodeIds = subject.Episodes.Select(e => e.Id);
