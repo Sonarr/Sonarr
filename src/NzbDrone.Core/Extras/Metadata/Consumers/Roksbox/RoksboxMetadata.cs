@@ -179,6 +179,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     }
 
                     doc.Add(details);
+                    doc.RemoveInvalidXmlChars();
                     doc.Save(xw);
 
                     xmlResult += doc.ToString();

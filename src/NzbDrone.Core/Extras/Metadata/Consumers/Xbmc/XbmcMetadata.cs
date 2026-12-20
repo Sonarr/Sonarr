@@ -273,6 +273,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     Indent = true
                 });
 
+                doc.RemoveInvalidXmlChars();
                 doc.Save(xw);
                 xw.Flush();
 
@@ -430,6 +431,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 // details.Add(new XElement("credits", tvdbEpisode.Writer.FirstOrDefault()));
                 // details.Add(new XElement("director", tvdbEpisode.Directors.FirstOrDefault()));
 
+                details.RemoveInvalidXmlChars();
                 details.WriteTo(xw);
             }
 
