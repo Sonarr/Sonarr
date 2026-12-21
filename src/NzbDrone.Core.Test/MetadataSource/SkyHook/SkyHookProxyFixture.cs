@@ -50,6 +50,31 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             details.Item1.TitleSlug.Should().NotStartWith(".");
         }
 
+        [Test]
+        public void should_get_brazilian_portuguese_episode_titles()
+        {
+            var details = Subject.GetSeriesInfo(121361, Language.PortugueseBrazil, SeasonType.Official);
+
+            details.Item2.Single(e => e.SeasonNumber == 1 && e.EpisodeNumber == 1).Title.Should().Be("O inverno está chegando");
+        }
+
+        [Test]
+        public void should_map_brazilian_portuguese_translations()
+        {
+            var details = Subject.GetSeriesInfo(121361, Language.English, SeasonType.Official);
+
+            details.Item1.Translations.Should().Contain(t => t.Language == Language.Portuguese && t.Title == "A Guerra dos Tronos");
+            details.Item1.Translations.Should().Contain(t => t.Language == Language.PortugueseBrazil);
+        }
+
+        [Test]
+        public void should_map_brazilian_portuguese_original_language()
+        {
+            var details = Subject.GetSeriesInfo(485974, Language.English, SeasonType.Official);
+
+            details.Item1.OriginalLanguage.Should().Be(Language.PortugueseBrazil);
+        }
+
         private void ValidateSeries(Series series)
         {
             series.Should().NotBeNull();
