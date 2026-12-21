@@ -9396,6 +9396,10 @@
             "type": "string",
             "nullable": true
           },
+          "oidcProviderName": {
+            "type": "string",
+            "nullable": true
+          },
           "logLevel": {
             "type": "string",
             "nullable": true
