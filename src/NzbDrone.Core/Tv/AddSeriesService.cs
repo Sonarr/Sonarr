@@ -7,7 +7,9 @@ using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
@@ -26,18 +28,21 @@ namespace NzbDrone.Core.Tv
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly IBuildFileNames _fileNameBuilder;
         private readonly IAddSeriesValidator _addSeriesValidator;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public AddSeriesService(ISeriesService seriesService,
                                 IProvideSeriesInfo seriesInfo,
                                 IBuildFileNames fileNameBuilder,
                                 IAddSeriesValidator addSeriesValidator,
+                                IConfigService configService,
                                 Logger logger)
         {
             _seriesService = seriesService;
             _seriesInfo = seriesInfo;
             _fileNameBuilder = fileNameBuilder;
             _addSeriesValidator = addSeriesValidator;
+            _configService = configService;
             _logger = logger;
         }
 
@@ -107,6 +112,8 @@ namespace NzbDrone.Core.Tv
         private Series AddSkyhookData(Series newSeries)
         {
             Tuple<Series, List<Episode>> tuple;
+
+            newSeries.Language ??= Language.FindById(_configService.PreferredMetadataLanguage);
 
             try
             {

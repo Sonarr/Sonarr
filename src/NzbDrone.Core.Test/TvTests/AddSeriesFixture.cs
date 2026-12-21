@@ -7,6 +7,7 @@ using FluentValidation;
 using FluentValidation.Results;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
@@ -155,6 +156,58 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Verify(s => s.GetSeriesInfo(newSeries.TvdbId, Language.Spanish, It.IsAny<string>()), Times.Once());
+        }
+
+        [Test]
+        public void should_use_preferred_metadata_language_if_series_has_no_language()
+        {
+            var newSeries = new Series
+            {
+                TvdbId = 1,
+                RootFolderPath = @"C:\Test\TV"
+            };
+
+            Mocker.GetMock<IConfigService>()
+                  .SetupGet(s => s.PreferredMetadataLanguage)
+                  .Returns(Language.French.Id);
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.French, It.IsAny<string>()))
+                  .Returns(new Tuple<Series, List<Episode>>(_fakeSeries, new List<Episode>()));
+
+            GivenValidPath();
+
+            var series = Subject.AddSeries(newSeries);
+
+            series.Language.Should().Be(Language.French);
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Verify(s => s.GetSeriesInfo(newSeries.TvdbId, Language.French, It.IsAny<string>()), Times.Once());
+        }
+
+        [Test]
+        public void should_not_use_preferred_metadata_language_if_series_has_a_language()
+        {
+            var newSeries = new Series
+            {
+                TvdbId = 1,
+                RootFolderPath = @"C:\Test\TV",
+                Language = Language.Spanish
+            };
+
+            Mocker.GetMock<IConfigService>()
+                  .SetupGet(s => s.PreferredMetadataLanguage)
+                  .Returns(Language.French.Id);
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.Spanish, It.IsAny<string>()))
+                  .Returns(new Tuple<Series, List<Episode>>(_fakeSeries, new List<Episode>()));
+
+            GivenValidPath();
+
+            var series = Subject.AddSeries(newSeries);
+
+            series.Language.Should().Be(Language.Spanish);
         }
     }
 }
