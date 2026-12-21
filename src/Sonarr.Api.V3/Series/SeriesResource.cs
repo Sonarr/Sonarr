@@ -220,7 +220,7 @@ namespace Sonarr.Api.V3.Series
                        Added = resource.Added,
                        AddOptions = resource.AddOptions,
                        Ratings = resource.Ratings,
-                       Language = resource.Language ?? Language.English
+                       Language = resource.Language
                    };
         }
 
