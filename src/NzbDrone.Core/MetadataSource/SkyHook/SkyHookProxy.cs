@@ -41,11 +41,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
         public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
         {
-            var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
-
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbSeriesId}/{seasonType}")
+                                             .Resource($"{GetTvdbLanguageCode(language)}/{tvdbSeriesId}/{seasonType}")
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -143,10 +141,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                     }
                 }
 
-                var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
                 var httpRequest = _requestBuilder.Create()
                                                  .SetSegment("route", "search")
-                                                 .AddQueryParam("language", isoLanguage.ThreeLetterCode)
+                                                 .AddQueryParam("language", GetTvdbLanguageCode(language))
                                                  .AddQueryParam("term", title.ToLower().Trim())
                                                  .Build();
 
@@ -221,7 +218,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
 
             series.OriginalLanguage = show.OriginalLanguage.IsNotNullOrWhiteSpace() ?
-                IsoLanguages.Find(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
+                FindTvdbLanguage(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
                 Language.English;
 
             if (show.FirstAired != null)
@@ -407,7 +404,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             translations.ForEach(t =>
             {
-                var language = IsoLanguages.Find(t.Language);
+                var language = FindTvdbLanguage(t.Language);
 
                 if (language != null && t.Title.IsNotNullOrWhiteSpace())
                 {
@@ -422,6 +419,28 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             });
 
             return result;
+        }
+
+        private static string GetTvdbLanguageCode(Language language)
+        {
+            if (language == Language.PortugueseBrazil)
+            {
+                return "pt";
+            }
+
+            var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
+
+            return isoLanguage.ThreeLetterCode;
+        }
+
+        private static IsoLanguage FindTvdbLanguage(string tvdbLanguageCode)
+        {
+            if (tvdbLanguageCode == "pt")
+            {
+                return IsoLanguages.Get(Language.PortugueseBrazil);
+            }
+
+            return IsoLanguages.Find(tvdbLanguageCode);
         }
     }
 }
