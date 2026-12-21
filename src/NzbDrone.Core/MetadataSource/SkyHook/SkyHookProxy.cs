@@ -219,7 +219,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.CleanTitle = show.Title.CleanSeriesTitle();
             series.OriginalTitle = originalTitle;
             series.CleanOriginalTitle = cleanOriginalTitle;
-            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
+            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId, language);
 
             series.OriginalLanguage = show.OriginalLanguage.IsNotNullOrWhiteSpace() ?
                 FindTvdbLanguage(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
