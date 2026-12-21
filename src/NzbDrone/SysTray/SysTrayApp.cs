@@ -11,11 +11,16 @@ namespace NzbDrone.SysTray
 {
     public class SystemTrayApp : Form, IHostedService
     {
+        private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(5);
+
         private readonly IBrowserService _browserService;
         private readonly ILifecycleService _lifecycle;
 
         private readonly NotifyIcon _trayIcon = new NotifyIcon();
         private readonly ContextMenuStrip _trayMenu = new ContextMenuStrip();
+        private readonly ManualResetEventSlim _loaded = new ManualResetEventSlim();
+
+        private Thread _thread;
 
         public SystemTrayApp(IBrowserService browserService, ILifecycleService lifecycle)
         {
@@ -41,19 +46,17 @@ namespace NzbDrone.SysTray
 
         public Task StartAsync(CancellationToken cancellationToken)
         {
-            var thread = new Thread(Start);
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
+            // A background thread can't keep the process alive if it fails to close in time
+            _thread = new Thread(Start) { IsBackground = true };
+            _thread.SetApartmentState(ApartmentState.STA);
+            _thread.Start();
 
             return Task.CompletedTask;
         }
 
         public Task StopAsync(CancellationToken cancellationToken)
         {
-            if (IsHandleCreated)
-            {
-                BeginInvoke(new MethodInvoker(Close));
-            }
+            CloseAndWait();
 
             return Task.CompletedTask;
         }
@@ -69,23 +72,48 @@ namespace NzbDrone.SysTray
             ShowInTaskbar = false;
 
             base.OnLoad(e);
+
+            _loaded.Set();
         }
 
         protected override void Dispose(bool isDisposing)
         {
+            // Closing the form disposes it on the tray thread
+            if (isDisposing && _thread != null && Thread.CurrentThread != _thread)
+            {
+                CloseAndWait();
+                return;
+            }
+
             if (isDisposing)
             {
                 _trayIcon.Dispose();
             }
 
-            if (InvokeRequired)
+            base.Dispose(isDisposing);
+        }
+
+        private void CloseAndWait()
+        {
+            // The handle is recreated while loading, so it isn't safe to use before then
+            if (_thread == null || !_loaded.Wait(CloseTimeout))
             {
-                Invoke(new MethodInvoker(() => Dispose(isDisposing)));
+                return;
             }
-            else
+
+            try
             {
-                base.Dispose(isDisposing);
+                if (IsHandleCreated)
+                {
+                    BeginInvoke(new MethodInvoker(Close));
+                }
             }
+            catch (InvalidOperationException)
+            {
+                // The window was closed after the handle check
+            }
+
+            _thread.Join(CloseTimeout);
         }
 
         private void OnExit(object sender, EventArgs e)
