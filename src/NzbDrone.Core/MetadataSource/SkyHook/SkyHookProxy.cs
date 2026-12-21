@@ -45,7 +45,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbSeriesId}/{seasonType}")
+                                             .Resource($"{GetSkyHookLanguageCode(isoLanguage)}/{tvdbSeriesId}/{seasonType}")
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
                 var httpRequest = _requestBuilder.Create()
                                                  .SetSegment("route", "search")
-                                                 .AddQueryParam("language", isoLanguage.ThreeLetterCode)
+                                                 .AddQueryParam("language", GetSkyHookLanguageCode(isoLanguage))
                                                  .AddQueryParam("term", title.ToLower().Trim())
                                                  .Build();
 
@@ -401,13 +401,19 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             };
         }
 
+        // TheTVDB (and so SkyHook) uses "pt" for Brazilian Portuguese and "por" for European Portuguese
+        private static string GetSkyHookLanguageCode(IsoLanguage isoLanguage)
+        {
+            return isoLanguage.Language == Language.PortugueseBrazil ? "pt" : isoLanguage.ThreeLetterCode;
+        }
+
         private static List<SeriesTranslation> MapTranslations(List<TranslationResource> translations)
         {
             var result = new List<SeriesTranslation>();
 
             translations.ForEach(t =>
             {
-                var language = IsoLanguages.Find(t.Language);
+                var language = t.Language == "pt" ? IsoLanguages.Get(Language.PortugueseBrazil) : IsoLanguages.Find(t.Language);
 
                 if (language != null && t.Title.IsNotNullOrWhiteSpace())
                 {
