@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Tv
             series.OriginalLanguage = seriesInfo.OriginalLanguage;
             series.Status = seriesInfo.Status;
             series.CleanTitle = seriesInfo.CleanTitle;
-            series.SortTitle = seriesInfo.SortTitle;
+            series.SortTitle = SeriesTitleNormalizer.Normalize(seriesInfo.Title, seriesInfo.TvdbId, series.Language);
             series.LastInfoSync = DateTime.UtcNow;
             series.Runtime = seriesInfo.Runtime;
             series.Images = seriesInfo.Images;
