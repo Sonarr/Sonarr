@@ -66,7 +66,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
 
             var episodes = httpResponse.Resource.Episodes.Select(MapEpisode);
-            var series = MapSeries(httpResponse.Resource);
+            var series = MapSeries(httpResponse.Resource, language);
 
             return new Tuple<Series, List<Episode>>(series, episodes.ToList());
         }
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                 var httpResponse = _httpClient.Get<List<ShowResource>>(httpRequest);
 
-                return httpResponse.Resource.SelectList(MapSearchResult);
+                return httpResponse.Resource.SelectList(s => MapSearchResult(s, language));
             }
             catch (HttpException ex)
             {
@@ -171,19 +171,19 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
         }
 
-        private Series MapSearchResult(ShowResource show)
+        private Series MapSearchResult(ShowResource show, Language language)
         {
             var series = _seriesService.FindByTvdbId(show.TvdbId);
 
             if (series == null)
             {
-                series = MapSeries(show);
+                series = MapSeries(show, language);
             }
 
             return series;
         }
 
-        private Series MapSeries(ShowResource show)
+        private Series MapSeries(ShowResource show, Language language)
         {
             var series = new Series();
             series.TvdbId = show.TvdbId;
@@ -218,7 +218,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.CleanTitle = show.Title.CleanSeriesTitle();
             series.OriginalTitle = originalTitle;
             series.CleanOriginalTitle = cleanOriginalTitle;
-            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
+            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId, language);
 
             series.OriginalLanguage = show.OriginalLanguage.IsNotNullOrWhiteSpace() ?
                 IsoLanguages.Find(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
