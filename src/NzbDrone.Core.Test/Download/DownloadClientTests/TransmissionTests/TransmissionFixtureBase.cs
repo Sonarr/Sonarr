@@ -189,6 +189,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
             }
 
             _completed.UploadedEver = (int)(_completed.DownloadedEver * ratio);
+            _completed.UploadRatio = ratio;
             _completed.SecondsSeeding = seedingTime * 60;
 
             if (ratioLimit.HasValue)
