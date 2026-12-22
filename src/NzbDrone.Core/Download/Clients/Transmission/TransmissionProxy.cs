@@ -218,6 +218,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
                 "errorString",
                 "uploadedEver",
                 "downloadedEver",
+                "uploadRatio",
                 "seedRatioLimit",
                 "seedRatioMode",
                 "seedIdleLimit",
