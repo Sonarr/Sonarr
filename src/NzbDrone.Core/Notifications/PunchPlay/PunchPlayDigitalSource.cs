@@ -5,20 +5,20 @@ namespace NzbDrone.Core.Notifications.PunchPlay
 {
     public enum PunchPlayDigitalSource
     {
+        [FieldOption(Label = "NotificationsPunchPlaySettingsMediaPlayerSourceOther")]
+        [EnumMember(Value = "other")]
+        Other = 0,
+
         [FieldOption(Label = "Plex")]
         [EnumMember(Value = "plex")]
-        Plex = 0,
+        Plex = 1,
 
         [FieldOption(Label = "Jellyfin")]
         [EnumMember(Value = "jellyfin")]
-        Jellyfin = 1,
+        Jellyfin = 2,
 
         [FieldOption(Label = "Emby")]
         [EnumMember(Value = "emby")]
-        Emby = 2,
-
-        [FieldOption(Label = "NotificationsPunchPlaySettingsMediaPlayerSourceOther")]
-        [EnumMember(Value = "other")]
-        Other = 3
+        Emby = 3,
     }
 }
