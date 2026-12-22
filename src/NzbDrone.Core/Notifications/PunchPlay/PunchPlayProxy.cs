@@ -27,7 +27,6 @@ namespace NzbDrone.Core.Notifications.PunchPlay
     {
         private const string URL = "https://punchplay.tv/api/platform/v1";
 
-        // OAuth (authorization code + PKCE) is handled by Sonarr's services, which hold the client secret.
         public const string OAuthPath = "oauth/punchplay/authorize";
         public const string RedirectUriPath = "oauth/punchplay/auth";
         public const string RenewUriPath = "oauth/punchplay/renew";
