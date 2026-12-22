@@ -52,6 +52,10 @@ namespace NzbDrone.Core.Test.TvTests
         [TestCase("L'amica geniale", 5, "amica geniale")]
         [TestCase("Il commissario Montalbano", 5, "commissario montalbano")]
         [TestCase("I Cesaroni", 5, "cesaroni")]
+        [TestCase("De Afspraak", 7, "afspraak")]
+        [TestCase("Het huis", 7, "huis")]
+        [TestCase("Een jaar op zee", 7, "jaar op zee")]
+        [TestCase("Dertigers", 7, "dertigers")]
         [TestCase("O Mecanismo", 18, "mecanismo")]
         [TestCase("Os Maias", 18, "maias")]
         public void should_remove_article_for_language(string title, int languageId, string expected)
