@@ -14,6 +14,8 @@ namespace NzbDrone.Core.Tv
         // English articles are always removed by Parser.NormalizeTitle
         private static readonly Dictionary<Language, Regex> ArticleRegexes = new()
         {
+            { Language.Dutch, BuildArticleRegex(@"de|het|een") },
+            { Language.Flemish, BuildArticleRegex(@"de|het|een") },
             { Language.French, BuildArticleRegex(@"le|la|les|un|une", @"l") },
             { Language.German, BuildArticleRegex(@"der|die|das|ein|eine") },
             { Language.Italian, BuildArticleRegex(@"il|lo|la|i|gli|le|un|uno|una", @"l|un") },
