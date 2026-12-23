@@ -17,7 +17,7 @@
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
 		</item>
-		
+
 		<item>
 			<title>title</title>
 			<guid isPermaLink="true">prematch=1 attribute</guid>
@@ -27,7 +27,7 @@
 			<category>category</category>
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
-			
+
 			<newznab:attr name="prematch" value="1"/>
 		</item>
 
@@ -40,7 +40,7 @@
 			<category>category</category>
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
-			
+
 			<newznab:attr name="haspretime" value="1"/>
 		</item>
 
@@ -53,7 +53,7 @@
 			<category>category</category>
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
-			
+
 			<newznab:attr name="prematch" value="0"/>
 		</item>
 
@@ -66,7 +66,7 @@
 			<category>category</category>
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
-			
+
 			<newznab:attr name="haspretime" value="0"/>
 		</item>
 
@@ -79,7 +79,7 @@
 			<category>category</category>
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
-			
+
 			<newznab:attr name="nuked" value="1"/>
 		</item>
 
@@ -92,7 +92,7 @@
 			<category>category</category>
 			<description>description</description>
 			<enclosure url="url" length="500" type="application/x-nzb"/>
-			
+
 			<newznab:attr name="nuked" value="0"/>
 		</item>
 
@@ -152,6 +152,22 @@
 			<newznab:attr name="haspretime" value="0"/>
 			<newznab:attr name="nuked" value="0"/>
 			<newznab:attr name="subs" value=""/>
+		</item>
+
+		<item>
+			<title>title</title>
+			<guid isPermaLink="true">tag=scene attribute</guid>
+			<link>link</link>
+			<comments>comments</comments>
+			<pubDate>Sat, 31 Aug 2024 12:28:40 +0300</pubDate>
+			<category>category</category>
+			<description>description</description>
+			<enclosure url="url" length="500" type="application/x-nzb"/>
+
+            <newznab:attr name="prematch" value="1"/>
+            <newznab:attr name="haspretime" value="0"/>
+            <newznab:attr name="nuked" value="0"/>
+            <newznab:attr name="tag" value="scene"/>
 		</item>
 	</channel>
 </rss>
