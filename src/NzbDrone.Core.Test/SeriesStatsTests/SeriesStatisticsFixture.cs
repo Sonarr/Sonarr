@@ -7,6 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Test.Framework;
@@ -186,6 +187,116 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             stats.Should().HaveCount(1);
             stats.First().SizeOnDisk.Should().Be(_episodeFile.Size);
+        }
+
+        [Test]
+        public void should_have_empty_video_dynamic_range_types_when_no_episode_file()
+        {
+            GivenEpisode();
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().VideoDynamicRangeTypes.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_have_empty_video_dynamic_range_types_when_media_info_is_missing()
+        {
+            GivenEpisodeWithFile();
+            GivenEpisode();
+            GivenEpisodeFile();
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().VideoDynamicRangeTypes.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_ignore_sdr_files_when_collecting_video_dynamic_range_types()
+        {
+            GivenEpisodeWithFile();
+            GivenEpisode();
+            GivenEpisodeFileWithHdrFormat(HdrFormat.None);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().VideoDynamicRangeTypes.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_collect_video_dynamic_range_type_from_episode_file()
+        {
+            GivenEpisodeWithFile();
+            GivenEpisode();
+            GivenEpisodeFileWithHdrFormat(HdrFormat.DolbyVision);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().VideoDynamicRangeTypes.Should().Equal("DV");
+        }
+
+        [Test]
+        public void should_collect_distinct_video_dynamic_range_types_from_multiple_files()
+        {
+            GivenEpisode();
+
+            InsertEpisodeFile(1, 1, HdrFormat.DolbyVisionHdr10);
+            InsertEpisodeFile(1, 2, HdrFormat.Hdr10);
+            InsertEpisodeFile(1, 3, HdrFormat.DolbyVisionHdr10);
+            InsertEpisodeFile(1, 4, HdrFormat.None);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().VideoDynamicRangeTypes.Should().Equal("DV HDR10", "HDR10");
+        }
+
+        [Test]
+        public void should_collect_video_dynamic_range_types_across_seasons()
+        {
+            var seasonTwoEpisode = _episode.JsonClone();
+            seasonTwoEpisode.Id = 0;
+            seasonTwoEpisode.SeasonNumber = 2;
+            seasonTwoEpisode.EpisodeNumber = 1;
+
+            GivenEpisode();
+            Db.Insert(seasonTwoEpisode);
+
+            InsertEpisodeFile(1, 1, HdrFormat.DolbyVision);
+            InsertEpisodeFile(2, 1, HdrFormat.Hdr10Plus);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(2);
+            stats.SelectMany(s => s.VideoDynamicRangeTypes).Distinct().Should().BeEquivalentTo("DV", "HDR10Plus");
+        }
+
+        private void GivenEpisodeFileWithHdrFormat(HdrFormat hdrFormat)
+        {
+            _episodeFile.MediaInfo = new MediaInfoModel
+            {
+                VideoHdrFormat = hdrFormat
+            };
+
+            GivenEpisodeFile();
+        }
+
+        private void InsertEpisodeFile(int seasonNumber, int idHint, HdrFormat hdrFormat)
+        {
+            var episodeFile = Builder<EpisodeFile>.CreateNew()
+                .With(e => e.SeriesId = _series.Id)
+                .With(e => e.SeasonNumber = seasonNumber)
+                .With(e => e.Quality = new QualityModel(Quality.HDTV720p))
+                .With(e => e.Languages = new List<Language> { Language.English })
+                .With(e => e.MediaInfo = new MediaInfoModel { VideoHdrFormat = hdrFormat })
+                .With(e => e.RelativePath = $"Season {seasonNumber}/file{idHint}.mkv")
+                .BuildNew();
+
+            Db.Insert(episodeFile);
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
@@ -25,6 +26,7 @@ namespace NzbDrone.Core.SeriesStats
         public string ReleaseGroupsString { get; set; }
         public string ReleaseTypesString { get; set; }
         public string EpisodeFileQualitiesString { get; set; }
+        public string VideoHdrFormatsString { get; set; }
 
         public DateTime? NextAiring
         {
@@ -150,6 +152,37 @@ namespace NzbDrone.Core.SeriesStats
                     .Select(Quality.FindById)
                     .ToList();
             }
+        }
+
+        public List<string> VideoDynamicRangeTypes
+        {
+            get
+            {
+                if (VideoHdrFormatsString.IsNullOrWhiteSpace())
+                {
+                    return new List<string>();
+                }
+
+                return VideoHdrFormatsString
+                    .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(ParseHdrFormat)
+                    .Where(format => format != HdrFormat.None)
+                    .Select(format => MediaInfoFormatter.FormatVideoDynamicRangeType(new MediaInfoModel { VideoHdrFormat = format }))
+                    .Where(type => type.IsNotNullOrWhiteSpace())
+                    .Distinct()
+                    .OrderBy(type => type)
+                    .ToList();
+            }
+        }
+
+        private static HdrFormat ParseHdrFormat(string value)
+        {
+            if (Enum.TryParse<HdrFormat>(value, true, out var format) && Enum.IsDefined(format))
+            {
+                return format;
+            }
+
+            return HdrFormat.None;
         }
     }
 }

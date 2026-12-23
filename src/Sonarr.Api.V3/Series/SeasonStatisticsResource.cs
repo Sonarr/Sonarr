@@ -13,6 +13,7 @@ namespace Sonarr.Api.V3.Series
         public int TotalEpisodeCount { get; set; }
         public long SizeOnDisk { get; set; }
         public List<string> ReleaseGroups { get; set; }
+        public List<string> VideoDynamicRangeTypes { get; set; }
 
         public decimal PercentOfEpisodes
         {
@@ -45,7 +46,8 @@ namespace Sonarr.Api.V3.Series
                 EpisodeCount = model.EpisodeCount,
                 TotalEpisodeCount = model.TotalEpisodeCount,
                 SizeOnDisk = model.SizeOnDisk,
-                ReleaseGroups = model.ReleaseGroups
+                ReleaseGroups = model.ReleaseGroups,
+                VideoDynamicRangeTypes = model.VideoDynamicRangeTypes
             };
         }
     }
