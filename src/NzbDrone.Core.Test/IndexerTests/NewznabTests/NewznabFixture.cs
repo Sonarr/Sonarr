@@ -195,6 +195,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [TestCase("haspretime=0 and nuked=0 attributes")]
         [TestCase("subs=eng", IndexerFlags.Subtitles)]
         [TestCase("subs=''")]
+        [TestCase("tag=scene attribute", IndexerFlags.Scene)]
         public async Task should_parse_indexer_flags(string releaseGuid, params IndexerFlags[] indexerFlags)
         {
             var feed = ReadAllText(@"Files/Indexers/Newznab/newznab_indexerflags.xml");
