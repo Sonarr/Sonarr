@@ -258,6 +258,17 @@ const FILTER_PREDICATES = {
     return predicate(releaseGroups, filterValue);
   },
 
+  videoDynamicRangeTypes: (
+    item: Series,
+    filterValue: string[],
+    type: FilterType
+  ) => {
+    const videoDynamicRangeTypes =
+      item.statistics?.videoDynamicRangeTypes ?? [];
+    const predicate = getFilterTypePredicate(type);
+    return predicate(videoDynamicRangeTypes, filterValue);
+  },
+
   releaseTypes: (item: Series, filterValue: string[], type: FilterType) => {
     const releaseTypes = item.statistics?.releaseTypes ?? [];
     const predicate = getFilterTypePredicate(type);
@@ -541,6 +552,11 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   {
     name: 'releaseGroups',
     label: () => translate('ReleaseGroups'),
+    type: filterBuilderTypes.ARRAY,
+  },
+  {
+    name: 'videoDynamicRangeTypes',
+    label: () => translate('VideoDynamicRangeTypes'),
     type: filterBuilderTypes.ARRAY,
   },
   {
