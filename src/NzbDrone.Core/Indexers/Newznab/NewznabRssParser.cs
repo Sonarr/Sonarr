@@ -120,17 +120,12 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             foreach (var languageElement in languageElements)
             {
-                var languages = languageElement.Split(',',
-                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                var languages = languageElement.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
                 foreach (var language in languages)
                 {
-                    var mappedLanguage = IsoLanguages.FindByName(language)?.Language ?? null;
-
-                    if (mappedLanguage != null)
-                    {
-                        results.Add(mappedLanguage);
-                    }
+                    var mappedLanguage = IsoLanguages.FindByName(language)?.Language;
+                    results.AddIfNotNull(mappedLanguage);
                 }
             }
 
