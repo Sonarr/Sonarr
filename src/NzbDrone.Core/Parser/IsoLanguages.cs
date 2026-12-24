@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Organizer;
 
@@ -66,7 +67,7 @@ namespace NzbDrone.Core.Parser
                                                                new IsoLanguage("ga", "", "gle", Language.Irish)
                                                            };
 
-        private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new Dictionary<string, Language>
+        private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new()
         {
             { "cze", Language.Czech },
             { "dut", Language.Dutch },
@@ -74,6 +75,13 @@ namespace NzbDrone.Core.Parser
             { "rum", Language.Romanian },
             { "yue", Language.Chinese },
             { "zhtw", Language.Chinese }
+        };
+
+        private static readonly Dictionary<string, Language> AlternateNameMappings = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Brazilian Portuguese", Language.PortugueseBrazil },
+            { "Norwegian Bokmal", Language.Norwegian },
+            { "Norwegian Nynorsk", Language.Norwegian },
         };
 
         public static IsoLanguage Find(string isoCode)
@@ -120,7 +128,14 @@ namespace NzbDrone.Core.Parser
 
         public static IsoLanguage FindByName(string name)
         {
-            return All.FirstOrDefault(l => l.Language.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase));
+            var cleanName = name.RemoveDiacritics();
+
+            if (AlternateNameMappings.TryGetValue(cleanName, out var alternateLanguage))
+            {
+                return Get(alternateLanguage);
+            }
+
+            return All.FirstOrDefault(l => l.Language.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
     }
 }
