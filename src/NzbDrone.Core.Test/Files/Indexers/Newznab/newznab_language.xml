@@ -95,6 +95,8 @@
       <newznab:attr name="category" value="5040" />
       <newznab:attr name="size" value="1100822886" />
       <newznab:attr name="guid" value="79eacdb15c967465bf6667c46bcff3e4" />
+      <newznab:attr name="language" value="Brazilian Portuguese" />
+      <newznab:attr name="language" value="Norwegian Bokmål" />
 
 
     </item>
@@ -114,6 +116,8 @@
       <newznab:attr name="category" value="5040" />
       <newznab:attr name="size" value="1099895884" />
       <newznab:attr name="guid" value="923a97da875283a74127762c061830e1" />
+      <newznab:attr name="language" value="Brazilian Portuguese" />
+      <newznab:attr name="language" value="Norwegian Nynorsk" />
 
 
     </item>
