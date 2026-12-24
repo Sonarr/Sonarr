@@ -182,6 +182,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releases[0].Languages.Should().BeEquivalentTo(new[] { Language.English, Language.Japanese });
             releases[1].Languages.Should().BeEquivalentTo(new[] { Language.English, Language.Spanish });
             releases[2].Languages.Should().BeEquivalentTo(new[] { Language.French });
+            releases[3].Languages.Should().BeEquivalentTo(new[] { Language.PortugueseBrazil, Language.Norwegian });
+            releases[4].Languages.Should().BeEquivalentTo(new[] { Language.PortugueseBrazil, Language.Norwegian });
         }
 
         [TestCase("no custom attributes")]
