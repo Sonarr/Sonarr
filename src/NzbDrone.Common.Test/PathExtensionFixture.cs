@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using FluentAssertions;
@@ -484,6 +485,16 @@ namespace NzbDrone.Common.Test
             var path2 = @"C:\Test\file.mkv".AsOsAgnostic().Normalize(NormalizationForm.FormD);
 
             path1.PathEquals(path2);
+        }
+
+        [TestCase(@"C:\Test\file1.mkv", @"C:\Test\file2.mkv", @"C:\Test")]
+        [TestCase(@"C:\Test\file.mkv", @"D:\Test\file.mkv", "")]
+        [TestCase(@"C:\Test\file.mkv", @"\\server\share\file.mkv", "")]
+        [TestCase("/test/file1.mkv", "/test/file2.mkv", "/test")]
+        [TestCase("/test1/file.mkv", "/other/file.mkv", "")]
+        public void should_get_longest_common_path(string path1, string path2, string commonPath)
+        {
+            new List<string> { path1, path2 }.GetLongestCommonPath().Should().Be(commonPath);
         }
     }
 }
