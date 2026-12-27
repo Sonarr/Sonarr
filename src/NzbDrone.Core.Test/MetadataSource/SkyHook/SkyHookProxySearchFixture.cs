@@ -1,3 +1,4 @@
+using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -19,6 +20,15 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         public void Setup()
         {
             UseRealHttp();
+        }
+
+        [TestCase("The Simpsons")]
+        [TestCase("tvdb:71663")]
+        public void should_return_the_requested_metadata_language_for_new_series(string term)
+        {
+            var result = Subject.SearchForNewSeries(term, Language.French);
+
+            result.Single(s => s.TvdbId == 71663).Language.Should().Be(Language.French);
         }
 
         [TestCase("The Simpsons", "The Simpsons")]

@@ -64,7 +64,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
 
             var episodes = httpResponse.Resource.Episodes.Select(MapEpisode);
-            var series = MapSeries(httpResponse.Resource);
+            var series = MapSeries(httpResponse.Resource, isoLanguage.Language);
 
             return new Tuple<Series, List<Episode>>(series, episodes.ToList());
         }
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                 var httpResponse = _httpClient.Get<List<ShowResource>>(httpRequest);
 
-                return httpResponse.Resource.SelectList(MapSearchResult);
+                return httpResponse.Resource.SelectList(show => MapSearchResult(show, isoLanguage.Language));
             }
             catch (HttpException ex)
             {
@@ -168,22 +168,23 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
         }
 
-        private Series MapSearchResult(ShowResource show)
+        private Series MapSearchResult(ShowResource show, Language language)
         {
             var series = _seriesService.FindByTvdbId(show.TvdbId);
 
             if (series == null)
             {
-                series = MapSeries(show);
+                series = MapSeries(show, language);
             }
 
             return series;
         }
 
-        private Series MapSeries(ShowResource show)
+        private Series MapSeries(ShowResource show, Language language)
         {
             var series = new Series();
             series.TvdbId = show.TvdbId;
+            series.Language = language;
 
             if (show.TvRageId.HasValue)
             {
