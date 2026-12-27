@@ -51,10 +51,37 @@ export const useAddSeries = () => {
       path: '/series',
       method: 'POST',
       mutationOptions: {
-        onSuccess: (newSeries) => {
-          queryClient.setQueryData<Series[]>(['/series'], (oldSeries = []) =>
-            addOrUpdateQueryClientItem(oldSeries, newSeries, 'id')
+        onSuccess: async (newSeries) => {
+          const { id, titleSlug, tvdbId } = newSeries;
+          queryClient.setQueriesData<AddSeries[]>(
+            { queryKey: ['/series/lookup'] },
+            (results) =>
+              results?.map((result) =>
+                result.tvdbId === tvdbId
+                  ? { ...result, existingSeries: { id, titleSlug } }
+                  : result
+              )
           );
+
+          const seriesQuery = { queryKey: ['/series'], exact: true };
+          const library = queryClient.getQueryState<Series[]>(
+            seriesQuery.queryKey
+          );
+
+          if (library?.data) {
+            queryClient.setQueryData(
+              seriesQuery.queryKey,
+              addOrUpdateQueryClientItem(library.data, newSeries, 'id')
+            );
+
+            if (library.fetchStatus !== 'idle') {
+              queryClient.invalidateQueries(seriesQuery);
+            }
+          } else {
+            // Restart the initial fetch; a single added show is not the library.
+            await queryClient.cancelQueries(seriesQuery);
+            queryClient.invalidateQueries(seriesQuery);
+          }
         },
       },
     }

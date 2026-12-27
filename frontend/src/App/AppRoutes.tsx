@@ -35,6 +35,8 @@ import Updates from 'System/Updates/Updates';
 import CutoffUnmet from 'Wanted/CutoffUnmet/CutoffUnmet';
 import Missing from 'Wanted/Missing/Missing';
 
+export const SERIES_INDEPENDENT = { seriesIndependent: true };
+
 export function appRouteElements() {
   return (
     <>
@@ -51,7 +53,11 @@ export function appRouteElements() {
 
       <Route path="/series" element={<SeriesIndex />} />
 
-      <Route path="/add/new" element={<AddNewSeries />} />
+      <Route
+        path="/add/new"
+        element={<AddNewSeries />}
+        handle={SERIES_INDEPENDENT}
+      />
 
       <Route path="/add/import" element={<ImportSeriesSelectFolder />} />
 
@@ -104,66 +110,42 @@ export function appRouteElements() {
         Settings
       */}
 
-      <Route path="/settings" element={<Settings />} />
-
-      <Route path="/settings/mediamanagement" element={<MediaManagement />} />
-
       <Route path="/settings/profiles" element={<Profiles />} />
-
-      <Route path="/settings/quality" element={<Quality />} />
-
-      <Route
-        path="/settings/customformats"
-        element={<CustomFormatSettingsPage />}
-      />
-
-      <Route path="/settings/indexers" element={<IndexerSettings />} />
-
-      <Route
-        path="/settings/downloadclients"
-        element={<DownloadClientSettings />}
-      />
-
-      <Route path="/settings/importlists" element={<ImportListSettings />} />
-
-      <Route path="/settings/connect" element={<NotificationSettings />} />
-
-      <Route path="/settings/metadata" element={<MetadataSettings />} />
-
-      <Route
-        path="/settings/metadatasource"
-        element={<MetadataSourceSettings />}
-      />
-
       <Route path="/settings/tags" element={<TagSettings />} />
 
-      <Route path="/settings/general" element={<GeneralSettings />} />
+      <Route handle={SERIES_INDEPENDENT}>
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/mediamanagement" element={<MediaManagement />} />
+        <Route path="/settings/quality" element={<Quality />} />
+        <Route
+          path="/settings/customformats"
+          element={<CustomFormatSettingsPage />}
+        />
+        <Route path="/settings/indexers" element={<IndexerSettings />} />
+        <Route
+          path="/settings/downloadclients"
+          element={<DownloadClientSettings />}
+        />
+        <Route path="/settings/importlists" element={<ImportListSettings />} />
+        <Route path="/settings/connect" element={<NotificationSettings />} />
+        <Route path="/settings/metadata" element={<MetadataSettings />} />
+        <Route
+          path="/settings/metadatasource"
+          element={<MetadataSourceSettings />}
+        />
+        <Route path="/settings/general" element={<GeneralSettings />} />
+        <Route path="/settings/ui" element={<UISettings />} />
 
-      <Route path="/settings/ui" element={<UISettings />} />
+        <Route path="/system/status" element={<Status />} />
+        <Route path="/system/tasks" element={<Tasks />} />
+        <Route path="/system/backups" element={<Backups />} />
+        <Route path="/system/updates" element={<Updates />} />
+        <Route path="/system/events" element={<LogsTable />} />
+        <Route path="/system/logs/files" element={<AppLogFiles />} />
+        <Route path="/system/logs/files/update" element={<UpdateLogFiles />} />
 
-      {/*
-        System
-      */}
-
-      <Route path="/system/status" element={<Status />} />
-
-      <Route path="/system/tasks" element={<Tasks />} />
-
-      <Route path="/system/backups" element={<Backups />} />
-
-      <Route path="/system/updates" element={<Updates />} />
-
-      <Route path="/system/events" element={<LogsTable />} />
-
-      <Route path="/system/logs/files" element={<AppLogFiles />} />
-
-      <Route path="/system/logs/files/update" element={<UpdateLogFiles />} />
-
-      {/*
-        Not Found
-      */}
-
-      <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </>
   );
 }

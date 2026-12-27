@@ -20,7 +20,9 @@ const useAppPage = () => {
   const { isFetched: isCustomFiltersFetched, error: customFiltersError } =
     useCustomFilters();
 
-  const { isFetched: isSeriesFetched, error: seriesError } = useSeries();
+  const { dataUpdatedAt: seriesDataUpdatedAt, error: seriesError } =
+    useSeries();
+  const isSeriesReady = seriesDataUpdatedAt > 0;
 
   const { isFetched: isSystemStatusFetched, error: systemStatusError } =
     useSystemStatus();
@@ -51,7 +53,6 @@ const useAppPage = () => {
     isCustomFiltersFetched &&
     isIndexerFlagsFetched &&
     isLanguageInitialized &&
-    isSeriesFetched &&
     isSystemStatusFetched &&
     isTagsFetched &&
     isTranslationsFetched &&
@@ -64,7 +65,6 @@ const useAppPage = () => {
     return {
       hasError: !!(
         customFiltersError ||
-        seriesError ||
         uiSettingsError ||
         qualityProfilesError ||
         languagesError ||
@@ -114,8 +114,14 @@ const useAppPage = () => {
   }, []);
 
   return useMemo(() => {
-    return { errors, hasError, isLocalStorageSupported, isPopulated };
-  }, [errors, hasError, isLocalStorageSupported, isPopulated]);
+    return {
+      errors,
+      hasError,
+      isLocalStorageSupported,
+      isPopulated,
+      isSeriesReady,
+    };
+  }, [errors, hasError, isLocalStorageSupported, isPopulated, isSeriesReady]);
 };
 
 export default useAppPage;

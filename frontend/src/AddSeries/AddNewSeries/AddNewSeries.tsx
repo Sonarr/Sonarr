@@ -12,7 +12,7 @@ import useDebounce from 'Helpers/Hooks/useDebounce';
 import useQueryParams from 'Helpers/Hooks/useQueryParams';
 import { icons, kinds } from 'Helpers/Props';
 import { usePreferredMetadataLanguage } from 'Language/useLanguages';
-import { useHasSeries } from 'Series/useSeries';
+import useSeries from 'Series/useSeries';
 import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
@@ -23,7 +23,8 @@ import styles from './AddNewSeries.module.css';
 
 function AddNewSeries() {
   const { term: initialTerm = '' } = useQueryParams<{ term: string }>();
-  const hasSeries = useHasSeries();
+  const { data: series, dataUpdatedAt } = useSeries();
+  const isLibraryEmpty = dataUpdatedAt > 0 && series.length === 0;
   const language = usePreferredMetadataLanguage();
   const [term, setTerm] = useState(initialTerm);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -160,7 +161,7 @@ function AddNewSeries() {
               {translate('SearchByTvdbId')}
             </div>
 
-            {hasSeries ? null : (
+            {isLibraryEmpty ? (
               <>
                 <div className={styles.emptyDivider} />
                 <div className={styles.emptyNoLibrary}>
@@ -170,7 +171,7 @@ function AddNewSeries() {
                   {translate('ImportExistingSeries')}
                 </Button>
               </>
-            )}
+            ) : null}
           </div>
         )}
 

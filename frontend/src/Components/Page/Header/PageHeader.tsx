@@ -11,7 +11,7 @@ import PageHeaderToolsMenu from './PageHeaderToolsMenu';
 import SeriesSearchInput from './SeriesSearchInput';
 import styles from './PageHeader.module.css';
 
-function PageHeader() {
+function PageHeader({ isSeriesReady }: { isSeriesReady: boolean }) {
   const [isKeyboardShortcutsModalOpen, setIsKeyboardShortcutsModalOpen] =
     useState(false);
 
@@ -67,7 +67,7 @@ function PageHeader() {
         />
       </div>
 
-      <SeriesSearchInput />
+      {isSeriesReady ? <SeriesSearchInput /> : null}
 
       <div className={styles.right}>
         <IconButton
@@ -79,7 +79,7 @@ function PageHeader() {
           title={translate('Donate')}
         />
 
-        <PageHeaderToolsMenu />
+        {isSeriesReady ? <PageHeaderToolsMenu /> : null}
 
         <PageHeaderActionsMenu
           onKeyboardShortcutsPress={handleOpenKeyboardShortcutsModal}

@@ -10,6 +10,7 @@ interface AddSeries extends Series {
   folder: string;
   folders: Folder[];
   isExcluded: boolean;
+  existingSeries?: Pick<Series, 'id' | 'titleSlug'>;
 }
 
 export default AddSeries;

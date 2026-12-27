@@ -66,7 +66,10 @@ public class SeriesResource : RestResource
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [SwaggerIgnore]
     public bool? IsExcluded { get; set; }
+    public ExistingSeriesResource? ExistingSeries { get; set; }
 }
+
+public record ExistingSeriesResource(int Id, string? TitleSlug);
 
 public static class SeriesResourceMapper
 {

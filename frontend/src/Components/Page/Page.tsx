@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { saveDimensions, useAppValue } from 'App/appStore';
 import AppUpdatedModal from 'App/AppUpdatedModal';
 import ConnectionLostModal from 'App/ConnectionLostModal';
+import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import SignalRListener from 'Components/SignalRListener';
 import AuthenticationRequiredModal from 'FirstRun/AuthenticationRequiredModal';
 import useAppPage from 'Helpers/Hooks/useAppPage';
@@ -12,20 +13,27 @@ import translate from 'Utilities/String/translate';
 import ErrorPage from './ErrorPage';
 import PageHeader from './Header/PageHeader';
 import LoadingPage from './LoadingPage';
-import { MAIN_CONTENT_ID } from './PageContent';
+import PageContent, { MAIN_CONTENT_ID } from './PageContent';
+import PageContentBody from './PageContentBody';
 import PageSidebar from './Sidebar/PageSidebar';
 import styles from './Page.module.css';
 
 interface PageProps {
+  canRenderWithoutSeries: boolean;
   children: React.ReactNode;
 }
 
-function Page({ children }: PageProps) {
+function Page({ canRenderWithoutSeries, children }: PageProps) {
   const isUpdated = useAppValue('isUpdated');
   const isDisconnected = useAppValue('isDisconnected');
   const version = useAppValue('version');
-  const { hasError, errors, isPopulated, isLocalStorageSupported } =
-    useAppPage();
+  const {
+    hasError,
+    errors,
+    isPopulated,
+    isLocalStorageSupported,
+    isSeriesReady,
+  } = useAppPage();
   const [isUpdatedModalOpen, setIsUpdatedModalOpen] = useState(false);
   const [isConnectionLostModalOpen, setIsConnectionLostModalOpen] =
     useState(false);
@@ -89,18 +97,34 @@ function Page({ children }: PageProps) {
 
   return (
     <div className={styles.page}>
-      <SignalRListener />
+      {isSeriesReady ? <SignalRListener /> : null}
 
       <a className={styles.skipLink} href={`#${MAIN_CONTENT_ID}`}>
         {translate('SkipToMainContent')}
       </a>
 
-      <PageHeader />
+      <PageHeader isSeriesReady={isSeriesReady} />
 
       <div className={styles.main}>
         <PageSidebar />
 
-        {children}
+        {isSeriesReady || canRenderWithoutSeries ? (
+          children
+        ) : (
+          <PageContent title="">
+            <PageContentBody>
+              {errors.seriesError ? (
+                <ErrorPage
+                  {...errors}
+                  version={version}
+                  isLocalStorageSupported={isLocalStorageSupported}
+                />
+              ) : (
+                <LoadingIndicator />
+              )}
+            </PageContentBody>
+          </PageContent>
+        )}
       </div>
 
       <AppUpdatedModal isOpen={isUpdatedModalOpen} />
