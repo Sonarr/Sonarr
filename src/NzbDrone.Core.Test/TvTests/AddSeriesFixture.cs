@@ -86,6 +86,25 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_apply_auto_tagging_when_adding()
+        {
+            var newSeries = new Series
+            {
+                TvdbId = 1,
+                RootFolderPath = @"C:\Test\TV",
+                Language = Language.English
+            };
+
+            GivenValidSeries(newSeries.TvdbId);
+            GivenValidPath();
+
+            Subject.AddSeries(newSeries);
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(s => s.UpdateAutoTaggingTags(It.IsAny<Series>()), Times.Once);
+        }
+
+        [Test]
         public void should_throw_if_series_validation_fails()
         {
             var newSeries = new Series

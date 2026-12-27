@@ -49,6 +49,7 @@ namespace NzbDrone.Core.Tv
             newSeries = SetPropertiesAndValidate(newSeries);
 
             _logger.Info("Adding Series {0} Path: [{1}]", newSeries, newSeries.Path);
+            _seriesService.UpdateAutoTaggingTags(newSeries);
             _seriesService.AddSeries(newSeries);
 
             return newSeries;
@@ -99,6 +100,11 @@ namespace NzbDrone.Core.Tv
 
                     _logger.Debug("Series {0} with TVDB ID {1} was not added due to validation failures. {2}", s, s.TvdbId, ex.Message);
                 }
+            }
+
+            foreach (var s in seriesToAdd)
+            {
+                _seriesService.UpdateAutoTaggingTags(s);
             }
 
             return _seriesService.AddSeries(seriesToAdd);
