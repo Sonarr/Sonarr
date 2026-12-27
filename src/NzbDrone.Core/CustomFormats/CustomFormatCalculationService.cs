@@ -42,6 +42,7 @@ namespace NzbDrone.Core.CustomFormats
                 Size = size,
                 Languages = remoteEpisode.Languages,
                 IndexerFlags = remoteEpisode.Release?.IndexerFlags ?? 0,
+                Indexer = remoteEpisode.Release?.Indexer,
                 ReleaseType = remoteEpisode.ParsedEpisodeInfo.ReleaseType
             };
 
