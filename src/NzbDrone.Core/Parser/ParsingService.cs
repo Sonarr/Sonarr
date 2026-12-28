@@ -63,10 +63,11 @@ namespace NzbDrone.Core.Parser
         private FindSeriesResult FindSeriesByTitle(string title, List<Series> ambiguousSeries)
         {
             var parsedEpisodeInfo = Parser.ParseTitle(title);
+            var englishMatches = new List<Series>();
 
             if (parsedEpisodeInfo == null)
             {
-                return CreateResult(SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries), SeriesMatchType.Title);
+                return CreateResult(FindByTitle(title, ambiguousSeries, englishMatches) ?? SelectEnglishMatch(englishMatches, ambiguousSeries), SeriesMatchType.Title);
             }
 
             var tvdbId = _sceneMappingService.FindTvdbId(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1));
@@ -76,7 +77,6 @@ namespace NzbDrone.Core.Parser
                 return CreateResult(_seriesService.FindByTvdbId(tvdbId.Value), SeriesMatchType.Alias);
             }
 
-            var englishMatches = new List<Series>();
             var series = FindByTitle(parsedEpisodeInfo.SeriesTitle, ambiguousSeries, englishMatches);
 
             if (series == null && englishMatches.Empty() && parsedEpisodeInfo.SeriesTitleInfo.AllTitles != null)
@@ -571,16 +571,9 @@ namespace NzbDrone.Core.Parser
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
                 }
 
-                // The English title may also be the title of another series, so only accept it when nothing else matches
-                if (searchCriteria.Series.CleanEnglishTitle.IsNotNullOrWhiteSpace() &&
-                    searchCriteria.Series.CleanEnglishTitle == parsedEpisodeInfo.SeriesTitle.CleanSeriesTitle())
+                if (MatchesOnlyByEnglishTitle(searchCriteria.Series, parsedEpisodeInfo.SeriesTitle))
                 {
-                    var titleMatches = _seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitle);
-
-                    if (titleMatches.Count == 1 && titleMatches.First().Id == searchCriteria.Series.Id)
-                    {
-                        return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
-                    }
+                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
                 }
 
                 if (tvdbId > 0 && tvdbId == searchCriteria.Series.TvdbId)
@@ -775,7 +768,18 @@ namespace NzbDrone.Core.Parser
 
             if (cleanTitle.IsNotNullOrWhiteSpace())
             {
-                var titleMatches = matches.SelectBestTitleMatches(cleanTitle);
+                var titleMatches = matches.Where(s => s.CleanTitle == cleanTitle).ToList();
+
+                if (titleMatches.Empty())
+                {
+                    titleMatches = matches.Where(s => s.CleanOriginalTitle == cleanTitle).ToList();
+                }
+
+                if (titleMatches.Empty())
+                {
+                    var englishMatchIds = _seriesService.FindAllByEnglishTitle(seriesTitle).Select(s => s.Id).ToHashSet();
+                    titleMatches = matches.Where(s => englishMatchIds.Contains(s.Id)).ToList();
+                }
 
                 if (titleMatches.Count == 1)
                 {
@@ -790,27 +794,27 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
+        // English title matches are set aside instead of returned, so they can't take precedence over
+        // a title, original title or scene mapping that is found by a later lookup.
         private Series FindByTitle(string title, List<Series> ambiguousSeries, List<Series> englishMatches)
         {
-            return SelectTitleMatch(title, _seriesService.FindAllByTitle(title), ambiguousSeries, englishMatches);
+            var titleMatches = _seriesService.FindAllByTitle(title);
+
+            if (titleMatches.Empty())
+            {
+                englishMatches.AddRange(_seriesService.FindAllByEnglishTitle(title));
+            }
+
+            return SelectTitleMatch(titleMatches, ambiguousSeries);
         }
 
         private Series FindByTitle(string title, int year, List<Series> ambiguousSeries, List<Series> englishMatches)
         {
-            return SelectTitleMatch(title, _seriesService.FindAllByTitle(title, year), ambiguousSeries, englishMatches);
-        }
+            var titleMatches = _seriesService.FindAllByTitle(title, year);
 
-        // Matches found only by English title are set aside, so they can't take precedence over
-        // a title, original title or scene mapping that is found by a later lookup.
-        private static Series SelectTitleMatch(string title, List<Series> titleMatches, List<Series> ambiguousSeries, List<Series> englishMatches)
-        {
-            var cleanTitle = title.CleanSeriesTitle();
-
-            if (cleanTitle.IsNotNullOrWhiteSpace() && titleMatches.Any() && titleMatches.All(s => s.MatchesOnlyEnglishTitle(cleanTitle)))
+            if (titleMatches.Empty())
             {
-                englishMatches.AddRange(titleMatches);
-
-                return null;
+                englishMatches.AddRange(_seriesService.FindAllByEnglishTitle(title, year));
             }
 
             return SelectTitleMatch(titleMatches, ambiguousSeries);
@@ -825,6 +829,15 @@ namespace NzbDrone.Core.Parser
             }
 
             return SelectTitleMatch(englishMatches.DistinctBy(s => s.Id).ToList(), ambiguousSeries);
+        }
+
+        private bool MatchesOnlyByEnglishTitle(Series series, string title)
+        {
+            var englishMatches = _seriesService.FindAllByEnglishTitle(title);
+
+            return englishMatches.Count == 1 &&
+                   englishMatches.First().Id == series.Id &&
+                   _seriesService.FindAllByTitle(title).Empty();
         }
 
         private static Series SelectTitleMatch(List<Series> titleMatches, List<Series> ambiguousSeries)

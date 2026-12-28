@@ -4,6 +4,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -23,6 +24,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByEnglishTitle(It.IsAny<string>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByEnglishTitle(It.IsAny<string>(), It.IsAny<int>()))
                   .Returns(new List<Series>());
         }
 
@@ -116,19 +125,40 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             result.MatchType.Should().Be(SeriesMatchType.Title);
         }
 
-        private readonly Series _swedish = new Series { Id = 1, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest", CleanEnglishTitle = "taskmasterse" };
-        private readonly Series _british = new Series { Id = 2, TvdbId = 312995, Title = "Taskmaster", CleanTitle = "taskmaster", CleanOriginalTitle = "taskmaster", CleanEnglishTitle = "taskmaster" };
+        private readonly Series _swedish = new Series { Id = 1, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest", Translations = [new SeriesTranslation { Language = Language.English, CleanTitle = "taskmasterse" }] };
+        private readonly Series _british = new Series { Id = 2, TvdbId = 312995, Title = "Taskmaster", CleanTitle = "taskmaster", CleanOriginalTitle = "taskmaster", Translations = [new SeriesTranslation { Language = Language.English, CleanTitle = "taskmaster" }] };
 
-        // Mirrors the lookup in SeriesRepository
+        // Mirrors the lookups in SeriesRepository
         private void GivenLibrary(params Series[] library)
         {
+            List<Series> FindByTitle(string title)
+            {
+                var cleanTitle = title.CleanSeriesTitle();
+                var titleMatches = library.Where(s => s.CleanTitle == cleanTitle).ToList();
+
+                return titleMatches.Any() ? titleMatches : library.Where(s => s.CleanOriginalTitle == cleanTitle).ToList();
+            }
+
+            List<Series> FindByEnglishTitle(string title)
+            {
+                return library.Where(s => s.Translations.Any(t => t.CleanTitle == title.CleanSeriesTitle())).ToList();
+            }
+
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
-                  .Returns<string>(title => library.ToList().SelectBestTitleMatches(title.CleanSeriesTitle()));
+                  .Returns<string>(FindByTitle);
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns<string, int>((title, year) => library.Where(s => s.Year == year).ToList().SelectBestTitleMatches(title.CleanSeriesTitle()));
+                  .Returns<string, int>((title, year) => FindByTitle(title).Where(s => s.Year == year).ToList());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByEnglishTitle(It.IsAny<string>()))
+                  .Returns<string>(FindByEnglishTitle);
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByEnglishTitle(It.IsAny<string>(), It.IsAny<int>()))
+                  .Returns<string, int>((title, year) => FindByEnglishTitle(title).Where(s => s.Year == year).ToList());
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -162,7 +192,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [TestCase("Taskmaster (SE) - S12E10")]
         public void should_report_ambiguous_series_when_english_title_matches_multiple_series(string title)
         {
-            var other = new Series { Id = 3, TvdbId = 100, CleanTitle = "other", CleanEnglishTitle = "taskmasterse" };
+            var other = new Series { Id = 3, TvdbId = 100, CleanTitle = "other", Translations = [new SeriesTranslation { Language = Language.English, CleanTitle = "taskmasterse" }] };
 
             GivenLibrary(_british, _swedish, other);
 
@@ -176,7 +206,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_prefer_title_and_year_over_english_title_including_the_year()
         {
             var byTitle = new Series { Id = 1, TvdbId = 100, CleanTitle = "show", Year = 2004 };
-            var byEnglishTitle = new Series { Id = 2, TvdbId = 200, CleanTitle = "other", CleanEnglishTitle = "show2004", Year = 2004 };
+            var byEnglishTitle = new Series { Id = 2, TvdbId = 200, CleanTitle = "other", Translations = [new SeriesTranslation { Language = Language.English, CleanTitle = "show2004" }], Year = 2004 };
 
             GivenLibrary(byTitle, byEnglishTitle);
 
@@ -187,7 +217,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_prefer_scene_mapping_over_english_title_for_concatenated_title()
         {
             var mapped = new Series { Id = 1, TvdbId = 100, CleanTitle = "first" };
-            var byEnglishTitle = new Series { Id = 2, TvdbId = 200, CleanTitle = "second", CleanEnglishTitle = "mairimashita" };
+            var byEnglishTitle = new Series { Id = 2, TvdbId = 200, CleanTitle = "second", Translations = [new SeriesTranslation { Language = Language.English, CleanTitle = "mairimashita" }] };
 
             GivenLibrary(mapped, byEnglishTitle);
             Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("Mairimashita", It.IsAny<string>(), It.IsAny<int>())).Returns(100);

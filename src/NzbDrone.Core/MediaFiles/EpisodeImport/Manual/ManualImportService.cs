@@ -330,6 +330,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                     {
                         var titleMatches = _seriesService.FindAllByTitle(relativeParseInfo.SeriesTitle);
 
+                        if (titleMatches.Empty())
+                        {
+                            titleMatches = _seriesService.FindAllByEnglishTitle(relativeParseInfo.SeriesTitle);
+                        }
+
                         if (titleMatches.Count == 1)
                         {
                             series = titleMatches.First();

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -10,6 +12,19 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
     [TestFixture]
     public class FindByTitleInexactFixture : CoreTest<SeriesService>
     {
+        [SetUp]
+        public void Setup()
+        {
+            GivenEnglishTitles();
+        }
+
+        private void GivenEnglishTitles(params (int SeriesId, string CleanTitle)[] titles)
+        {
+            Mocker.GetMock<ISeriesTranslationService>()
+                .Setup(s => s.GetTranslations(It.IsAny<List<int>>()))
+                .Returns(titles.Select(t => new SeriesTranslation { SeriesId = t.SeriesId, Language = Language.English, CleanTitle = t.CleanTitle }).ToList());
+        }
+
         private void GivenSeries(params Series[] series)
         {
             Mocker.GetMock<ISeriesRepository>()
@@ -73,8 +88,9 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         [TestCase("Taskmaster.Special.Title", 312995)]
         public void should_match_english_title(string title, int tvdbId)
         {
-            GivenSeries(new Series { Id = 1, TvdbId = 312995, Title = "Taskmaster", CleanTitle = "taskmaster", CleanOriginalTitle = "taskmaster", CleanEnglishTitle = "taskmaster" },
-                        new Series { Id = 2, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest", CleanEnglishTitle = "taskmasterse" });
+            GivenEnglishTitles((1, "taskmaster"), (2, "taskmasterse"));
+            GivenSeries(new Series { Id = 1, TvdbId = 312995, Title = "Taskmaster", CleanTitle = "taskmaster", CleanOriginalTitle = "taskmaster" },
+                        new Series { Id = 2, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest" });
 
             Subject.FindByTitleInexact(title).TvdbId.Should().Be(tvdbId);
         }
@@ -82,10 +98,11 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         [Test]
         public void should_prefer_title_then_original_title_then_english_title_for_the_same_match()
         {
-            var english = new Series { Id = 1, Title = "First", CleanTitle = "first", CleanEnglishTitle = "show" };
+            var english = new Series { Id = 1, Title = "First", CleanTitle = "first" };
             var original = new Series { Id = 2, Title = "Second", CleanTitle = "second", CleanOriginalTitle = "show" };
             var title = new Series { Id = 3, Title = "Show", CleanTitle = "show" };
 
+            GivenEnglishTitles((1, "show"));
             GivenSeries(english, original);
             Subject.FindByTitleInexact("Show.Special.Title").Should().Be(original);
 
@@ -96,8 +113,9 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         [Test]
         public void should_return_null_when_multiple_series_share_an_english_title()
         {
-            GivenSeries(new Series { Id = 1, Title = "First", CleanTitle = "first", CleanEnglishTitle = "show" },
-                        new Series { Id = 2, Title = "Second", CleanTitle = "second", CleanEnglishTitle = "show" });
+            GivenEnglishTitles((1, "show"), (2, "show"));
+            GivenSeries(new Series { Id = 1, Title = "First", CleanTitle = "first" },
+                        new Series { Id = 2, Title = "Second", CleanTitle = "second" });
 
             Subject.FindByTitleInexact("Show.Special.Title").Should().BeNull();
         }
@@ -106,9 +124,10 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         [TestCase("")]
         public void should_ignore_missing_english_title(string cleanEnglishTitle)
         {
-            var match = new Series { Id = 2, Title = "Show Extra", CleanTitle = "showextra", CleanEnglishTitle = cleanEnglishTitle };
+            var match = new Series { Id = 2, Title = "Show Extra", CleanTitle = "showextra" };
 
-            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show", CleanEnglishTitle = cleanEnglishTitle }, match);
+            GivenEnglishTitles((1, cleanEnglishTitle), (2, cleanEnglishTitle));
+            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show" }, match);
 
             Subject.FindByTitleInexact("Show.Extra.Special.Title").Should().Be(match);
         }

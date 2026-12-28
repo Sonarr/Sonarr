@@ -4,6 +4,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
@@ -27,6 +28,8 @@ namespace NzbDrone.Core.Tv
         List<Series> FindByTmdbId(int tmdbId);
         List<Series> FindAllByTitle(string title);
         List<Series> FindAllByTitle(string title, int year);
+        List<Series> FindAllByEnglishTitle(string title);
+        List<Series> FindAllByEnglishTitle(string title, int year);
         Series FindByTitleInexact(string title);
         Series FindByPath(string path);
         void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
@@ -49,6 +52,7 @@ namespace NzbDrone.Core.Tv
     public class SeriesService : ISeriesService, IHandle<ApplicationStartedEvent>
     {
         private readonly ISeriesRepository _seriesRepository;
+        private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IEpisodeService _episodeService;
         private readonly IBuildSeriesPaths _seriesPathBuilder;
@@ -57,6 +61,7 @@ namespace NzbDrone.Core.Tv
         private readonly Logger _logger;
 
         public SeriesService(ISeriesRepository seriesRepository,
+                             ISeriesTranslationService seriesTranslationService,
                              IEventAggregator eventAggregator,
                              IEpisodeService episodeService,
                              IBuildSeriesPaths seriesPathBuilder,
@@ -65,6 +70,7 @@ namespace NzbDrone.Core.Tv
                              Logger logger)
         {
             _seriesRepository = seriesRepository;
+            _seriesTranslationService = seriesTranslationService;
             _eventAggregator = eventAggregator;
             _episodeService = episodeService;
             _seriesPathBuilder = seriesPathBuilder;
@@ -91,6 +97,10 @@ namespace NzbDrone.Core.Tv
         public Series AddSeries(Series newSeries)
         {
             _seriesRepository.Insert(newSeries);
+
+            // Store translations before publishing the event so the series can be matched by its English title before the first refresh
+            _seriesTranslationService.UpdateTranslations(newSeries.Id, newSeries.Translations);
+
             _eventAggregator.PublishEvent(new SeriesAddedEvent(GetSeries(newSeries.Id)));
 
             return newSeries;
@@ -129,6 +139,16 @@ namespace NzbDrone.Core.Tv
             return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle());
         }
 
+        public List<Series> FindAllByEnglishTitle(string title)
+        {
+            return _seriesRepository.FindAllByEnglishTitle(title.CleanSeriesTitle());
+        }
+
+        public List<Series> FindAllByEnglishTitle(string title, int year)
+        {
+            return _seriesRepository.FindAllByEnglishTitle(title.CleanSeriesTitle(), year);
+        }
+
         public Series FindByTitleInexact(string title)
         {
             // find any series clean title within the provided release title
@@ -146,9 +166,13 @@ namespace NzbDrone.Core.Tv
                 return list.Single();
             }
 
+            var englishTitles = _seriesTranslationService.GetTranslations(list.Select(s => s.Id).ToList())
+                .Where(t => t.Language == Language.English)
+                .ToLookup(t => t.SeriesId, t => t.CleanTitle);
+
             // build ordered list of series by position in the search string
             var query =
-                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle, series.CleanEnglishTitle }
+                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle, englishTitles[series.Id].FirstOrDefault() }
                         .Select((t, i) => new { title = t, priority = i })
                         .Where(t => t.title.IsNotNullOrWhiteSpace())
                         .Select(t => new

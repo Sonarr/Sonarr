@@ -36,16 +36,6 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             details.Item1.Title.Should().Be(title);
         }
 
-        [TestCase(1)]
-        [TestCase(14)]
-        public void should_get_clean_english_title_for_any_metadata_language(int language)
-        {
-            var details = Subject.GetSeriesInfo(325248, Language.FindById(language), SeasonType.Official);
-
-            details.Item1.CleanOriginalTitle.Should().Be("bastitest");
-            details.Item1.CleanEnglishTitle.Should().Be("taskmasterse");
-        }
-
         [Test]
         public void getting_details_of_invalid_series()
         {

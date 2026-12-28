@@ -10,6 +10,7 @@ namespace NzbDrone.Core.Tv
     {
         List<SeriesTranslation> GetTranslations();
         List<SeriesTranslation> GetTranslations(int seriesId);
+        List<SeriesTranslation> GetTranslations(List<int> seriesIds);
         List<SeriesTranslation> UpdateTranslations(int seriesId, List<SeriesTranslation> translations);
     }
 
@@ -32,6 +33,11 @@ namespace NzbDrone.Core.Tv
         public List<SeriesTranslation> GetTranslations(int seriesId)
         {
             return _seriesTranslationRepository.GetTranslations(seriesId);
+        }
+
+        public List<SeriesTranslation> GetTranslations(List<int> seriesIds)
+        {
+            return _seriesTranslationRepository.GetTranslations(seriesIds);
         }
 
         public List<SeriesTranslation> UpdateTranslations(int seriesId, List<SeriesTranslation> translations)

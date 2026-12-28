@@ -59,6 +59,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
                   .Returns(new List<Series> { _series });
 
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByEnglishTitle(It.IsAny<string>()))
+                  .Returns(new List<Series>());
+
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(v => v.FindSceneMappings(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(new Dictionary<int, SceneMapping>());

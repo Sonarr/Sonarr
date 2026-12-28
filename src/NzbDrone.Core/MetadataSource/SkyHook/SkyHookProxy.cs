@@ -273,9 +273,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.SeasonTypes = show.SeasonTypes.Select(MapSeasonType).ToList();
             series.Translations = MapTranslations(show.Translations);
 
-            var cleanEnglishTitle = series.Translations.FirstOrDefault(t => t.Language == Language.English)?.CleanTitle;
-            series.CleanEnglishTitle = cleanEnglishTitle.IsNotNullOrWhiteSpace() ? cleanEnglishTitle : null;
-
             return series;
         }
 

@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -106,48 +108,48 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
                 .With(s => s.TvdbId = tvdbId)
                 .With(s => s.CleanTitle = cleanTitle)
                 .With(s => s.CleanOriginalTitle = cleanOriginalTitle)
-                .With(s => s.CleanEnglishTitle = cleanEnglishTitle)
                 .With(s => s.Year = year)
                 .BuildNew();
 
             Subject.Insert(series);
-        }
 
-        [TestCase("bastitest")]
-        [TestCase("taskmasterse")]
-        public void should_find_series_by_title_and_english_title(string cleanTitle)
-        {
-            GivenSeries(325248, "bastitest", "bastitest", "taskmasterse", 2017);
-
-            Subject.FindAllByTitle(cleanTitle).Should().ContainSingle().Which.TvdbId.Should().Be(325248);
-            Subject.FindAllByTitle(cleanTitle, 2017).Should().ContainSingle().Which.TvdbId.Should().Be(325248);
-            Subject.FindAllByTitle(cleanTitle, 2015).Should().BeEmpty();
-            Subject.FindByTitleInexact(cleanTitle + "special").Should().ContainSingle().Which.TvdbId.Should().Be(325248);
-        }
-
-        [TestCase("taskmasterse", 325248)]
-        [TestCase("taskmaster", 312995)]
-        public void should_tell_series_apart_by_english_title(string cleanTitle, int tvdbId)
-        {
-            GivenSeries(325248, "bastitest", "bastitest", "taskmasterse");
-            GivenSeries(312995, "taskmaster", "taskmaster", "taskmaster");
-
-            Subject.FindAllByTitle(cleanTitle).Should().ContainSingle().Which.TvdbId.Should().Be(tvdbId);
+            Mocker.Resolve<SeriesTranslationRepository>().InsertMany(new List<SeriesTranslation>
+            {
+                new SeriesTranslation { SeriesId = series.Id, Language = Language.English, CleanTitle = cleanEnglishTitle },
+                new SeriesTranslation { SeriesId = series.Id, Language = Language.German, CleanTitle = "german" + cleanTitle }
+            });
         }
 
         [Test]
-        public void should_prefer_title_then_original_title_then_english_title()
+        public void should_find_series_by_title_and_english_title()
         {
-            GivenSeries(1, "first", "first", "show");
-            GivenSeries(2, "second", "show", "second");
+            GivenSeries(325248, "bastitest", "bastitest", "taskmasterse", 2017);
+            GivenSeries(312995, "taskmaster", "taskmaster", "taskmaster", 2015);
 
-            Subject.FindAllByTitle("show").Should().ContainSingle().Which.TvdbId.Should().Be(2);
-            Subject.FindAllByTitle("show", 2015).Should().ContainSingle().Which.TvdbId.Should().Be(2);
+            Subject.FindAllByTitle("bastitest").Should().ContainSingle().Which.TvdbId.Should().Be(325248);
+            Subject.FindAllByEnglishTitle("taskmasterse").Should().ContainSingle().Which.TvdbId.Should().Be(325248);
+            Subject.FindAllByEnglishTitle("taskmasterse", 2017).Should().ContainSingle().Which.TvdbId.Should().Be(325248);
+            Subject.FindAllByEnglishTitle("taskmasterse", 2015).Should().BeEmpty();
+            Subject.FindAllByEnglishTitle("taskmaster").Should().ContainSingle().Which.TvdbId.Should().Be(312995);
+        }
 
-            GivenSeries(3, "show", "third", "third");
+        [Test]
+        public void should_find_inexact_match_by_english_title()
+        {
+            GivenSeries(325248, "bastitest", "bastitest", "taskmasterse");
 
-            Subject.FindAllByTitle("show").Should().ContainSingle().Which.TvdbId.Should().Be(3);
-            Subject.FindAllByTitle("show", 2015).Should().ContainSingle().Which.TvdbId.Should().Be(3);
+            Subject.FindByTitleInexact("bastitestspecial").Should().ContainSingle();
+            Subject.FindByTitleInexact("taskmastersespecial").Should().ContainSingle();
+            Subject.FindByTitleInexact("taskmasterspecial").Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_only_match_english_translation()
+        {
+            GivenSeries(325248, "bastitest", "original", "taskmasterse");
+
+            Subject.FindAllByEnglishTitle("germanbastitest").Should().BeEmpty();
+            Subject.FindAllByTitle("germanbastitest").Should().BeEmpty();
         }
 
         [Test]
@@ -156,8 +158,8 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
             GivenSeries(1, "first", "first", "show");
             GivenSeries(2, "second", "second", "show");
 
-            Subject.FindAllByTitle("show").Should().HaveCount(2);
-            Subject.FindAllByTitle("show", 2015).Should().HaveCount(2);
+            Subject.FindAllByEnglishTitle("show").Should().HaveCount(2);
+            Subject.FindAllByEnglishTitle("show", 2015).Should().HaveCount(2);
         }
 
         [TestCase(null)]
@@ -166,7 +168,8 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
         {
             GivenSeries(1, "bastitest", "bastitest", cleanEnglishTitle);
 
-            Subject.FindAllByTitle("taskmasterse").Should().BeEmpty();
+            Subject.FindAllByEnglishTitle(cleanEnglishTitle).Should().BeEmpty();
+            Subject.FindAllByEnglishTitle(cleanEnglishTitle, 2015).Should().BeEmpty();
             Subject.FindByTitleInexact("taskmasterse").Should().BeEmpty();
             Subject.FindByTitleInexact("bastitestspecial").Should().ContainSingle();
         }

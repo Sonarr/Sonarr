@@ -7,6 +7,7 @@ namespace NzbDrone.Core.Tv
     public interface ISeriesTranslationRepository : IBasicRepository<SeriesTranslation>
     {
         List<SeriesTranslation> GetTranslations(int seriesId);
+        List<SeriesTranslation> GetTranslations(List<int> seriesIds);
         void DeleteTranslations(List<int> seriesIds);
     }
 
@@ -20,6 +21,11 @@ namespace NzbDrone.Core.Tv
         public List<SeriesTranslation> GetTranslations(int seriesId)
         {
             return Query(c => c.SeriesId == seriesId);
+        }
+
+        public List<SeriesTranslation> GetTranslations(List<int> seriesIds)
+        {
+            return Query(c => seriesIds.Contains(c.SeriesId));
         }
 
         public void DeleteTranslations(List<int> seriesIds)

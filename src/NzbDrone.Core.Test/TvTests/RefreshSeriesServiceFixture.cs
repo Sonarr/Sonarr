@@ -155,20 +155,6 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_clean_english_title_if_changed()
-        {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.CleanEnglishTitle = "englishtitle";
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.CleanEnglishTitle == "englishtitle"), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
         public void should_log_error_if_tvdb_id_not_found()
         {
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
