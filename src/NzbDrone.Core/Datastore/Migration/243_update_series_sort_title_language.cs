@@ -9,7 +9,7 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Datastore.Migration
 {
-    [Migration(242)]
+    [Migration(243)]
     public class update_series_sort_title_language : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
