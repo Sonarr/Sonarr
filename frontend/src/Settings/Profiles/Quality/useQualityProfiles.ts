@@ -11,7 +11,7 @@ import translate from 'Utilities/String/translate';
 export interface QualityProfileFormatItem {
   format: number;
   name: string;
-  displayName: string;
+  displayName?: string;
   score: number;
 }
 

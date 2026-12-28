@@ -9,6 +9,7 @@ import {
   useProviderSettings,
 } from 'Settings/useProviderSettings';
 import Field from 'typings/Field';
+import getCustomFormatName from 'Utilities/CustomFormat/getCustomFormatName';
 import { ApiError } from 'Utilities/Fetch/fetchJson';
 import translate from 'Utilities/String/translate';
 
@@ -64,8 +65,8 @@ export const useSortedCustomFormats = () => {
   const sortedData = useMemo(
     () =>
       [...result.data].sort((a, b) =>
-        (a.displayName || a.name).localeCompare(
-          b.displayName || b.name,
+        getCustomFormatName(a).localeCompare(
+          getCustomFormatName(b),
           undefined,
           { numeric: true }
         )

@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import NumberInput from 'Components/Form/NumberInput';
 import { InputChanged } from 'typings/inputs';
+import getCustomFormatName from 'Utilities/CustomFormat/getCustomFormatName';
 import styles from './QualityProfileFormatItem.module.css';
 
 interface QualityProfileFormatItemProps {
@@ -29,7 +30,9 @@ function QualityProfileFormatItem({
     <div className={styles.qualityProfileFormatItemContainer}>
       <div className={styles.qualityProfileFormatItem}>
         <label className={styles.formatNameContainer}>
-          <div className={styles.formatName}>{displayName || name}</div>
+          <div className={styles.formatName}>
+            {getCustomFormatName({ name, displayName })}
+          </div>
           <NumberInput
             containerClassName={styles.scoreContainer}
             className={styles.scoreInput}
