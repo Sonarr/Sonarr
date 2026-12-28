@@ -41,28 +41,28 @@ namespace NzbDrone.Core.Tv
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
-            var series = Query(s => s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle)
+            var series = Query(s => s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle || s.CleanEnglishTitle == cleanTitle)
                                         .ToList();
 
-            return PreferCleanTitleMatches(series, cleanTitle);
+            return PreferBestTitleMatches(series, cleanTitle);
         }
 
         public List<Series> FindAllByTitle(string cleanTitle, int year)
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
-            var series = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle) && s.Year == year).ToList();
+            var series = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle || s.CleanEnglishTitle == cleanTitle) && s.Year == year).ToList();
 
-            return PreferCleanTitleMatches(series, cleanTitle);
+            return PreferBestTitleMatches(series, cleanTitle);
         }
 
         public List<Series> FindByTitleInexact(string cleanTitle)
         {
-            var builder = Builder().Where($"(instr(@cleanTitle, \"Series\".\"CleanOriginalTitle\") OR instr(@cleanTitle, \"Series\".\"CleanTitle\"))", new { cleanTitle = cleanTitle });
+            var builder = Builder().Where($"(instr(@cleanTitle, \"Series\".\"CleanOriginalTitle\") OR instr(@cleanTitle, \"Series\".\"CleanTitle\") OR (\"Series\".\"CleanEnglishTitle\" <> '' AND instr(@cleanTitle, \"Series\".\"CleanEnglishTitle\")))", new { cleanTitle = cleanTitle });
 
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                builder = Builder().Where($"((strpos(@cleanTitle, \"Series\".\"CleanOriginalTitle\") > 0) OR (strpos(@cleanTitle, \"Series\".\"CleanTitle\") > 0))", new { cleanTitle = cleanTitle });
+                builder = Builder().Where($"((strpos(@cleanTitle, \"Series\".\"CleanOriginalTitle\") > 0) OR (strpos(@cleanTitle, \"Series\".\"CleanTitle\") > 0) OR (\"Series\".\"CleanEnglishTitle\" <> '' AND strpos(@cleanTitle, \"Series\".\"CleanEnglishTitle\") > 0))", new { cleanTitle = cleanTitle });
             }
 
             return Query(builder).ToList();
@@ -140,16 +140,16 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private List<Series> PreferCleanTitleMatches(List<Series> series, string cleanTitle)
+        private List<Series> PreferBestTitleMatches(List<Series> series, string cleanTitle)
         {
             if (series.Count <= 1)
             {
                 return series;
             }
 
-            var exactMatches = series.Where(s => s.CleanTitle == cleanTitle).ToList();
+            var bestMatches = series.SelectBestTitleMatches(cleanTitle);
 
-            return exactMatches.Count > 0 ? exactMatches : series;
+            return bestMatches.Count > 0 ? bestMatches : series;
         }
     }
 }

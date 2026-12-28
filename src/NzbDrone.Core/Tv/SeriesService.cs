@@ -148,25 +148,29 @@ namespace NzbDrone.Core.Tv
 
             // build ordered list of series by position in the search string
             var query =
-                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle }
-                        .Where(t => t.IsNotNullOrWhiteSpace())
+                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle, series.CleanEnglishTitle }
+                        .Select((t, i) => new { title = t, priority = i })
+                        .Where(t => t.title.IsNotNullOrWhiteSpace())
                         .Select(t => new
                         {
-                            position = cleanTitle.IndexOf(t, StringComparison.Ordinal),
-                            length = t.Length,
+                            position = cleanTitle.IndexOf(t.title, StringComparison.Ordinal),
+                            length = t.title.Length,
+                            priority = t.priority,
                             series = series
                         }))
                     .Where(s => s.position >= 0)
                     .ToList()
                     .OrderBy(s => s.position)
                     .ThenByDescending(s => s.length)
+                    .ThenBy(s => s.priority)
                     .ToList();
 
             // get the leftmost series that is the longest
-            // series are usually the first thing in release title, so we select the leftmost and longest match
+            // series are usually the first thing in release title, so we select the leftmost and longest match,
+            // preferring title over original title over English title when they are the same
             var match = query.First().series;
 
-            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.series != match))
+            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.priority == query[0].priority && s.series != match))
             {
                 _logger.Debug("Multiple series equally match title {0}, unable to select one", title);
                 return null;

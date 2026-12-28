@@ -67,5 +67,50 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
 
             Subject.FindByTitleInexact("Show.Special.Title").Should().BeNull();
         }
+
+        [TestCase("Bast.i.Test.Special.Title", 325248)]
+        [TestCase("Taskmaster.SE.Special.Title", 325248)]
+        [TestCase("Taskmaster.Special.Title", 312995)]
+        public void should_match_english_title(string title, int tvdbId)
+        {
+            GivenSeries(new Series { Id = 1, TvdbId = 312995, Title = "Taskmaster", CleanTitle = "taskmaster", CleanOriginalTitle = "taskmaster", CleanEnglishTitle = "taskmaster" },
+                        new Series { Id = 2, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest", CleanEnglishTitle = "taskmasterse" });
+
+            Subject.FindByTitleInexact(title).TvdbId.Should().Be(tvdbId);
+        }
+
+        [Test]
+        public void should_prefer_title_then_original_title_then_english_title_for_the_same_match()
+        {
+            var english = new Series { Id = 1, Title = "First", CleanTitle = "first", CleanEnglishTitle = "show" };
+            var original = new Series { Id = 2, Title = "Second", CleanTitle = "second", CleanOriginalTitle = "show" };
+            var title = new Series { Id = 3, Title = "Show", CleanTitle = "show" };
+
+            GivenSeries(english, original);
+            Subject.FindByTitleInexact("Show.Special.Title").Should().Be(original);
+
+            GivenSeries(english, original, title);
+            Subject.FindByTitleInexact("Show.Special.Title").Should().Be(title);
+        }
+
+        [Test]
+        public void should_return_null_when_multiple_series_share_an_english_title()
+        {
+            GivenSeries(new Series { Id = 1, Title = "First", CleanTitle = "first", CleanEnglishTitle = "show" },
+                        new Series { Id = 2, Title = "Second", CleanTitle = "second", CleanEnglishTitle = "show" });
+
+            Subject.FindByTitleInexact("Show.Special.Title").Should().BeNull();
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public void should_ignore_missing_english_title(string cleanEnglishTitle)
+        {
+            var match = new Series { Id = 2, Title = "Show Extra", CleanTitle = "showextra", CleanEnglishTitle = cleanEnglishTitle };
+
+            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show", CleanEnglishTitle = cleanEnglishTitle }, match);
+
+            Subject.FindByTitleInexact("Show.Extra.Special.Title").Should().Be(match);
+        }
     }
 }

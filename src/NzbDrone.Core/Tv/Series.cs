@@ -64,6 +64,7 @@ namespace NzbDrone.Core.Tv
         public string OriginalCountry { get; set; }
         public string OriginalTitle { get; set; }
         public string CleanOriginalTitle { get; set; }
+        public string CleanEnglishTitle { get; set; }
         public string SeasonType { get; set; }
         public List<SeasonType> SeasonTypes { get; set; }
         public List<SeriesTranslation> Translations { get; set; }

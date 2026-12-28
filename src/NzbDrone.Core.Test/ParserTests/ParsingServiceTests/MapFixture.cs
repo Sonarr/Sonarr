@@ -678,5 +678,36 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             result.Series.Should().BeNull();
             result.AmbiguousSeries.Should().BeEquivalentTo(new[] { series, otherSeries });
         }
+
+        [Test]
+        public void should_match_search_criteria_by_english_title_before_tvdbid()
+        {
+            _series.CleanEnglishTitle = "englishtitle";
+            _parsedEpisodeInfo.SeriesTitle = "English Title";
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle("English Title"))
+                  .Returns([_series]);
+
+            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, 0, null, 0, _singleEpisodeSearchCriteria);
+
+            result.Series.Should().Be(_series);
+            result.SeriesMatchType.Should().Be(SeriesMatchType.Title);
+        }
+
+        [Test]
+        public void should_not_match_search_criteria_by_english_title_when_it_is_the_title_of_another_series()
+        {
+            var otherSeries = new Series { Id = 100, TvdbId = 100, CleanTitle = "englishtitle", SeasonType = SeasonType.Official };
+
+            _series.CleanEnglishTitle = "englishtitle";
+            _parsedEpisodeInfo.SeriesTitle = "English Title";
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle("English Title"))
+                  .Returns([otherSeries]);
+
+            Subject.Map(_parsedEpisodeInfo, 0, 0, null, 0, _singleEpisodeSearchCriteria).Series.Should().Be(otherSeries);
+        }
     }
 }

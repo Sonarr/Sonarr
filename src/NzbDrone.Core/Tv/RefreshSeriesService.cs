@@ -117,6 +117,7 @@ namespace NzbDrone.Core.Tv
             series.OriginalCountry = seriesInfo.OriginalCountry;
             series.OriginalTitle = seriesInfo.OriginalTitle;
             series.CleanOriginalTitle = seriesInfo.CleanOriginalTitle;
+            series.CleanEnglishTitle = seriesInfo.CleanEnglishTitle;
             series.SeasonTypes = seriesInfo.SeasonTypes;
 
             try

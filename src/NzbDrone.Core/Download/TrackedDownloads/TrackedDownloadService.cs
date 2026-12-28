@@ -405,7 +405,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            return cleanTitle == series.CleanTitle || cleanTitle == series.CleanOriginalTitle;
+            return cleanTitle == series.CleanTitle ||
+                   cleanTitle == series.CleanOriginalTitle ||
+                   cleanTitle == series.CleanEnglishTitle;
         }
     }
 }

@@ -664,5 +664,18 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().Be(series);
         }
+
+        [Test]
+        public void should_refresh_tracked_download_when_added_series_shares_its_english_title()
+        {
+            var series = new Series { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
+            var addedSeries = new Series { Id = 6, TvdbId = 81190, CleanTitle = "othertvseries", CleanEnglishTitle = "tvseries" };
+
+            GivenTrackedDownloadForSeries(series);
+
+            Subject.Handle(new SeriesAddedEvent(addedSeries));
+
+            Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().BeNull();
+        }
     }
 }
