@@ -12604,6 +12604,7 @@
             "type": "boolean"
           },
           "indexerIds": {
+            "uniqueItems": true,
             "type": "array",
             "items": {
               "type": "integer",
