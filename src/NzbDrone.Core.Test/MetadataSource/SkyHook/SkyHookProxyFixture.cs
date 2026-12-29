@@ -42,6 +42,16 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(int.MaxValue, Language.English, SeasonType.Official));
         }
 
+        [TestCase(1, "The Returned", "returned")]
+        [TestCase(2, "Les Revenants", "revenants")]
+        public void should_remove_article_from_sort_title_in_series_language(int languageId, string title, string sortTitle)
+        {
+            var details = Subject.GetSeriesInfo(263677, (Language)languageId, SeasonType.Official);
+
+            details.Item1.Title.Should().Be(title);
+            details.Item1.SortTitle.Should().Be(sortTitle);
+        }
+
         [Test]
         public void should_not_have_period_at_start_of_title_slug()
         {
