@@ -53,11 +53,7 @@ export function appRouteElements() {
 
       <Route path="/series" element={<SeriesIndex />} />
 
-      <Route
-        path="/add/new"
-        element={<AddNewSeries />}
-        handle={SERIES_INDEPENDENT}
-      />
+      <Route path="/add/new" element={<AddNewSeries />} />
 
       <Route path="/add/import" element={<ImportSeriesSelectFolder />} />
 
@@ -110,42 +106,133 @@ export function appRouteElements() {
         Settings
       */}
 
+      <Route
+        path="/settings"
+        element={<Settings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/mediamanagement"
+        element={<MediaManagement />}
+        handle={SERIES_INDEPENDENT}
+      />
+
       <Route path="/settings/profiles" element={<Profiles />} />
+
+      <Route
+        path="/settings/quality"
+        element={<Quality />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/customformats"
+        element={<CustomFormatSettingsPage />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/indexers"
+        element={<IndexerSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/downloadclients"
+        element={<DownloadClientSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/importlists"
+        element={<ImportListSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/connect"
+        element={<NotificationSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/metadata"
+        element={<MetadataSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/settings/metadatasource"
+        element={<MetadataSourceSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
+
       <Route path="/settings/tags" element={<TagSettings />} />
 
-      <Route handle={SERIES_INDEPENDENT}>
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/settings/mediamanagement" element={<MediaManagement />} />
-        <Route path="/settings/quality" element={<Quality />} />
-        <Route
-          path="/settings/customformats"
-          element={<CustomFormatSettingsPage />}
-        />
-        <Route path="/settings/indexers" element={<IndexerSettings />} />
-        <Route
-          path="/settings/downloadclients"
-          element={<DownloadClientSettings />}
-        />
-        <Route path="/settings/importlists" element={<ImportListSettings />} />
-        <Route path="/settings/connect" element={<NotificationSettings />} />
-        <Route path="/settings/metadata" element={<MetadataSettings />} />
-        <Route
-          path="/settings/metadatasource"
-          element={<MetadataSourceSettings />}
-        />
-        <Route path="/settings/general" element={<GeneralSettings />} />
-        <Route path="/settings/ui" element={<UISettings />} />
+      <Route
+        path="/settings/general"
+        element={<GeneralSettings />}
+        handle={SERIES_INDEPENDENT}
+      />
 
-        <Route path="/system/status" element={<Status />} />
-        <Route path="/system/tasks" element={<Tasks />} />
-        <Route path="/system/backups" element={<Backups />} />
-        <Route path="/system/updates" element={<Updates />} />
-        <Route path="/system/events" element={<LogsTable />} />
-        <Route path="/system/logs/files" element={<AppLogFiles />} />
-        <Route path="/system/logs/files/update" element={<UpdateLogFiles />} />
+      <Route
+        path="/settings/ui"
+        element={<UISettings />}
+        handle={SERIES_INDEPENDENT}
+      />
 
-        <Route path="*" element={<NotFound />} />
-      </Route>
+      {/*
+        System
+      */}
+
+      <Route
+        path="/system/status"
+        element={<Status />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/system/tasks"
+        element={<Tasks />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/system/backups"
+        element={<Backups />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/system/updates"
+        element={<Updates />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/system/events"
+        element={<LogsTable />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/system/logs/files"
+        element={<AppLogFiles />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      <Route
+        path="/system/logs/files/update"
+        element={<UpdateLogFiles />}
+        handle={SERIES_INDEPENDENT}
+      />
+
+      {/*
+        Not Found
+      */}
+
+      <Route path="*" element={<NotFound />} handle={SERIES_INDEPENDENT} />
     </>
   );
 }

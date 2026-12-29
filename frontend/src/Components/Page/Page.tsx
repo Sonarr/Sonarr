@@ -97,7 +97,7 @@ function Page({ canRenderWithoutSeries, children }: PageProps) {
 
   return (
     <div className={styles.page}>
-      {isSeriesReady ? <SignalRListener /> : null}
+      <SignalRListener />
 
       <a className={styles.skipLink} href={`#${MAIN_CONTENT_ID}`}>
         {translate('SkipToMainContent')}

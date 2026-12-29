@@ -20,9 +20,13 @@ const useAppPage = () => {
   const { isFetched: isCustomFiltersFetched, error: customFiltersError } =
     useCustomFilters();
 
-  const { dataUpdatedAt: seriesDataUpdatedAt, error: seriesError } =
-    useSeries();
-  const isSeriesReady = seriesDataUpdatedAt > 0;
+  const {
+    isSuccess: isSeriesSuccess,
+    isRefetchError: isSeriesRefetchError,
+    error: seriesError,
+  } = useSeries();
+
+  const isSeriesReady = isSeriesSuccess || isSeriesRefetchError;
 
   const { isFetched: isSystemStatusFetched, error: systemStatusError } =
     useSystemStatus();

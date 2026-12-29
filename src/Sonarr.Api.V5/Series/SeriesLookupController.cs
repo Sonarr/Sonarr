@@ -68,11 +68,6 @@ public class SeriesLookupController : Controller
             resource.Statistics = new SeriesStatistics().ToResource(resource.Seasons);
             resource.IsExcluded = _importListExclusionService.FindByTvdbId(currentSeries.TvdbId) is not null;
 
-            if (currentSeries.Id > 0)
-            {
-                resource.ExistingSeries = new ExistingSeriesResource(currentSeries.Id, currentSeries.TitleSlug);
-            }
-
             foreach (var translation in currentSeries.Translations)
             {
                 resource.Folders.Add(new SeriesFolderResource
