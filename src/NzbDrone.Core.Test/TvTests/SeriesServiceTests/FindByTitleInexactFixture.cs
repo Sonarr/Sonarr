@@ -21,8 +21,15 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         private void GivenEnglishTitles(params (int SeriesId, string CleanTitle)[] titles)
         {
             Mocker.GetMock<ISeriesTranslationService>()
-                .Setup(s => s.GetTranslations(It.IsAny<List<int>>()))
+                .Setup(s => s.FindByTitleInexact(It.IsAny<string>(), Language.English))
                 .Returns(titles.Select(t => new SeriesTranslation { SeriesId = t.SeriesId, Language = Language.English, CleanTitle = t.CleanTitle }).ToList());
+        }
+
+        private void GivenSeriesWithEnglishTitle(params Series[] series)
+        {
+            Mocker.GetMock<ISeriesRepository>()
+                .Setup(s => s.FindByIds(It.IsAny<List<int>>()))
+                .Returns<List<int>>(ids => series.Where(s => ids.Contains(s.Id)).ToList());
         }
 
         private void GivenSeries(params Series[] series)
@@ -83,16 +90,40 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
             Subject.FindByTitleInexact("Show.Special.Title").Should().BeNull();
         }
 
-        [TestCase("Bast.i.Test.Special.Title", 325248)]
-        [TestCase("Taskmaster.SE.Special.Title", 325248)]
-        [TestCase("Taskmaster.Special.Title", 312995)]
-        public void should_match_english_title(string title, int tvdbId)
+        [Test]
+        public void should_match_only_by_english_title()
         {
-            GivenEnglishTitles((1, "taskmaster"), (2, "taskmasterse"));
-            GivenSeries(new Series { Id = 1, TvdbId = 312995, Title = "Taskmaster", CleanTitle = "taskmaster", CleanOriginalTitle = "taskmaster" },
-                        new Series { Id = 2, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest" });
+            var match = new Series { Id = 2, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest" };
 
-            Subject.FindByTitleInexact(title).TvdbId.Should().Be(tvdbId);
+            GivenEnglishTitles((2, "taskmasterse"));
+            GivenSeriesWithEnglishTitle(match);
+            GivenSeries();
+
+            Subject.FindByTitleInexact("Taskmaster.SE.Special.Title").Should().Be(match);
+        }
+
+        [Test]
+        public void should_prefer_longer_english_title_over_title()
+        {
+            var match = new Series { Id = 2, TvdbId = 325248, Title = "Bäst i test", CleanTitle = "bastitest", CleanOriginalTitle = "bastitest" };
+
+            GivenEnglishTitles((1, "taskmaster"), (2, "taskmasterse"));
+            GivenSeriesWithEnglishTitle(new Series { Id = 1, Title = "Taskmaster", CleanTitle = "taskmaster" }, match);
+            GivenSeries(new Series { Id = 1, Title = "Taskmaster", CleanTitle = "taskmaster" });
+
+            Subject.FindByTitleInexact("Taskmaster.SE.Special.Title").Should().Be(match);
+        }
+
+        [Test]
+        public void should_return_series_when_it_matches_by_title_and_english_title()
+        {
+            var match = new Series { Id = 1, Title = "Taskmaster", CleanTitle = "taskmaster" };
+
+            GivenEnglishTitles((1, "taskmaster"));
+            GivenSeriesWithEnglishTitle(new Series { Id = 1, Title = "Taskmaster", CleanTitle = "taskmaster" });
+            GivenSeries(match);
+
+            Subject.FindByTitleInexact("Taskmaster.Special.Title").Should().Be(match);
         }
 
         [Test]
@@ -103,10 +134,11 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
             var title = new Series { Id = 3, Title = "Show", CleanTitle = "show" };
 
             GivenEnglishTitles((1, "show"));
-            GivenSeries(english, original);
+            GivenSeriesWithEnglishTitle(english);
+            GivenSeries(original);
             Subject.FindByTitleInexact("Show.Special.Title").Should().Be(original);
 
-            GivenSeries(english, original, title);
+            GivenSeries(original, title);
             Subject.FindByTitleInexact("Show.Special.Title").Should().Be(title);
         }
 
@@ -114,22 +146,11 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         public void should_return_null_when_multiple_series_share_an_english_title()
         {
             GivenEnglishTitles((1, "show"), (2, "show"));
-            GivenSeries(new Series { Id = 1, Title = "First", CleanTitle = "first" },
-                        new Series { Id = 2, Title = "Second", CleanTitle = "second" });
+            GivenSeriesWithEnglishTitle(new Series { Id = 1, Title = "First", CleanTitle = "first" },
+                                        new Series { Id = 2, Title = "Second", CleanTitle = "second" });
+            GivenSeries();
 
             Subject.FindByTitleInexact("Show.Special.Title").Should().BeNull();
-        }
-
-        [TestCase(null)]
-        [TestCase("")]
-        public void should_ignore_missing_english_title(string cleanEnglishTitle)
-        {
-            var match = new Series { Id = 2, Title = "Show Extra", CleanTitle = "showextra" };
-
-            GivenEnglishTitles((1, cleanEnglishTitle), (2, cleanEnglishTitle));
-            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show" }, match);
-
-            Subject.FindByTitleInexact("Show.Extra.Special.Title").Should().Be(match);
         }
     }
 }

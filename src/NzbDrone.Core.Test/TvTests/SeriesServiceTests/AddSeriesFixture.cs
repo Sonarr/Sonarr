@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -12,24 +12,50 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
     [TestFixture]
     public class AddSeriesFixture : CoreTest<SeriesService>
     {
+        private bool _stored;
+
+        private void GivenExpectedSeries(params Series[] series)
+        {
+            _stored = false;
+
+            Mocker.GetMock<ISeriesTranslationService>()
+                .Setup(s => s.AddTranslations(It.Is<List<Series>>(l => l.SequenceEqual(series))))
+                .Callback(() => _stored = true);
+        }
+
         [Test]
         public void should_store_translations_before_publishing_event()
         {
-            var translations = new List<SeriesTranslation> { new SeriesTranslation { Language = Language.English, CleanTitle = "show" } };
-            var stored = false;
+            var series = new Series { Id = 1 };
 
-            Mocker.GetMock<ISeriesTranslationService>()
-                .Setup(s => s.UpdateTranslations(1, translations))
-                .Callback(() => stored = true);
+            GivenExpectedSeries(series);
 
             Mocker.GetMock<IEventAggregator>()
                 .Setup(s => s.PublishEvent(It.IsAny<SeriesAddedEvent>()))
-                .Callback(() => Assert.That(stored, Is.True));
+                .Callback(() => Assert.That(_stored, Is.True));
 
-            Subject.AddSeries(new Series { Id = 1, Translations = translations });
+            Subject.AddSeries(series);
 
             Mocker.GetMock<IEventAggregator>()
                 .Verify(s => s.PublishEvent(It.IsAny<SeriesAddedEvent>()), Times.Once());
+        }
+
+        [Test]
+        public void should_store_translations_before_publishing_event_when_adding_multiple_series()
+        {
+            var first = new Series { Id = 1 };
+            var second = new Series { Id = 2 };
+
+            GivenExpectedSeries(first, second);
+
+            Mocker.GetMock<IEventAggregator>()
+                .Setup(s => s.PublishEvent(It.IsAny<SeriesImportedEvent>()))
+                .Callback(() => Assert.That(_stored, Is.True));
+
+            Subject.AddSeries(new List<Series> { first, second });
+
+            Mocker.GetMock<IEventAggregator>()
+                .Verify(s => s.PublishEvent(It.IsAny<SeriesImportedEvent>()), Times.Once());
         }
     }
 }

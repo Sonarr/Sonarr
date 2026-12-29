@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dapper;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Tv
@@ -13,8 +11,6 @@ namespace NzbDrone.Core.Tv
         bool SeriesPathExists(string path);
         List<Series> FindAllByTitle(string cleanTitle);
         List<Series> FindAllByTitle(string cleanTitle, int year);
-        List<Series> FindAllByEnglishTitle(string cleanTitle);
-        List<Series> FindAllByEnglishTitle(string cleanTitle, int year);
         List<Series> FindByTitleInexact(string cleanTitle);
         Series FindByTvdbId(int tvdbId);
         List<Series> FindByTvRageId(int tvRageId);
@@ -60,34 +56,13 @@ namespace NzbDrone.Core.Tv
             return PreferCleanTitleMatches(series, cleanTitle);
         }
 
-        public List<Series> FindAllByEnglishTitle(string cleanTitle)
-        {
-            if (cleanTitle.IsNullOrWhiteSpace())
-            {
-                return new List<Series>();
-            }
-
-            return Query(EnglishTitleBuilder(cleanTitle));
-        }
-
-        public List<Series> FindAllByEnglishTitle(string cleanTitle, int year)
-        {
-            if (cleanTitle.IsNullOrWhiteSpace())
-            {
-                return new List<Series>();
-            }
-
-            return Query(EnglishTitleBuilder(cleanTitle).Where<Series>(s => s.Year == year));
-        }
-
         public List<Series> FindByTitleInexact(string cleanTitle)
         {
-            var parameters = new { cleanTitle = cleanTitle, englishId = Language.English.Id };
-            var builder = Builder().Where($"(instr(@cleanTitle, \"Series\".\"CleanOriginalTitle\") OR instr(@cleanTitle, \"Series\".\"CleanTitle\") OR {EnglishTitleExists("instr(@cleanTitle, \"SeriesTranslations\".\"CleanTitle\") > 0")})", parameters);
+            var builder = Builder().Where($"(instr(@cleanTitle, \"Series\".\"CleanOriginalTitle\") OR instr(@cleanTitle, \"Series\".\"CleanTitle\"))", new { cleanTitle = cleanTitle });
 
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                builder = Builder().Where($"((strpos(@cleanTitle, \"Series\".\"CleanOriginalTitle\") > 0) OR (strpos(@cleanTitle, \"Series\".\"CleanTitle\") > 0) OR {EnglishTitleExists("strpos(@cleanTitle, \"SeriesTranslations\".\"CleanTitle\") > 0")})", parameters);
+                builder = Builder().Where($"((strpos(@cleanTitle, \"Series\".\"CleanOriginalTitle\") > 0) OR (strpos(@cleanTitle, \"Series\".\"CleanTitle\") > 0))", new { cleanTitle = cleanTitle });
             }
 
             return Query(builder).ToList();
@@ -163,19 +138,6 @@ namespace NzbDrone.Core.Tv
                 var strSql = "SELECT \"Id\" AS Key, \"QualityProfileId\" AS Value FROM \"Series\"";
                 return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
-        }
-
-        private SqlBuilder EnglishTitleBuilder(string cleanTitle)
-        {
-            return Builder().Where("\"Series\".\"Id\" IN (SELECT \"SeriesId\" FROM \"SeriesTranslations\" WHERE \"Language\" = @englishId AND \"CleanTitle\" = @cleanTitle)",
-                new { cleanTitle = cleanTitle.ToLowerInvariant(), englishId = Language.English.Id });
-        }
-
-        // An empty title is found in every string, so it must be excluded
-        private static string EnglishTitleExists(string condition)
-        {
-            return "EXISTS (SELECT 1 FROM \"SeriesTranslations\" WHERE \"SeriesTranslations\".\"SeriesId\" = \"Series\".\"Id\" " +
-                   $"AND \"SeriesTranslations\".\"Language\" = @englishId AND \"SeriesTranslations\".\"CleanTitle\" <> '' AND {condition})";
         }
 
         private List<Series> PreferCleanTitleMatches(List<Series> series, string cleanTitle)

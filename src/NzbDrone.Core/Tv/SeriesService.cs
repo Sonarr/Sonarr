@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Tv
             _seriesRepository.Insert(newSeries);
 
             // Store translations before publishing the event so the series can be matched by its English title before the first refresh
-            _seriesTranslationService.UpdateTranslations(newSeries.Id, newSeries.Translations);
+            _seriesTranslationService.AddTranslations(new List<Series> { newSeries });
 
             _eventAggregator.PublishEvent(new SeriesAddedEvent(GetSeries(newSeries.Id)));
 
@@ -109,6 +109,7 @@ namespace NzbDrone.Core.Tv
         public List<Series> AddSeries(List<Series> newSeries)
         {
             _seriesRepository.InsertMany(newSeries);
+            _seriesTranslationService.AddTranslations(newSeries);
             _eventAggregator.PublishEvent(new SeriesImportedEvent(newSeries.Select(s => s.Id).ToList()));
 
             return newSeries;
@@ -141,12 +142,14 @@ namespace NzbDrone.Core.Tv
 
         public List<Series> FindAllByEnglishTitle(string title)
         {
-            return _seriesRepository.FindAllByEnglishTitle(title.CleanSeriesTitle());
+            var translations = _seriesTranslationService.FindByTitle(title.CleanSeriesTitle(), Language.English);
+
+            return FindSeriesByTranslations(translations);
         }
 
         public List<Series> FindAllByEnglishTitle(string title, int year)
         {
-            return _seriesRepository.FindAllByEnglishTitle(title.CleanSeriesTitle(), year);
+            return FindAllByEnglishTitle(title).Where(s => s.Year == year).ToList();
         }
 
         public Series FindByTitleInexact(string title)
@@ -154,6 +157,10 @@ namespace NzbDrone.Core.Tv
             // find any series clean title within the provided release title
             var cleanTitle = title.CleanSeriesTitle();
             var list = _seriesRepository.FindByTitleInexact(cleanTitle);
+            var englishTranslations = _seriesTranslationService.FindByTitleInexact(cleanTitle, Language.English);
+
+            list.AddRange(FindSeriesByTranslations(englishTranslations.Where(t => list.All(s => s.Id != t.SeriesId))));
+
             if (!list.Any())
             {
                 // no series matched
@@ -166,9 +173,7 @@ namespace NzbDrone.Core.Tv
                 return list.Single();
             }
 
-            var englishTitles = _seriesTranslationService.GetTranslations(list.Select(s => s.Id).ToList())
-                .Where(t => t.Language == Language.English)
-                .ToLookup(t => t.SeriesId, t => t.CleanTitle);
+            var englishTitles = englishTranslations.ToLookup(t => t.SeriesId, t => t.CleanTitle);
 
             // build ordered list of series by position in the search string
             var query =
@@ -520,6 +525,13 @@ namespace NzbDrone.Core.Tv
 
             _seriesRepository.SetFields(series, s => s.Tags);
             _eventAggregator.PublishEvent(new SeriesBulkEditedEvent(series));
+        }
+
+        private List<Series> FindSeriesByTranslations(IEnumerable<SeriesTranslation> translations)
+        {
+            var seriesIds = translations.Select(t => t.SeriesId).Distinct().ToList();
+
+            return seriesIds.Any() ? _seriesRepository.FindByIds(seriesIds) : new List<Series>();
         }
     }
 }
