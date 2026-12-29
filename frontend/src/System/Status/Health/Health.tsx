@@ -108,7 +108,9 @@ function Health() {
                       />
                     </TableRowCell>
 
-                    <TableRowCell>{item.message}</TableRowCell>
+                    <TableRowCell className={styles.message}>
+                      {item.message}
+                    </TableRowCell>
 
                     <TableRowCell>
                       <IconButton

@@ -132,6 +132,12 @@
   transform: translateY(8px);
 }
 
+@media (hover: none) {
+  .controls {
+    visibility: hidden;
+  }
+}
+
 .action {
   composes: button from 'Components/Link/IconButton.module.css';
 

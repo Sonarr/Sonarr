@@ -182,6 +182,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releases[0].Languages.Should().BeEquivalentTo(new[] { Language.English, Language.Japanese });
             releases[1].Languages.Should().BeEquivalentTo(new[] { Language.English, Language.Spanish });
             releases[2].Languages.Should().BeEquivalentTo(new[] { Language.French });
+            releases[3].Languages.Should().BeEquivalentTo(new[] { Language.PortugueseBrazil, Language.Norwegian });
+            releases[4].Languages.Should().BeEquivalentTo(new[] { Language.PortugueseBrazil, Language.Norwegian });
         }
 
         [TestCase("no custom attributes")]
@@ -195,6 +197,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [TestCase("haspretime=0 and nuked=0 attributes")]
         [TestCase("subs=eng", IndexerFlags.Subtitles)]
         [TestCase("subs=''")]
+        [TestCase("tag=scene attribute", IndexerFlags.Scene)]
         public async Task should_parse_indexer_flags(string releaseGuid, params IndexerFlags[] indexerFlags)
         {
             var feed = ReadAllText(@"Files/Indexers/Newznab/newznab_indexerflags.xml");

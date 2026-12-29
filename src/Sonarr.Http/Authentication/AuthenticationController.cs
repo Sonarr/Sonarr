@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Xml;
@@ -27,14 +25,16 @@ namespace Sonarr.Http.Authentication
         private readonly IConfigFileProvider _configFileProvider;
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly IOidcBackchannelLogoutService _backchannelLogoutService;
+        private readonly ISecurityStampService _securityStampService;
         private readonly Logger _logger;
 
-        public AuthenticationController(IAuthenticationService authService, IConfigFileProvider configFileProvider, IAppFolderInfo appFolderInfo, IOidcBackchannelLogoutService backchannelLogoutService, Logger logger)
+        public AuthenticationController(IAuthenticationService authService, IConfigFileProvider configFileProvider, IAppFolderInfo appFolderInfo, IOidcBackchannelLogoutService backchannelLogoutService, ISecurityStampService securityStampService, Logger logger)
         {
             _authService = authService;
             _configFileProvider = configFileProvider;
             _appFolderInfo = appFolderInfo;
             _backchannelLogoutService = backchannelLogoutService;
+            _securityStampService = securityStampService;
             _logger = logger;
         }
 
@@ -84,13 +84,6 @@ namespace Sonarr.Http.Authentication
                 return TypedResults.Redirect($"~/login?returnUrl={returnUrl}&loginFailed=true");
             }
 
-            var claims = new List<Claim>
-            {
-                new Claim("user", user.Username),
-                new Claim("identifier", user.Identifier.ToString()),
-                new Claim("AuthType", AuthenticationType.Forms.ToString())
-            };
-
             var authProperties = new AuthenticationProperties
             {
                 IsPersistent = resource.RememberMe
@@ -98,7 +91,7 @@ namespace Sonarr.Http.Authentication
 
             try
             {
-                await HttpContext.SignInAsync(AuthenticationType.Forms.ToString(), new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies", "user", "identifier")), authProperties);
+                await HttpContext.SignInAsync(AuthenticationType.Forms.ToString(), FormsPrincipal.Create(user, _securityStampService.GetSecurityStamp(user)), authProperties);
             }
             catch (CryptographicException e)
             {

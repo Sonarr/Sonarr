@@ -316,7 +316,7 @@ namespace NzbDrone.Common.Extensions
             var substring = firstPath.Substring(0, length);
             var lastSeparatorIndex = substring.LastIndexOfAny(new[] { '/', '\\' });
 
-            return substring.Substring(0, lastSeparatorIndex);
+            return substring.Substring(0, Math.Max(lastSeparatorIndex, 0));
         }
 
         public static string ProcessNameToExe(this string processName)

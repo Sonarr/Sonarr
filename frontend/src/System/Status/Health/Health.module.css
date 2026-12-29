@@ -18,3 +18,9 @@
 .healthOk {
   margin-bottom: 25px;
 }
+
+.message {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  white-space: normal;
+}

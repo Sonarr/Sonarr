@@ -12,7 +12,7 @@ public class ReleaseProfileResource : RestResource
     public bool AirDateRestriction { get; set; }
     public int? AirDateGracePeriod { get; set; }
     public bool AllowSeasonPackWithoutAllEpisodesAired { get; set; }
-    public List<int> IndexerIds { get; set; } = [];
+    public HashSet<int> IndexerIds { get; set; } = [];
     public HashSet<int> Tags { get; set; } = [];
     public HashSet<int> ExcludedTags { get; set; } = [];
 }

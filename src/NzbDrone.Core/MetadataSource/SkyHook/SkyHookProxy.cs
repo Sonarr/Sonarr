@@ -45,7 +45,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbSeriesId}/{seasonType}")
+                                             .Resource($"{GetTvdbLanguageCode(language)}/{tvdbSeriesId}/{seasonType}")
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
 
             var episodes = httpResponse.Resource.Episodes.Select(MapEpisode);
-            var series = MapSeries(httpResponse.Resource);
+            var series = MapSeries(httpResponse.Resource, isoLanguage.Language);
 
             return new Tuple<Series, List<Episode>>(series, episodes.ToList());
         }
@@ -146,13 +146,13 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
                 var httpRequest = _requestBuilder.Create()
                                                  .SetSegment("route", "search")
-                                                 .AddQueryParam("language", isoLanguage.ThreeLetterCode)
+                                                 .AddQueryParam("language", GetTvdbLanguageCode(language))
                                                  .AddQueryParam("term", title.ToLower().Trim())
                                                  .Build();
 
                 var httpResponse = _httpClient.Get<List<ShowResource>>(httpRequest);
 
-                return httpResponse.Resource.SelectList(MapSearchResult);
+                return httpResponse.Resource.SelectList(show => MapSearchResult(show, isoLanguage.Language));
             }
             catch (HttpException ex)
             {
@@ -171,22 +171,23 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
         }
 
-        private Series MapSearchResult(ShowResource show)
+        private Series MapSearchResult(ShowResource show, Language language)
         {
             var series = _seriesService.FindByTvdbId(show.TvdbId);
 
             if (series == null)
             {
-                series = MapSeries(show);
+                series = MapSeries(show, language);
             }
 
             return series;
         }
 
-        private Series MapSeries(ShowResource show)
+        private Series MapSeries(ShowResource show, Language language)
         {
             var series = new Series();
             series.TvdbId = show.TvdbId;
+            series.Language = language;
 
             if (show.TvRageId.HasValue)
             {
@@ -221,7 +222,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
 
             series.OriginalLanguage = show.OriginalLanguage.IsNotNullOrWhiteSpace() ?
-                IsoLanguages.Find(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
+                FindTvdbLanguage(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
                 Language.English;
 
             if (show.FirstAired != null)
@@ -407,7 +408,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             translations.ForEach(t =>
             {
-                var language = IsoLanguages.Find(t.Language);
+                var language = FindTvdbLanguage(t.Language);
 
                 if (language != null && t.Title.IsNotNullOrWhiteSpace())
                 {
@@ -422,6 +423,28 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             });
 
             return result;
+        }
+
+        private static string GetTvdbLanguageCode(Language language)
+        {
+            if (language == Language.PortugueseBrazil)
+            {
+                return "pt";
+            }
+
+            var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
+
+            return isoLanguage.ThreeLetterCode;
+        }
+
+        private static IsoLanguage FindTvdbLanguage(string tvdbLanguageCode)
+        {
+            if (tvdbLanguageCode == "pt")
+            {
+                return IsoLanguages.Get(Language.PortugueseBrazil);
+            }
+
+            return IsoLanguages.Find(tvdbLanguageCode);
         }
     }
 }

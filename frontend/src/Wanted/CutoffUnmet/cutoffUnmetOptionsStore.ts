@@ -52,6 +52,31 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: true,
         },
         {
+          name: 'audioInfo',
+          label: () => translate('AudioInfo'),
+          isVisible: false,
+        },
+        {
+          name: 'videoCodec',
+          label: () => translate('VideoCodec'),
+          isVisible: false,
+        },
+        {
+          name: 'videoDynamicRangeType',
+          label: () => translate('VideoDynamicRange'),
+          isVisible: false,
+        },
+        {
+          name: 'audioLanguages',
+          label: () => translate('AudioLanguages'),
+          isVisible: false,
+        },
+        {
+          name: 'subtitleLanguages',
+          label: () => translate('SubtitleLanguages'),
+          isVisible: false,
+        },
+        {
           name: 'status',
           label: () => translate('Status'),
           isVisible: true,

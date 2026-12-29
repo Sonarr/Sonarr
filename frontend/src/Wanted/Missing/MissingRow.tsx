@@ -15,20 +15,23 @@ import { useSingleSeries } from 'Series/useSeries';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './MissingRow.module.css';
 
-interface MissingRowProps {
-  id: number;
-  seriesId: number;
-  episodeFileId?: number;
-  seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
-  sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
-  unverifiedSceneNumbering: boolean;
-  airDateUtc?: string;
-  lastSearchTime?: string;
-  title: string;
+interface MissingRowProps
+  extends Pick<
+    Episode,
+    | 'id'
+    | 'seriesId'
+    | 'episodeFileId'
+    | 'seasonNumber'
+    | 'episodeNumber'
+    | 'absoluteEpisodeNumber'
+    | 'sceneSeasonNumber'
+    | 'sceneEpisodeNumber'
+    | 'sceneAbsoluteEpisodeNumber'
+    | 'unverifiedSceneNumbering'
+    | 'airDateUtc'
+    | 'lastSearchTime'
+    | 'title'
+  > {
   columns: Column[];
 }
 

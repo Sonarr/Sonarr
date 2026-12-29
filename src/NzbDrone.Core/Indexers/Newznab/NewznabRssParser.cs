@@ -120,17 +120,12 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             foreach (var languageElement in languageElements)
             {
-                var languages = languageElement.Split(',',
-                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                var languages = languageElement.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
                 foreach (var language in languages)
                 {
-                    var mappedLanguage = IsoLanguages.FindByName(language)?.Language ?? null;
-
-                    if (mappedLanguage != null)
-                    {
-                        results.Add(mappedLanguage);
-                    }
+                    var mappedLanguage = IsoLanguages.FindByName(language)?.Language;
+                    results.AddIfNotNull(mappedLanguage);
                 }
             }
 
@@ -213,7 +208,11 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             IndexerFlags flags = 0;
 
-            if (TryGetNewznabAttribute(item, "prematch") == "1" || TryGetNewznabAttribute(item, "haspretime") == "1")
+            var tags = TryGetMultipleNewznabAttributes(item, "tag");
+
+            if (TryGetNewznabAttribute(item, "prematch") == "1" ||
+                TryGetNewznabAttribute(item, "haspretime") == "1" ||
+                tags.Any(t => t.EqualsIgnoreCase("scene")))
             {
                 flags |= IndexerFlags.Scene;
             }
