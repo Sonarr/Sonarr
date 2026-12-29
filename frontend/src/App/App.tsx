@@ -6,17 +6,22 @@ import {
   Outlet,
   Route,
   RouterProvider,
+  useMatches,
 } from 'react-router-dom';
 import Page from 'Components/Page/Page';
 import ApplyTheme from './ApplyTheme';
-import { appRouteElements } from './AppRoutes';
+import { appRouteElements, SERIES_INDEPENDENT } from './AppRoutes';
 import { queryClient } from './queryClient';
 
 function PageLayout() {
+  const canRenderWithoutSeries = useMatches().some(
+    ({ handle }) => handle === SERIES_INDEPENDENT
+  );
+
   return (
     <>
       <ApplyTheme />
-      <Page>
+      <Page canRenderWithoutSeries={canRenderWithoutSeries}>
         <Outlet />
       </Page>
     </>

@@ -86,7 +86,7 @@ function SignalRListener() {
     console.debug('[signalR] connection closed');
   });
 
-  const handleReceiveMessage = useRef((message: SignalRMessage) => {
+  const handleReceiveMessage = useRef(async (message: SignalRMessage) => {
     console.debug(
       `[signalR] received ${message.name}${
         message.version ? ` v${message.version}` : ''
@@ -266,6 +266,16 @@ function SignalRListener() {
     }
 
     if (name === 'series') {
+      const seriesQuery = queryClient.getQueryCache().find({
+        queryKey: ['/series'],
+      });
+
+      if (seriesQuery?.promise) {
+        // Apply the event after the list response so it can't be lost or
+        // overwritten while the request is in flight.
+        await seriesQuery.promise.catch(() => undefined);
+      }
+
       if (body.action === 'updated') {
         const updatedItem = body.resource as Series;
 
