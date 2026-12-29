@@ -41,6 +41,8 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
         public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
         {
+            var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
+
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
                                              .Resource($"{GetTvdbLanguageCode(language)}/{tvdbSeriesId}/{seasonType}")
@@ -141,6 +143,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                     }
                 }
 
+                var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
                 var httpRequest = _requestBuilder.Create()
                                                  .SetSegment("route", "search")
                                                  .AddQueryParam("language", GetTvdbLanguageCode(language))
