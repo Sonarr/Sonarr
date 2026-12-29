@@ -8,7 +8,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras.Files;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser;
@@ -76,14 +75,20 @@ namespace NzbDrone.Core.Extras.Subtitles
 
             foreach (var episodeFile in episodeFiles)
             {
-                var groupedExtraFilesForEpisodeFile = subtitleFiles.Where(m => m.EpisodeFileId == episodeFile.Id)
-                                                            .GroupBy(s => s.AggregateString).ToList();
+                var filesForEpisode = subtitleFiles.Where(s => s.EpisodeFileId == episodeFile.Id).ToList();
+
+                foreach (var subtitleFile in filesForEpisode)
+                {
+                    RefreshRegionalSubtitleLanguage(subtitleFile);
+                }
+
+                var groupedExtraFilesForEpisodeFile = filesForEpisode.GroupBy(s => new { s.AggregateString, Code = GetSubtitleCode(s) });
 
                 foreach (var group in groupedExtraFilesForEpisodeFile)
                 {
                     var multipleCopies = group.Count() > 1;
                     var orderedGroup = group.OrderBy(s => -s.Copy).ToList();
-                    var copy = group.First().Copy;
+                    var copy = orderedGroup[0].Copy;
 
                     foreach (var subtitleFile in orderedGroup)
                     {
@@ -92,7 +97,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                             subtitleFile.Copy = ++copy;
                         }
 
-                        var suffix = GetSuffix(subtitleFile.Language, subtitleFile.Copy, subtitleFile.LanguageTags, multipleCopies, subtitleFile.Title);
+                        var suffix = GetSuffix(group.Key.Code, subtitleFile.Copy, subtitleFile.LanguageTags, multipleCopies, subtitleFile.Title);
 
                         movedFiles.AddIfNotNull(MoveFile(series, episodeFile, subtitleFile, suffix));
                     }
@@ -202,7 +207,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                 subtitleFiles.Add(subFile);
             }
 
-            var groupedSubtitleFiles = subtitleFiles.GroupBy(s => s.AggregateString).ToList();
+            var groupedSubtitleFiles = subtitleFiles.GroupBy(s => new { s.AggregateString, Code = GetSubtitleCode(s) }).ToList();
 
             foreach (var group in groupedSubtitleFiles)
             {
@@ -214,12 +219,13 @@ namespace NzbDrone.Core.Extras.Subtitles
                     var path = Path.Combine(sourceFolder, file.RelativePath);
                     var language = file.Language;
                     var extension = file.Extension;
-                    var suffix = GetSuffix(language, copy, file.LanguageTags, groupCount > 1);
+                    var suffix = GetSuffix(group.Key.Code, copy, file.LanguageTags, groupCount > 1);
                     try
                     {
                         var subtitleFile = ImportFile(localEpisode.Series, episodeFile, path, isReadOnly, extension, suffix);
                         subtitleFile.Language = language;
                         subtitleFile.LanguageTags = file.LanguageTags;
+                        subtitleFile.Copy = groupCount > 1 ? copy : 0;
 
                         _mediaFileAttributeService.SetFilePermissions(path);
                         _subtitleFileService.Upsert(subtitleFile);
@@ -238,7 +244,34 @@ namespace NzbDrone.Core.Extras.Subtitles
             return importedFiles;
         }
 
-        private string GetSuffix(Language language, int copy, List<string> languageTags, bool multipleCopies = false, string title = null)
+        private static string GetSubtitleCode(SubtitleFile subtitle)
+        {
+            return LanguageParser.ParseRegionalSubtitleCode(subtitle.RelativePath) ?? IsoLanguages.GetSubtitleCode(subtitle.Language);
+        }
+
+        private static void RefreshRegionalSubtitleLanguage(SubtitleFile subtitleFile)
+        {
+            var code = LanguageParser.ParseRegionalSubtitleCode(subtitleFile.RelativePath);
+            if (code == null)
+            {
+                return;
+            }
+
+            var region = code[3..];
+
+            // Older scans could store the region as the title. Preserve an explicit title
+            // even when it happens to match the region code.
+            if (string.Equals(subtitleFile.Title, region, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(subtitleFile.Title, LanguageParser.ParseSubtitleLanguageInformation(subtitleFile.RelativePath).Title, StringComparison.OrdinalIgnoreCase))
+            {
+                subtitleFile.Title = null;
+            }
+
+            subtitleFile.Language = IsoLanguages.FindRegionalSubtitleLanguage(code).Language;
+            subtitleFile.LanguageTags = subtitleFile.LanguageTags.Union(LanguageParser.ParseLanguageTags(subtitleFile.RelativePath)).ToList();
+        }
+
+        private string GetSuffix(string languageCode, int copy, List<string> languageTags, bool multipleCopies = false, string title = null)
         {
             var suffixBuilder = new StringBuilder();
 
@@ -259,10 +292,10 @@ namespace NzbDrone.Core.Extras.Subtitles
                 suffixBuilder.Append(copy);
             }
 
-            if (language != Language.Unknown)
+            if (!string.IsNullOrEmpty(languageCode))
             {
                 suffixBuilder.Append('.');
-                suffixBuilder.Append(IsoLanguages.Get(language).TwoLetterCode);
+                suffixBuilder.Append(languageCode);
             }
 
             if (languageTags.Any())

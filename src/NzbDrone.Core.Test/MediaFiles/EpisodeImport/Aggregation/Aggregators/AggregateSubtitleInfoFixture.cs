@@ -45,5 +45,19 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
             subtitleTitleInfo.LanguageTags.Should().NotContain("default");
         }
+
+        [TestCase("pt-BR")]
+        [TestCase("es-MX")]
+        [TestCase("en-GB")]
+        [TestCase("fr-CA")]
+        [TestCase("de-AT")]
+        public void should_keep_explicit_copy_number_that_also_appears_in_episode_basename(string languageCode)
+        {
+            var episodeFile = new EpisodeFile { RelativePath = "Series Title - S01E01.mkv" };
+
+            var subtitleInfo = Subject.CleanSubtitleTitleInfo(episodeFile, $"Series Title - S01E01.1.{languageCode}.srt", null);
+
+            subtitleInfo.Copy.Should().Be(1);
+        }
     }
 }
