@@ -32,6 +32,7 @@ public class ProfileFormatItemResource : RestResource
 {
     public int Format { get; set; }
     public string? Name { get; set; }
+    public string? DisplayName { get; set; }
     public int Score { get; set; }
 }
 
@@ -74,6 +75,7 @@ public static class ProfileResourceMapper
         {
             Format = model.Format.Id,
             Name = model.Format.Name,
+            DisplayName = model.Format.DisplayName,
             Score = model.Score
         };
     }

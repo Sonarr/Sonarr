@@ -4,6 +4,7 @@ import InlineMarkdown from 'Components/Markdown/InlineMarkdown';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import { QualityProfileFormatItem as QualityProfileFormatItemModel } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { Failure } from 'typings/pending';
+import getCustomFormatName from 'Utilities/CustomFormat/getCustomFormatName';
 import translate from 'Utilities/String/translate';
 import QualityProfileFormatItem from './QualityProfileFormatItem';
 import styles from './QualityProfileFormatItems.module.css';
@@ -52,7 +53,11 @@ function QualityProfileFormatItems({
           return bScore - aScore;
         }
 
-        return a.name.localeCompare(b.name, undefined, { numeric: true });
+        return getCustomFormatName(a).localeCompare(
+          getCustomFormatName(b),
+          undefined,
+          { numeric: true }
+        );
       })
       .map((x) => items[x.format]);
   }, [profileFormatItems, sortFormatItems]);
@@ -99,12 +104,14 @@ function QualityProfileFormatItems({
         </div>
 
         {order.map((index) => {
-          const { format, name, score } = profileFormatItems[index];
+          const { format, name, displayName, score } =
+            profileFormatItems[index];
           return (
             <QualityProfileFormatItem
               key={format}
               formatId={format}
               name={name}
+              displayName={displayName}
               score={score}
               onScoreChange={onQualityProfileFormatItemScoreChange}
             />
