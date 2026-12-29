@@ -165,6 +165,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                     // details.Add(new XElement("director", tvdbEpisode.Directors.FirstOrDefault()));
 
                     doc.Add(details);
+                    doc.RemoveInvalidXmlChars();
                     doc.Save(xw);
 
                     xmlResult += doc.ToString();
