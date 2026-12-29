@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useBlocker } from 'react-router';
+import { useFormNavigationBlocker } from 'Components/Modal/UnsavedChangesProvider';
 import useBeforeUnload from './useBeforeUnload';
 
 interface UseUnsavedChangesOptions {
@@ -11,7 +11,7 @@ function useUnsavedChanges({
   hasUnsavedChanges,
   onDiscard,
 }: UseUnsavedChangesOptions) {
-  const blocker = useBlocker(hasUnsavedChanges);
+  const blocker = useFormNavigationBlocker(hasUnsavedChanges);
   const [isClosePending, setIsClosePending] = useState(false);
   useBeforeUnload(hasUnsavedChanges);
 
@@ -24,7 +24,7 @@ function useUnsavedChanges({
   }, [hasUnsavedChanges, onDiscard]);
 
   const handleConfirm = useCallback(() => {
-    if (blocker.state === 'blocked') {
+    if (blocker?.state === 'blocked') {
       blocker.proceed();
       onDiscard?.();
     } else if (isClosePending) {
@@ -35,15 +35,15 @@ function useUnsavedChanges({
   }, [blocker, isClosePending, onDiscard]);
 
   const handleCancel = useCallback(() => {
-    blocker.reset?.();
+    blocker?.reset?.();
     setIsClosePending(false);
   }, [blocker]);
 
   return {
     onClose: handleClose,
     pendingChangesModalProps: {
-      isOpen: blocker.state === 'blocked' || isClosePending,
-      isClosing: isClosePending && blocker.state !== 'blocked',
+      isOpen: blocker?.state === 'blocked' || isClosePending,
+      isClosing: isClosePending && blocker?.state !== 'blocked',
       onConfirm: handleConfirm,
       onCancel: handleCancel,
     },

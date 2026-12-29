@@ -6,7 +6,10 @@ import useApiMutation, {
   getValidationFailures,
 } from 'Helpers/Hooks/useApiMutation';
 import useApiQuery, { QueryOptions } from 'Helpers/Hooks/useApiQuery';
-import { usePendingChangesStore } from 'Helpers/Hooks/usePendingChangesStore';
+import {
+  arePendingValuesEqual,
+  usePendingChangesStore,
+} from 'Helpers/Hooks/usePendingChangesStore';
 import { usePendingFieldsStore } from 'Helpers/Hooks/usePendingFieldsStore';
 import { PendingSection } from 'typings/pending';
 import Provider from 'typings/Provider';
@@ -216,8 +219,15 @@ export const useManageProviderSettings = <T extends ModelBase>(
     const changed: Partial<T> = {};
 
     (Object.keys(pendingChanges) as (keyof T)[]).forEach((key) => {
-      if (provider[key] !== pendingChanges[key]) {
-        changed[key] = pendingChanges[key];
+      const value = pendingChanges[key];
+      const savedValue = provider[key];
+      const unchanged =
+        key === 'tags'
+          ? arePendingValuesEqual(value, savedValue)
+          : value === savedValue;
+
+      if (!unchanged) {
+        changed[key] = value;
       }
     });
 

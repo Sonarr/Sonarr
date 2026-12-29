@@ -54,7 +54,6 @@ function Indexer({
   }, []);
 
   const handleDeleteIndexerPress = useCallback(() => {
-    setIsEditIndexerModalOpen(false);
     setIsDeleteIndexerModalOpen(true);
   }, []);
 
