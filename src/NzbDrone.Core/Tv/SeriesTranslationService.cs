@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Tv.Events;
 
@@ -10,6 +11,9 @@ namespace NzbDrone.Core.Tv
     {
         List<SeriesTranslation> GetTranslations();
         List<SeriesTranslation> GetTranslations(int seriesId);
+        List<SeriesTranslation> FindByTitle(string cleanTitle, Language language);
+        List<SeriesTranslation> FindByTitleInexact(string cleanTitle, Language language);
+        void AddTranslations(List<Series> series);
         List<SeriesTranslation> UpdateTranslations(int seriesId, List<SeriesTranslation> translations);
     }
 
@@ -32,6 +36,23 @@ namespace NzbDrone.Core.Tv
         public List<SeriesTranslation> GetTranslations(int seriesId)
         {
             return _seriesTranslationRepository.GetTranslations(seriesId);
+        }
+
+        public List<SeriesTranslation> FindByTitle(string cleanTitle, Language language)
+        {
+            return _seriesTranslationRepository.FindByTitle(cleanTitle, language);
+        }
+
+        public List<SeriesTranslation> FindByTitleInexact(string cleanTitle, Language language)
+        {
+            return _seriesTranslationRepository.FindByTitleInexact(cleanTitle, language);
+        }
+
+        public void AddTranslations(List<Series> series)
+        {
+            series.ForEach(s => s.Translations.ForEach(t => t.SeriesId = s.Id));
+
+            _seriesTranslationRepository.InsertMany(series.SelectMany(s => s.Translations).ToList());
         }
 
         public List<SeriesTranslation> UpdateTranslations(int seriesId, List<SeriesTranslation> translations)

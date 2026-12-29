@@ -21,6 +21,14 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
     [TestFixture]
     public class TrackedDownloadServiceFixture : CoreTest<TrackedDownloadService>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<ISeriesTranslationService>()
+                  .Setup(s => s.GetTranslations(It.IsAny<int>()))
+                  .Returns([]);
+        }
+
         private void GivenDownloadHistory()
         {
             Mocker.GetMock<IHistoryService>()
@@ -663,6 +671,23 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.Handle(new SeriesAddedEvent(addedSeries));
 
             Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().Be(series);
+        }
+
+        [Test]
+        public void should_refresh_tracked_download_when_added_series_shares_its_english_title()
+        {
+            var series = new Series { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
+            var addedSeries = new Series { Id = 6, TvdbId = 81190, CleanTitle = "othertvseries" };
+
+            Mocker.GetMock<ISeriesTranslationService>()
+                  .Setup(s => s.GetTranslations(addedSeries.Id))
+                  .Returns([new SeriesTranslation { Language = Language.English, CleanTitle = "tvseries" }]);
+
+            GivenTrackedDownloadForSeries(series);
+
+            Subject.Handle(new SeriesAddedEvent(addedSeries));
+
+            Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().BeNull();
         }
     }
 }

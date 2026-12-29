@@ -8,6 +8,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Download.History;
 using NzbDrone.Core.History;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -38,6 +39,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
         private readonly ISeriesService _seriesService;
+        private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IDownloadHistoryService _downloadHistoryService;
         private readonly IRemoteEpisodeAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
@@ -49,6 +51,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         public TrackedDownloadService(IParsingService parsingService,
                                       IHistoryService historyService,
                                       ISeriesService seriesService,
+                                      ISeriesTranslationService seriesTranslationService,
                                       IDownloadHistoryService downloadHistoryService,
                                       IRemoteEpisodeAggregationService aggregationService,
                                       ICustomFormatCalculationService formatCalculator,
@@ -59,6 +62,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             _parsingService = parsingService;
             _historyService = historyService;
             _seriesService = seriesService;
+            _seriesTranslationService = seriesTranslationService;
             _downloadHistoryService = downloadHistoryService;
             _aggregationService = aggregationService;
             _formatCalculator = formatCalculator;
@@ -328,11 +332,15 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public void Handle(SeriesAddedEvent message)
         {
+            var englishTitle = message.Series == null
+                ? null
+                : _seriesTranslationService.GetTranslations(message.Series.Id).FirstOrDefault(t => t.Language == Language.English)?.CleanTitle;
+
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteEpisode?.Series == null ||
                     message.Series?.TvdbId == t.RemoteEpisode.Series.TvdbId ||
-                    SharesTitle(t.RemoteEpisode, message.Series))
+                    SharesTitle(t.RemoteEpisode, message.Series, englishTitle))
                 .ToList();
 
             if (cachedItems.Any())
@@ -396,7 +404,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        private static bool SharesTitle(RemoteEpisode remoteEpisode, Series series)
+        private static bool SharesTitle(RemoteEpisode remoteEpisode, Series series, string englishTitle)
         {
             var cleanTitle = remoteEpisode.ParsedEpisodeInfo?.SeriesTitle?.CleanSeriesTitle();
 
@@ -405,7 +413,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            return cleanTitle == series.CleanTitle || cleanTitle == series.CleanOriginalTitle;
+            return cleanTitle == series.CleanTitle || cleanTitle == series.CleanOriginalTitle || cleanTitle == englishTitle;
         }
     }
 }

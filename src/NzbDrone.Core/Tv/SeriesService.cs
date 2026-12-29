@@ -4,6 +4,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
@@ -27,6 +28,8 @@ namespace NzbDrone.Core.Tv
         List<Series> FindByTmdbId(int tmdbId);
         List<Series> FindAllByTitle(string title);
         List<Series> FindAllByTitle(string title, int year);
+        List<Series> FindAllByEnglishTitle(string title);
+        List<Series> FindAllByEnglishTitle(string title, int year);
         Series FindByTitleInexact(string title);
         Series FindByPath(string path);
         void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
@@ -49,6 +52,7 @@ namespace NzbDrone.Core.Tv
     public class SeriesService : ISeriesService, IHandle<ApplicationStartedEvent>
     {
         private readonly ISeriesRepository _seriesRepository;
+        private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IEpisodeService _episodeService;
         private readonly IBuildSeriesPaths _seriesPathBuilder;
@@ -57,6 +61,7 @@ namespace NzbDrone.Core.Tv
         private readonly Logger _logger;
 
         public SeriesService(ISeriesRepository seriesRepository,
+                             ISeriesTranslationService seriesTranslationService,
                              IEventAggregator eventAggregator,
                              IEpisodeService episodeService,
                              IBuildSeriesPaths seriesPathBuilder,
@@ -65,6 +70,7 @@ namespace NzbDrone.Core.Tv
                              Logger logger)
         {
             _seriesRepository = seriesRepository;
+            _seriesTranslationService = seriesTranslationService;
             _eventAggregator = eventAggregator;
             _episodeService = episodeService;
             _seriesPathBuilder = seriesPathBuilder;
@@ -91,6 +97,10 @@ namespace NzbDrone.Core.Tv
         public Series AddSeries(Series newSeries)
         {
             _seriesRepository.Insert(newSeries);
+
+            // Store translations before publishing the event so the series can be matched by its English title before the first refresh
+            _seriesTranslationService.AddTranslations(new List<Series> { newSeries });
+
             _eventAggregator.PublishEvent(new SeriesAddedEvent(GetSeries(newSeries.Id)));
 
             return newSeries;
@@ -99,6 +109,7 @@ namespace NzbDrone.Core.Tv
         public List<Series> AddSeries(List<Series> newSeries)
         {
             _seriesRepository.InsertMany(newSeries);
+            _seriesTranslationService.AddTranslations(newSeries);
             _eventAggregator.PublishEvent(new SeriesImportedEvent(newSeries.Select(s => s.Id).ToList()));
 
             return newSeries;
@@ -129,11 +140,27 @@ namespace NzbDrone.Core.Tv
             return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle());
         }
 
+        public List<Series> FindAllByEnglishTitle(string title)
+        {
+            var translations = _seriesTranslationService.FindByTitle(title.CleanSeriesTitle(), Language.English);
+
+            return FindSeriesByTranslations(translations);
+        }
+
+        public List<Series> FindAllByEnglishTitle(string title, int year)
+        {
+            return FindAllByEnglishTitle(title).Where(s => s.Year == year).ToList();
+        }
+
         public Series FindByTitleInexact(string title)
         {
             // find any series clean title within the provided release title
             var cleanTitle = title.CleanSeriesTitle();
             var list = _seriesRepository.FindByTitleInexact(cleanTitle);
+            var englishTranslations = _seriesTranslationService.FindByTitleInexact(cleanTitle, Language.English);
+
+            list.AddRange(FindSeriesByTranslations(englishTranslations.Where(t => list.All(s => s.Id != t.SeriesId))));
+
             if (!list.Any())
             {
                 // no series matched
@@ -146,27 +173,33 @@ namespace NzbDrone.Core.Tv
                 return list.Single();
             }
 
+            var englishTitles = englishTranslations.ToLookup(t => t.SeriesId, t => t.CleanTitle);
+
             // build ordered list of series by position in the search string
             var query =
-                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle }
-                        .Where(t => t.IsNotNullOrWhiteSpace())
+                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle, englishTitles[series.Id].FirstOrDefault() }
+                        .Select((t, i) => new { title = t, priority = i })
+                        .Where(t => t.title.IsNotNullOrWhiteSpace())
                         .Select(t => new
                         {
-                            position = cleanTitle.IndexOf(t, StringComparison.Ordinal),
-                            length = t.Length,
+                            position = cleanTitle.IndexOf(t.title, StringComparison.Ordinal),
+                            length = t.title.Length,
+                            priority = t.priority,
                             series = series
                         }))
                     .Where(s => s.position >= 0)
                     .ToList()
                     .OrderBy(s => s.position)
                     .ThenByDescending(s => s.length)
+                    .ThenBy(s => s.priority)
                     .ToList();
 
             // get the leftmost series that is the longest
-            // series are usually the first thing in release title, so we select the leftmost and longest match
+            // series are usually the first thing in release title, so we select the leftmost and longest match,
+            // preferring title over original title over English title when they are the same
             var match = query.First().series;
 
-            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.series != match))
+            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.priority == query[0].priority && s.series != match))
             {
                 _logger.Debug("Multiple series equally match title {0}, unable to select one", title);
                 return null;
@@ -492,6 +525,13 @@ namespace NzbDrone.Core.Tv
 
             _seriesRepository.SetFields(series, s => s.Tags);
             _eventAggregator.PublishEvent(new SeriesBulkEditedEvent(series));
+        }
+
+        private List<Series> FindSeriesByTranslations(IEnumerable<SeriesTranslation> translations)
+        {
+            var seriesIds = translations.Select(t => t.SeriesId).Distinct().ToList();
+
+            return seriesIds.Any() ? _seriesRepository.FindByIds(seriesIds) : new List<Series>();
         }
     }
 }
