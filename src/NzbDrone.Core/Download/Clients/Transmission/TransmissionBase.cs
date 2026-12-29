@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
                     OutputPath = GetOutputPath(outputPath, torrent),
                     TotalSize = torrent.TotalSize,
                     RemainingSize = torrent.LeftUntilDone,
-                    SeedRatio = torrent.DownloadedEver <= 0 ? 0 : (double)torrent.UploadedEver / torrent.DownloadedEver
+                    SeedRatio = GetSeedRatio(torrent)
                 };
 
                 if (torrent.Eta >= 0)
@@ -137,6 +137,24 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             }
 
             return items;
+        }
+
+        private static double? GetSeedRatio(TransmissionTorrent torrent)
+        {
+            // Use the ratio reported by the RPC so it matches the seed goal Transmission itself enforces.
+            // It reports -1 (TR_RATIO_NA) when nothing was transferred and -2 (TR_RATIO_INF) for an infinite ratio.
+            if (torrent.UploadRatio.HasValue)
+            {
+                if (torrent.UploadRatio.Value == -2)
+                {
+                    return double.PositiveInfinity;
+                }
+
+                return torrent.UploadRatio.Value < 0 ? 0 : torrent.UploadRatio.Value;
+            }
+
+            // Fall back to computing the ratio for RPCs that don't provide uploadRatio (e.g. Vuze).
+            return torrent.DownloadedEver <= 0 ? 0 : (double)torrent.UploadedEver / torrent.DownloadedEver;
         }
 
         protected bool HasReachedSeedLimit(TransmissionTorrent torrent, double? ratio, Lazy<TransmissionConfig> config)

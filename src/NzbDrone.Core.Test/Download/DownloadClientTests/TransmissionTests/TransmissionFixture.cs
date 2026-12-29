@@ -510,5 +510,58 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
             item.CanBeRemoved.Should().BeTrue();
             item.CanMoveFiles.Should().BeTrue();
         }
+
+        [Test]
+        public void should_be_removable_when_transmission_stopped_at_the_global_ratio_but_the_computed_ratio_is_below_it()
+        {
+            // Transmission 4.x computes uploadRatio against sizeWhenDone, so a torrent it stopped
+            // at the limit can have downloadedEver > sizeWhenDone and a lower recomputed ratio.
+            // Numbers from the report: the torrent was stopped at a 3.0 global limit.
+            GivenGlobalSeedLimits(3.0);
+            _completed.Status = TransmissionTorrentStatus.Stopped;
+            _completed.DownloadedEver = 3910765954;
+            _completed.UploadedEver = 11697412647;
+            _completed.UploadRatio = 3.0007;
+            GivenTorrents(new List<TransmissionTorrent> { _completed });
+
+            var item = Subject.GetItems().Single();
+            item.SeedRatio.Should().Be(3.0007);
+            item.CanBeRemoved.Should().BeTrue();
+            item.CanMoveFiles.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_be_removable_when_transmission_reports_the_ratio_as_not_available()
+        {
+            GivenGlobalSeedLimits(1.0);
+            PrepareClientToReturnCompletedItem(true, ratio: 5.0);
+            _completed.UploadRatio = -1;
+
+            var item = Subject.GetItems().Single();
+            item.CanBeRemoved.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_be_removable_when_transmission_reports_an_infinite_ratio()
+        {
+            GivenGlobalSeedLimits(1.0);
+            PrepareClientToReturnCompletedItem(true, ratio: 1.0);
+            _completed.UploadRatio = -2;
+
+            var item = Subject.GetItems().Single();
+            item.CanBeRemoved.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_fall_back_to_the_computed_ratio_when_upload_ratio_is_not_reported()
+        {
+            GivenGlobalSeedLimits(1.0);
+            PrepareClientToReturnCompletedItem(true, ratio: 2.0);
+            _completed.UploadRatio = null;
+
+            var item = Subject.GetItems().Single();
+            item.SeedRatio.Should().Be(2.0);
+            item.CanBeRemoved.Should().BeTrue();
+        }
     }
 }

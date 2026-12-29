@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
         public string ErrorString { get; set; }
         public long DownloadedEver { get; set; }
         public long UploadedEver { get; set; }
+        public double? UploadRatio { get; set; }
         public double SeedRatioLimit { get; set; }
         public int SeedRatioMode { get; set; }
         public long SeedIdleLimit { get; set; }
