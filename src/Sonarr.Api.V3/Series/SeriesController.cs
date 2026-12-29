@@ -4,9 +4,11 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -43,6 +45,7 @@ namespace Sonarr.Api.V3.Series
         private readonly ISceneMappingService _sceneMappingService;
         private readonly IMapCoversToLocal _coverMapper;
         private readonly IRootFolderService _rootFolderService;
+        private readonly IConfigService _configService;
 
         public SeriesController(IBroadcastSignalRMessage signalRBroadcaster,
                             ISeriesService seriesService,
@@ -52,6 +55,7 @@ namespace Sonarr.Api.V3.Series
                             ISceneMappingService sceneMappingService,
                             IMapCoversToLocal coverMapper,
                             IRootFolderService rootFolderService,
+                            IConfigService configService,
                             RootFolderValidator rootFolderValidator,
                             MappedNetworkDriveValidator mappedNetworkDriveValidator,
                             SeriesPathValidator seriesPathValidator,
@@ -71,6 +75,7 @@ namespace Sonarr.Api.V3.Series
 
             _coverMapper = coverMapper;
             _rootFolderService = rootFolderService;
+            _configService = configService;
 
             SharedValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
                 .IsValidPath()
@@ -180,6 +185,8 @@ namespace Sonarr.Api.V3.Series
         [Produces("application/json")]
         public ActionResult<SeriesResource> AddSeries([FromBody] SeriesResource seriesResource)
         {
+            seriesResource.Language ??= Language.FindById(_configService.PreferredMetadataLanguage);
+
             var series = _addSeriesService.AddSeries(seriesResource.ToModel());
 
             return Created(series.Id);
