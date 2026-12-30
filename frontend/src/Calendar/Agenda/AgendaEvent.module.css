@@ -113,22 +113,45 @@
   font-family: var(--monoSpaceFontFamily);
 }
 
-.seriesTitle,
-.episodeTitle {
+.seriesTitleContainer {
   @add-mixin truncate;
-
-  flex: 0 1 300px;
+  display: flex;
+  align-items: center;
+  flex: 0 0 340px;
   margin-right: 16px;
+  min-width: 0;
+  width: 100%;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 8px;
+
+  margin-left: 8px;
 }
 
 .seriesTitle {
+  @add-mixin truncate;
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--ink);
   letter-spacing: -0.005em;
   font-weight: 500;
 }
 
+.episodeInformation {
+  @add-mixin truncate;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+}
+
 .episodeTitle {
-  flex: 1 1 1px;
+  @add-mixin truncate;
+  flex: 0 1 auto;
   color: var(--inkSoft);
 }
 
@@ -148,7 +171,6 @@
 }
 
 .statusIcon {
-  margin-left: 6px;
   cursor: default;
   pointer-events: all;
 }
@@ -192,8 +214,13 @@
     height: 3px;
   }
 
+  .seriesTitleContainer,
+  .episodeInformation {
+    flex-basis: auto;
+    flex-flow: row nowrap;
+  }
+
   .time,
-  .seriesTitle,
   .seasonEpisodeNumber,
   .episodeTitle {
     flex: 0 0 auto;
@@ -201,6 +228,8 @@
   }
 
   .seriesTitle {
+    flex: 1 1 auto;
+    min-width: 0;
     white-space: normal;
   }
 

@@ -126,100 +126,104 @@ function AgendaEvent(props: AgendaEventProps) {
             })}
           </div>
 
-          <div className={styles.seriesTitle}>{series.title}</div>
+          <div className={styles.seriesTitleContainer}>
+            <div className={styles.seriesTitle}>{series.title}</div>
+            <div className={styles.icons}>
+              {missingAbsoluteNumber ? (
+                <Icon
+                  className={styles.statusIcon}
+                  name={icons.WARNING}
+                  kind={kinds.WARNING}
+                  title={translate('EpisodeMissingAbsoluteNumber')}
+                />
+              ) : null}
 
-          {showEpisodeInformation ? (
-            <div className={styles.seasonEpisodeNumber}>
-              {seasonNumber}x{padNumber(episodeNumber, 2)}
-              {series.seriesType === 'anime' && absoluteEpisodeNumber && (
-                <span className={styles.absoluteEpisodeNumber}>
-                  ({absoluteEpisodeNumber})
+              {unverifiedSceneNumbering && !missingAbsoluteNumber ? (
+                <Icon
+                  className={styles.statusIcon}
+                  name={icons.WARNING}
+                  kind={kinds.WARNING}
+                  title={translate('SceneNumberNotVerified')}
+                />
+              ) : null}
+
+              {queueItem ? (
+                <span className={styles.statusIcon}>
+                  <CalendarEventQueueDetails {...queueItem} />
                 </span>
-              )}
-              <div className={styles.episodeSeparator}> - </div>
-            </div>
-          ) : null}
+              ) : null}
 
-          <div className={styles.episodeTitle}>
-            {showEpisodeInformation ? title : null}
+              {!queueItem && grabbed ? (
+                <Icon
+                  className={styles.statusIcon}
+                  name={icons.DOWNLOADING}
+                  title={translate('EpisodeIsDownloading')}
+                />
+              ) : null}
+
+              {showCutoffUnmetIcon &&
+              episodeFile &&
+              episodeFile.qualityCutoffNotMet ? (
+                <Icon
+                  className={styles.statusIcon}
+                  name={icons.CUTOFF_NOT_MET}
+                  kind={kinds.WARNING}
+                  title={translate('QualityCutoffNotMet')}
+                />
+              ) : null}
+
+              {episodeNumber === 1 && seasonNumber > 0 && (
+                <Icon
+                  className={styles.statusIcon}
+                  name={icons.PREMIERE}
+                  kind={kinds.INFO}
+                  title={
+                    seasonNumber === 1
+                      ? translate('SeriesPremiere')
+                      : translate('SeasonPremiere')
+                  }
+                />
+              )}
+
+              {showFinaleIcon && finaleType ? (
+                <Icon
+                  className={styles.statusIcon}
+                  name={
+                    finaleType === 'series'
+                      ? icons.FINALE_SERIES
+                      : icons.FINALE_SEASON
+                  }
+                  kind={finaleType === 'series' ? kinds.DANGER : kinds.WARNING}
+                  title={getFinaleTypeName(finaleType)}
+                />
+              ) : null}
+
+              {showSpecialIcon &&
+              (episodeNumber === 0 || seasonNumber === 0) ? (
+                <Icon
+                  className={styles.statusIcon}
+                  name={icons.SPECIAL}
+                  kind={kinds.PINK}
+                  title={translate('Special')}
+                />
+              ) : null}
+            </div>
           </div>
 
-          {missingAbsoluteNumber ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.WARNING}
-              kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
-            />
-          ) : null}
+          {showEpisodeInformation ? (
+            <div className={styles.episodeInformation}>
+              <div className={styles.seasonEpisodeNumber}>
+                {seasonNumber}x{padNumber(episodeNumber, 2)}
+                {series.seriesType === 'anime' && absoluteEpisodeNumber && (
+                  <span className={styles.absoluteEpisodeNumber}>
+                    ({absoluteEpisodeNumber})
+                  </span>
+                )}
+                <div className={styles.episodeSeparator}> - </div>
+              </div>
 
-          {unverifiedSceneNumbering && !missingAbsoluteNumber ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.WARNING}
-              kind={kinds.WARNING}
-              title={translate('SceneNumberNotVerified')}
-            />
-          ) : null}
-
-          {queueItem ? (
-            <span className={styles.statusIcon}>
-              <CalendarEventQueueDetails {...queueItem} />
-            </span>
-          ) : null}
-
-          {!queueItem && grabbed ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.DOWNLOADING}
-              title={translate('EpisodeIsDownloading')}
-            />
-          ) : null}
-
-          {showCutoffUnmetIcon &&
-          episodeFile &&
-          episodeFile.qualityCutoffNotMet ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.CUTOFF_NOT_MET}
-              kind={kinds.WARNING}
-              title={translate('QualityCutoffNotMet')}
-            />
-          ) : null}
-
-          {episodeNumber === 1 && seasonNumber > 0 && (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.PREMIERE}
-              kind={kinds.INFO}
-              title={
-                seasonNumber === 1
-                  ? translate('SeriesPremiere')
-                  : translate('SeasonPremiere')
-              }
-            />
-          )}
-
-          {showFinaleIcon && finaleType ? (
-            <Icon
-              className={styles.statusIcon}
-              name={
-                finaleType === 'series'
-                  ? icons.FINALE_SERIES
-                  : icons.FINALE_SEASON
-              }
-              kind={finaleType === 'series' ? kinds.DANGER : kinds.WARNING}
-              title={getFinaleTypeName(finaleType)}
-            />
-          ) : null}
-
-          {showSpecialIcon && (episodeNumber === 0 || seasonNumber === 0) ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.SPECIAL}
-              kind={kinds.PINK}
-              title={translate('Special')}
-            />
+              <div className={styles.episodeTitle}>{title}</div>
+            </div>
           ) : null}
         </div>
       </div>
