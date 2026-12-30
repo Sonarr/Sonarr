@@ -424,7 +424,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                         $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
                 }
 
-                var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+                var queryTitles = GetQueryTitles(searchCriteria, TextSearchEngine);
 
                 foreach (var queryTitle in queryTitles)
                 {
@@ -455,7 +455,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 return pageableRequests;
             }
 
-            var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+            var queryTitles = GetQueryTitles(searchCriteria, TextSearchEngine);
             var seasonQueryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSeasonSceneTitles : searchCriteria.CleanSeasonSceneTitles;
 
             if (Settings.AnimeStandardFormatSearch)
@@ -594,7 +594,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             if (SupportsTvTitleSearch)
             {
-                foreach (var searchTerm in searchCriteria.SceneTitles)
+                foreach (var searchTerm in searchCriteria.SceneTitles.Concat(GetOriginalTitles(searchCriteria)))
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         Settings.Categories,
@@ -604,7 +604,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
             else if (SupportsTvQuerySearch)
             {
-                var queryTitles = TvTextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+                var queryTitles = GetQueryTitles(searchCriteria, TvTextSearchEngine);
                 foreach (var queryTitle in queryTitles)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
@@ -613,6 +613,31 @@ namespace NzbDrone.Core.Indexers.Newznab
                         $"&q={NewsnabifyTitle(queryTitle)}{parameters}"));
                 }
             }
+        }
+
+        private List<string> GetQueryTitles(SearchCriteriaBase searchCriteria, string searchEngine)
+        {
+            var originalTitles = GetOriginalTitles(searchCriteria);
+            var cleanOriginalTitles = originalTitles.Select(SearchCriteriaBase.GetCleanSceneTitle);
+
+            var queryTitles = searchEngine == "raw"
+                ? searchCriteria.AllSceneTitles.Concat(originalTitles).Concat(cleanOriginalTitles)
+                : searchCriteria.CleanSceneTitles.Concat(cleanOriginalTitles);
+
+            // Clean titles use + instead of spaces, ignore the difference so the same query isn't sent twice.
+            return queryTitles.DistinctBy(t => t.Replace('+', ' ')).ToList();
+        }
+
+        private List<string> GetOriginalTitles(SearchCriteriaBase searchCriteria)
+        {
+            var series = searchCriteria.Series;
+
+            if (!Settings.OriginalTitleSearch || series.CleanOriginalTitle.IsNullOrWhiteSpace() || series.CleanOriginalTitle == series.CleanTitle)
+            {
+                return new List<string>();
+            }
+
+            return new List<string> { series.OriginalTitle };
         }
 
         private IEnumerable<IndexerRequest> GetPagedRequests(int maxPages, IEnumerable<int> categories, string searchType, string parameters)

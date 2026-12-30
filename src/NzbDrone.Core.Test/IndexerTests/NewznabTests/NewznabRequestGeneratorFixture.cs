@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Web;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
@@ -490,6 +492,71 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var results = Subject.GetSearchRequests(_seasonSearchCriteria);
             results.GetTier(0).Should().HaveCount(0);
+        }
+
+        private void GivenOriginalTitle(string title, string originalTitle)
+        {
+            foreach (var criteria in new SearchCriteriaBase[] { _singleEpisodeSearchCriteria, _seasonSearchCriteria, _animeSearchCriteria, _animeSeasonSearchCriteria })
+            {
+                criteria.SceneTitles = new List<string> { title };
+                criteria.Series.Title = title;
+                criteria.Series.CleanTitle = title.CleanSeriesTitle();
+                criteria.Series.OriginalTitle = originalTitle;
+                criteria.Series.CleanOriginalTitle = originalTitle.CleanSeriesTitle();
+            }
+        }
+
+        private List<string> GetQueries(IndexerPageableRequestChain results)
+        {
+            return results.GetAllTiers()
+                .Select(r => HttpUtility.ParseQueryString(r.First().Url.Query)["q"])
+                .Where(q => q != null)
+                .ToList();
+        }
+
+        [Test]
+        public void should_not_search_original_title_by_default()
+        {
+            GivenOriginalTitle("Khatiaa Akhira", "خطيئة أخيرة");
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+
+            GetQueries(Subject.GetSearchRequests(_seasonSearchCriteria)).Should().Equal("Khatiaa Akhira");
+        }
+
+        [Test]
+        public void should_search_original_title_when_enabled()
+        {
+            Subject.Settings.OriginalTitleSearch = true;
+            Subject.Settings.AnimeStandardFormatSearch = true;
+            GivenOriginalTitle("Al Camera El Khafya", "الكاميرا الخفية");
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+
+            GetQueries(Subject.GetSearchRequests(_seasonSearchCriteria)).Should().Equal("Al Camera El Khafya", "الكاميرا الخفية");
+            GetQueries(Subject.GetSearchRequests(_singleEpisodeSearchCriteria)).Should().Equal("Al Camera El Khafya", "الكاميرا الخفية");
+            GetQueries(Subject.GetSearchRequests(_animeSearchCriteria)).Should().Contain("الكاميرا الخفية 100");
+            GetQueries(Subject.GetSearchRequests(_animeSeasonSearchCriteria)).Should().Contain("الكاميرا الخفية");
+        }
+
+        [Test]
+        public void should_search_unmodified_original_title_when_raw_search_is_supported()
+        {
+            Subject.Settings.OriginalTitleSearch = true;
+            GivenOriginalTitle("Khatiaa Akhira", "خطيئة أخيرة");
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+            _capabilities.TvTextSearchEngine = "raw";
+
+            GetQueries(Subject.GetSearchRequests(_seasonSearchCriteria)).Should().Equal("Khatiaa Akhira", "خطيئة أخيرة");
+        }
+
+        [TestCase(null)]
+        [TestCase("Monkey: Island!")]
+        public void should_not_search_original_title_when_equivalent_to_title(string originalTitle)
+        {
+            Subject.Settings.OriginalTitleSearch = true;
+            GivenOriginalTitle("Monkey Island", originalTitle);
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+
+            GetQueries(Subject.GetSearchRequests(_seasonSearchCriteria)).Should().Equal("Monkey Island");
         }
     }
 }

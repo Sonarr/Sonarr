@@ -90,7 +90,10 @@ namespace NzbDrone.Core.Indexers.Newznab
         [FieldDefinition(8, Type = FieldType.Select, SelectOptions = typeof(FailDownloads), Label = "IndexerSettingsFailDownloads", HelpText = "IndexerSettingsFailDownloadsHelpText")]
         public IEnumerable<int> FailDownloads { get; set; }
 
-        // Field 8 is used by TorznabSettings MinimumSeeders
+        [FieldDefinition(9, Type = FieldType.Checkbox, Label = "IndexerSettingsOriginalTitleSearch", HelpText = "IndexerSettingsOriginalTitleSearchHelpText", Advanced = true)]
+        public bool OriginalTitleSearch { get; set; }
+
+        // Field 10 is used by TorznabSettings MinimumSeeders
         // If you need to add another field here, update TorznabSettings as well and this comment
 
         public virtual NzbDroneValidationResult Validate()
