@@ -408,6 +408,21 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.RAWHD, proper);
         }
 
+        [TestCase("[SubGroup] Series Title S02E09 [BILIBILI WebRip 4320p H265 Veryslow EAC3 Dual-Audio Multi-Subs]", false)]
+        [TestCase("Series.Title.S02E09.7680x4320.WEBRip.x265-GROUP", false)]
+        [TestCase("Series.Title.S02E09.4320p.WEB-DL.H265-GROUP", false)]
+        [TestCase("[SubGroup] Series Title - 01 [WEB][4320p].mkv", false)]
+        [TestCase("Series Title - S01E07 - 4320p HDR Ai Upscale 5.1 Atmos MultiSub MKV -GROUP", false)]
+        [TestCase("Series.Title.2025.4320p.UHDTV.HEVC.10bit.AAC.5.1-GROUP.ts", false)]
+        [TestCase("Series.Title.S01E01.4320p.HDTV.H265-GROUP", false)]
+        [TestCase("[SubGroup][Series Title][OVA][BDrip][GB][4320P][HEVC_Main10].mp4", false)]
+        [TestCase("[SubGroup] Series Title - 01 [BD4320p][5A45EABE].mkv", false)]
+        [TestCase("Series.Title.S01E01.BluRay.4320p.HEVC.TrueHD.7.1.REMUX-GROUP", false)]
+        public void should_parse_4320p_as_unknown(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Unknown, proper);
+        }
+
         [TestCase("The.Series.S02E15", false)]
         [TestCase("Series.Title - 11x11 - Title", false)]
         [TestCase("Series.Title.S01E01.webm", false)]

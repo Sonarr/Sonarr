@@ -53,6 +53,8 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex AlternativeResolutionRegex = new(@"\b(?<R2160p>UHD)\b|(?<R2160p>\[4K\])",
                                                                 RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex UnsupportedResolutionRegex = new(@"(?:4320p|7680x4320)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         private static readonly Regex CodecRegex = new(@"\b(?:(?<x264>x264)|(?<h264>h264)|(?<xvidhd>XvidHD)|(?<xvid>Xvid)|(?<divx>divx))\b",
                                                                 RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -79,7 +81,9 @@ namespace NzbDrone.Core.Parser
             var result = ParseQualityName(name);
 
             // Based on extension
-            if (result.Quality == Quality.Unknown && !name.ContainsInvalidPathChars())
+            if (result.Quality == Quality.Unknown &&
+                result.ResolutionDetectionSource != QualityDetectionSource.Name &&
+                !name.ContainsInvalidPathChars())
             {
                 try
                 {
@@ -107,6 +111,14 @@ namespace NzbDrone.Core.Parser
                 result.SourceDetectionSource = QualityDetectionSource.Name;
                 result.ResolutionDetectionSource = QualityDetectionSource.Name;
                 result.Quality = Quality.RAWHD;
+
+                return result;
+            }
+
+            // Without a matching quality the source or extension would fall back to a lower resolution
+            if (UnsupportedResolutionRegex.IsMatch(normalizedName))
+            {
+                result.ResolutionDetectionSource = QualityDetectionSource.Name;
 
                 return result;
             }

@@ -170,6 +170,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Titles.s06.01.1999.BDRip.1080p.Ukr.Eng.AC3.Hurtom.TNU.Tenax555", "Titles", 6, 1)]
         [TestCase("[Judas] Series Title (2024) - S01E14", "Series Title (2024)", 1, 14)]
         [TestCase("[ReleaseGroup] SeriesTitle S01E1 Webdl 1080p", "SeriesTitle", 1, 1)]
+        [TestCase("[SubGroup] Series Title S02E09 [BILIBILI WebRip 4320p H265 Veryslow EAC3 Dual-Audio Multi-Subs]", "Series Title", 2, 9)]
         [TestCase("[SubsPlus+] Series no Chill - S02E01 (NF WEB 1080p AVC AAC)", "Series no Chill", 2, 1)]
         [TestCase("[SubsPlus+] Series no Chill - S02E01v2 (NF WEB 1080p AVC AAC)", "Series no Chill", 2, 1)]
         [TestCase("Series - Temporada 1 - [HDTV 1080p][Cap.101](wolfmax4k.com)", "Series", 1, 1)]
