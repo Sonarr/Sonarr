@@ -117,7 +117,7 @@
   @add-mixin truncate;
   display: flex;
   align-items: center;
-  flex: 0 1 340px;
+  flex: 0 0 340px;
   margin-right: 16px;
   min-width: 0;
   width: 100%;
@@ -142,9 +142,16 @@
   font-weight: 500;
 }
 
+.episodeInformation {
+  @add-mixin truncate;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+}
+
 .episodeTitle {
   @add-mixin truncate;
-  flex: 1 1 1px;
+  flex: 0 1 auto;
   color: var(--inkSoft);
 }
 
@@ -207,7 +214,8 @@
     height: 3px;
   }
 
-  .seriesTitleContainer {
+  .seriesTitleContainer,
+  .episodeInformation {
     flex-basis: auto;
     flex-flow: row nowrap;
   }

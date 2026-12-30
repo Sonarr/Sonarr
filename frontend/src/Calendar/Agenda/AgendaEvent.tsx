@@ -211,20 +211,20 @@ function AgendaEvent(props: AgendaEventProps) {
           </div>
 
           {showEpisodeInformation ? (
-            <div className={styles.seasonEpisodeNumber}>
-              {seasonNumber}x{padNumber(episodeNumber, 2)}
-              {series.seriesType === 'anime' && absoluteEpisodeNumber && (
-                <span className={styles.absoluteEpisodeNumber}>
-                  ({absoluteEpisodeNumber})
-                </span>
-              )}
-              <div className={styles.episodeSeparator}> - </div>
+            <div className={styles.episodeInformation}>
+              <div className={styles.seasonEpisodeNumber}>
+                {seasonNumber}x{padNumber(episodeNumber, 2)}
+                {series.seriesType === 'anime' && absoluteEpisodeNumber && (
+                  <span className={styles.absoluteEpisodeNumber}>
+                    ({absoluteEpisodeNumber})
+                  </span>
+                )}
+                <div className={styles.episodeSeparator}> - </div>
+              </div>
+
+              <div className={styles.episodeTitle}>{title}</div>
             </div>
           ) : null}
-
-          <div className={styles.episodeTitle}>
-            {showEpisodeInformation ? title : null}
-          </div>
         </div>
       </div>
 
