@@ -86,8 +86,9 @@ namespace NzbDrone.Host
 
             new HostBuilder()
                 .UseServiceProviderFactory(new DryIocServiceProviderFactory(new Container(rules => rules.WithNzbDroneRules())))
-                .ConfigureContainer<IContainer>(c =>
+                .ConfigureContainer<DryIocServiceProvider>(provider =>
                 {
+                    var c = provider.Container;
                     c.AutoAddServices(ASSEMBLIES)
                         .AddNzbDroneLogger()
                         .AddDatabase()
@@ -165,8 +166,9 @@ namespace NzbDrone.Host
                 {
                     logging.AddFilter("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", LogLevel.None);
                 })
-                .ConfigureContainer<IContainer>(c =>
+                .ConfigureContainer<DryIocServiceProvider>(provider =>
                 {
+                    var c = provider.Container;
                     c.AutoAddServices(Bootstrap.ASSEMBLIES)
                         .AddNzbDroneLogger()
                         .AddDatabase()
