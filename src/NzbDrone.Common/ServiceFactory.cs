@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DryIoc.Microsoft.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace NzbDrone.Common
@@ -47,6 +48,6 @@ namespace NzbDrone.Common
             return _container.GetServices(contract).Select(x => x.GetType());
         }
 
-        public bool IsDisposed => _container is DryIoc.IResolverContext { IsDisposed: true };
+        public bool IsDisposed => _container is DryIocServiceProvider { Container.IsDisposed: true };
     }
 }

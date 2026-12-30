@@ -52,5 +52,18 @@ namespace NzbDrone.Common.Test
 
             handlers.Should().OnlyHaveUniqueItems();
         }
+
+        [Test]
+        public void should_be_disposed_after_service_provider_is_disposed()
+        {
+            var serviceProvider = new DryIocServiceProviderFactory(new Container(rules => rules.WithNzbDroneRules())).CreateBuilder(new ServiceCollection());
+            var serviceFactory = new ServiceFactory(serviceProvider);
+
+            serviceFactory.IsDisposed.Should().BeFalse();
+
+            serviceProvider.Dispose();
+
+            serviceFactory.IsDisposed.Should().BeTrue();
+        }
     }
 }
