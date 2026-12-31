@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using FFMpegCore;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -137,6 +138,43 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             }).ToList();
 
             var result = VideoFileInfoReader.GetHdrFormat(bitDepth, colourPrimaries, transferFunction, sideData);
+
+            result.Should().Be(expected);
+        }
+
+        [TestCase(0, HdrFormat.DolbyVisionHdr10)]
+        [TestCase(1, HdrFormat.Pq10)]
+        public void should_detect_dolby_vision_from_separate_enhancement_layer_only(int baseLayerPresent, HdrFormat expected)
+        {
+            var analysis = FFProbe.FromJson($$"""
+                {
+                    "streams": [
+                        {
+                            "index": 0,
+                            "codec_name": "hevc",
+                            "codec_type": "video"
+                        },
+                        {
+                            "index": 1,
+                            "codec_name": "hevc",
+                            "codec_type": "video",
+                            "side_data_list": [
+                                {
+                                    "side_data_type": "DOVI configuration record",
+                                    "dv_profile": 7,
+                                    "el_present_flag": 1,
+                                    "bl_present_flag": {{baseLayerPresent}},
+                                    "dv_bl_signal_compatibility_id": 6
+                                }
+                            ]
+                        }
+                    ],
+                    "format": { "format_name": "mov,mp4,m4a,3gp,3g2,mj2" }
+                }
+                """);
+
+            var sideData = VideoFileInfoReader.GetVideoSideData(analysis.VideoStreams[0], analysis.VideoStreams);
+            var result = VideoFileInfoReader.GetHdrFormat(10, "bt2020", "smpte2084", sideData);
 
             result.Should().Be(expected);
         }

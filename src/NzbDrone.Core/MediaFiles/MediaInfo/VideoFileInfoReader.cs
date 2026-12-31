@@ -168,7 +168,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                     frames = FFProbe.GetFramesAsync(filename, customArguments: $"-read_intervals \"%+#1\" -select_streams v:{(videoStreamIndex == -1 ? 0 : videoStreamIndex)}", cancellationToken: cts.Token).GetAwaiter().GetResult();
                 }
 
-                var streamSideData = primaryVideoStream?.SideData ?? new List<IReadOnlyDictionary<string, JsonNode>>().AsReadOnly();
+                var streamSideData = GetVideoSideData(primaryVideoStream, analysis.VideoStreams);
                 var framesSideData = frames?.Frames.ToList().FirstOrDefault()?.SideData ?? new List<IReadOnlyDictionary<string, JsonNode>>().AsReadOnly();
 
                 var sideData = streamSideData.Concat(framesSideData).ToList();
@@ -232,6 +232,29 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             var codecFilter = new[] { "mjpeg", "png" };
 
             return mediaAnalysis.VideoStreams.FirstOrDefault(s => !codecFilter.Contains(s.CodecName)) ?? mediaAnalysis.PrimaryVideoStream;
+        }
+
+        public static IReadOnlyList<IReadOnlyDictionary<string, JsonNode>> GetVideoSideData(VideoStream primaryVideoStream, IReadOnlyList<VideoStream> videoStreams)
+        {
+            var sideData = primaryVideoStream?.SideData ?? new List<IReadOnlyDictionary<string, JsonNode>>().AsReadOnly();
+
+            if (TryGetSideData(sideData, FFMpegCoreSideDataTypes.DoviConfigurationRecordSideData, out _))
+            {
+                return sideData;
+            }
+
+            // dual track Dolby Vision keeps the enhancement layer and its configuration record in a separate video stream
+            foreach (var videoStream in videoStreams.Where(s => s.Index != primaryVideoStream?.Index))
+            {
+                if (TryGetSideData(videoStream.SideData, FFMpegCoreSideDataTypes.DoviConfigurationRecordSideData, out var dovi) &&
+                    dovi.TryGetValue("bl_present_flag", out var blPresentFlag) &&
+                    blPresentFlag?.GetValue<int>() == 0)
+                {
+                    return sideData.Append(dovi).ToList();
+                }
+            }
+
+            return sideData;
         }
 
         private static FFProbePixelFormat GetPixelFormat(string format)
