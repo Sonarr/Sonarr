@@ -1,5 +1,4 @@
 using FluentValidation;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Validation;
 
@@ -17,7 +16,7 @@ namespace NzbDrone.Core.CustomFormats
 
     public class SizeSpecification : CustomFormatSpecificationBase
     {
-        private static readonly SizeSpecificationValidator Validator = new SizeSpecificationValidator();
+        private static readonly SizeSpecificationValidator Validator = new();
 
         public override int Order => 8;
         public override string ImplementationName => "Size";
@@ -30,9 +29,9 @@ namespace NzbDrone.Core.CustomFormats
 
         protected override bool IsSatisfiedByWithoutNegate(CustomFormatInput input)
         {
-            var size = input.Size;
+            var size = input.Size / 1024d / 1024d / 1024d;
 
-            return size > Min.Gigabytes() && size <= Max.Gigabytes();
+            return size > Min && size <= Max;
         }
 
         public override NzbDroneValidationResult Validate()
